@@ -8,10 +8,12 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC; audio playback gates remain deferred).
-Previous validated: wip93/wip88 (logs/archives retained). Current Debian live
-rootfs is fresh wip95 flash. **Arch Linux ARM + KDE Plasma image built,
-offline-verified, and hardware-validated 2026-12-27** (`arch-navi/ARCH_KDE.md`;
-logs `arch-navi/logs/arch-first-boot-validation/`).
+Previous validated: wip93/wip88 (logs/archives retained). Current device runs
+the **Arch Linux ARM + KDE Plasma cleanup image** (`c8381f47...`, kernel #53,
+reflashed/validated 2026-12-27; logs
+`arch-navi/logs/arch-first-boot-validation/` and
+`arch-navi/logs/arch-cleanup-validation/`); Debian wip95 remains the
+full-flash-validated fallback in `work/`. Details: `arch-navi/ARCH_KDE.md`.
 Hashes and artifacts:
 see `NAVI_BRINGUP.md`,
 `work/builds/wip84/`, `work/builds/wip87/`, `work/builds/wip88/`,
