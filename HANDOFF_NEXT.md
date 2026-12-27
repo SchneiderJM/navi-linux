@@ -56,20 +56,28 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     suspend/resume `success=1 fail=0`. Logs
     `arch-navi/logs/arch-first-boot-validation/` (validated build
     `3a4ba671...`). Post-resume lockscreen required password (user confirmed;
-    worker timeout warning benign). Cleanup rebuild `c8381f47...` adds
-    FUSE/CUSE/overlayfs built-in + modules-load masks; reflash pending
-    verification of `/dev/fuse`, xdg-document-portal, clean modules-load logs.
-    Known remaining: one DRM vblank timeout warning before suspend.
-- Current device: still on the latest wip95 USB flash; no device changes were
-  made during this audit. Docs/Arch build artifacts are on the host.
+    worker timeout warning benign).
+  - Cleanup rebuild `c8381f47...` reflashed/validated 2026-12-27 (kernel #53):
+    FUSE/CUSE/overlay built-in + modules-load masks; `/dev/fuse` present,
+    `xdg-document-portal` active + `/run/user/1000/doc` fuse.portal mounted,
+    modules-load clean, 0 failed units, `navi-smoke` FAIL=0/WARN=0, Plasma
+    Wayland + Xwayland active; logs
+    `arch-navi/logs/arch-cleanup-validation/`. Camera quick capture not
+    re-verified (timed out; likely privacy shutter; UVC verified prior build).
+    Discover still logs no-backend at startup (flathub remote present; UI
+    verification pending). Known remaining: DRM vblank warning, rare
+    pam_lastlog2 SQLite lock, portal registration warning noise.
+- Current device: booted from the Arch cleanup image (`c8381f47...`, kernel
+  #53) at <device-ip>; Debian wip95 fallback remains in `work/`.
 
 ## Immediate next steps
 
-0. **Arch+KDE hardware validation: DONE 2026-12-27** (see above/ARCH_KDE).
-   Follow-ups: reflash cleanup image and verify FUSE/document-portal/
-   modules-load cleanup; verify Discover Flatpak backend UI (PackageKit
-   intentionally not installed). No audio playback tested because audio
-   production gates remain deferred.
+0. **Arch+KDE hardware validation + cleanup reflash: DONE 2026-12-27**
+   (see above/ARCH_KDE). Remaining optional follow-ups: verify Discover UI
+   (Flatpak backend plugin present; PackageKit intentionally not installed);
+   recheck camera capture with privacy shutter open; DRM vblank warning and
+   `pam_lastlog2` SQLite lock tracked separately. No audio playback tested
+   because audio production gates remain deferred.
 1. **Internal UFS rootfs/boot migration** (major structural item): plan
    partitions/boot before writing internal storage; keep ChromeOS recovery USB;
    avoid firmware/SPI/GBB/GBB flags/VPD changes.

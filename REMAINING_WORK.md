@@ -117,16 +117,19 @@ For the full per-feature laptop readiness checklist, see
 - [x] **Post-resume lockscreen confirm:** required the user password and
   unlocked successfully (user confirmed 2026-12-27); `kscreenlocker_greet`
   worker-timeout warning is benign.
-- [x] **Arch+KDE cleanup build (2026-12-27):** FUSE/CUSE/overlayfs changed
-  to built-in in kernel config (no source patch), modules-load drop-ins masked
-  in overlay, image rebuilt (`c8381f47...`); root cause of
-  `xdg-document-portal` failure (missing `/dev/fuse`) addressed.
-- [ ] **Reflash cleanup image and verify:** `/dev/fuse` exists,
-  `xdg-document-portal.service` starts/mounts `/run/user/1000/doc`, no
-  `systemd-modules-load` errors, Discover Flatpak backend UI; re-confirm
-  baseline smoke + s2idle.
-- [ ] **Arch+KDE remaining follow-ups:** one DRM vblank timeout warning during
-  pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
+- [x] **Arch+KDE cleanup build + reflash validation (2026-12-27, kernel #53):**
+  FUSE/CUSE/overlayfs built-in in kernel config (no source patch), modules-load
+  drop-ins masked, image rebuilt (`c8381f47...`), reflashed and validated:
+  `/dev/fuse` present, `xdg-document-portal` active with `/run/user/1000/doc`
+  fuse.portal mount, modules-load logs clean, 0 failed system units,
+  `navi-smoke` FAIL=0/WARN=0, Plasma Wayland + Xwayland active; logs
+  `arch-navi/logs/arch-cleanup-validation/`.
+- [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
+  plugin present + `flathub system` remote; startup helper still logs "Didn't
+  find any Discover backend!"; PackageKit intentionally not installed); recheck
+  camera capture with privacy cover open (cleanup quick capture timed out);
+  portal registration warning noise (benign); one DRM vblank timeout warning
+  during pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
   concurrent SSH sessions; UX/dock checks (external DP resume,
   scaling/multi-monitor, media keys).
 

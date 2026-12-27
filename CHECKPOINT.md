@@ -36,9 +36,14 @@ under `arch-navi/`.
   `arch-navi/logs/arch-first-boot-validation/` (validated build
   `3a4ba671...`). Post-resume lockscreen required the user password (confirmed);
   `kscreenlocker_greet` worker timeout warning is benign. Cleanup rebuild
-  `c8381f47...` (2026-12-27) adds FUSE/CUSE/overlay built-in + modules-load
-  masks, fixes xdg-document-portal root cause, and awaits reflash verification;
-  no audio playback yet (deferred gates remain).
+  `c8381f47...` (2026-12-27, kernel #53) adds FUSE/CUSE/overlay built-in +
+  modules-load masks and is **hardware-validated**: 0 failed system units,
+  `/dev/fuse` present, `xdg-document-portal` active with `/run/user/1000/doc`
+  `fuse.portal` mount, modules-load clean, `navi-smoke` FAIL=0/WARN=0; logs
+  `arch-navi/logs/arch-cleanup-validation/`. Camera quick recheck timed out
+  (likely privacy shutter; UVC validated on prior build); Discover still logs
+  no-backend at startup (flathub remote exists; verify UI). No audio playback
+  yet (deferred gates remain).
   Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
   btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
   services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.

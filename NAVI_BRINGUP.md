@@ -2,8 +2,9 @@
 
 Scope: current-state reference for the Navi (Google Navi SKU5, MediaTek
 MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; the active
-next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (validated
-build hardware-booted 2026-12-27; cleanup rebuild pending reflash validation). Historical journals
+next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (cleanup
+rebuild hardware-validated 2026-12-27; logs in
+`arch-navi/logs/arch-cleanup-validation/`). Historical journals
 are archived under `work/archive/`; Debian checkpoint/pruning summary is
 `CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
 
@@ -49,8 +50,11 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   78/82, automatic idle s2idle `success=1 fail=0`; logs
   `arch-navi/logs/arch-first-boot-validation/` (validated build `3a4ba671...`).
   Cleanup rebuild `c8381f47...` adds FUSE/CUSE/overlayfs built-in +
-  modules-load masks (fixes xdg-document-portal root cause) and awaits reflash
-  verification; see `arch-navi/ARCH_KDE.md`.
+  modules-load masks and was reflashed/validated 2026-12-27 (kernel #53):
+  `/dev/fuse` present, xdg-document-portal active + `/run/user/1000/doc`
+  fuse.portal mount, modules-load clean, 0 failed units, navi-smoke pass;
+  see `arch-navi/ARCH_KDE.md`. Remaining: Discover UI no-backend log,
+  camera cleanup recheck, DRM vblank/pam_lastlog2 follow-ups.
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/

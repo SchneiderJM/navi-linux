@@ -6,7 +6,8 @@ image (`3a4ba671...`) was **hardware-booted/validated 2026-12-27** (Plasma
 Wayland login + Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety
 defaults, battery service, automatic idle s2idle `success=1 fail=0`). Current
 cleanup rebuild (`c8381f47...`) adds built-in FUSE/CUSE/overlayfs + modules-load
-masks and is **pending reflash validation**.
+masks and was **reflash-validated 2026-12-27 (kernel #53)**. Logs in
+`logs/arch-cleanup-validation/`.
 
 ## Layout
 

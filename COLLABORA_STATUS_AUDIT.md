@@ -74,7 +74,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   full-flash validated; Debian Sway+Xwayland login validated; Arch KDE
   Plasma image hardware-booted/validated 2026-12-27 (post-resume lockscreen
   required password, confirmed; cleanup rebuild adds FUSE/CUSE/overlayfs
-  built-in + modules-load masks and awaits reflash verification).
+  built-in + modules-load masks and is reflash-validated 2026-12-27 with
+  `/dev/fuse`, active xdg-document-portal + portal mount, clean modules-load).
 - **Audio note (not a Collabora row):** no Collabora audio column; hardware
   bring-up was done as DT + firmware + VPD per-unit calibration + safe
   defaults + PipeWire/UCM userspace on branch `audio_bringup` / wip87–wip89;

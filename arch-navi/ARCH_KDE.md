@@ -1,13 +1,15 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **cleanup rebuild built/offline-verified 2026-12-27 (sha256
-`c8381f47...`); previous build `3a4ba671...` hardware-booted/validated
-2026-12-27.** The validated build passed first boot, KDE Plasma Wayland login,
-Xwayland, camera/JPEG/VCP, network, audio safety defaults, grow-rootfs, and an
-automatic idle s2idle suspend/resume cycle. The cleanup rebuild makes
-FUSE/CUSE/overlayfs built-in and masks modules-load drop-ins; **reflash and
-verify `/dev/fuse`, `xdg-document-portal`, and clean modules-load logs**.
-Debian wip95 remains the known-good Debian fallback in the parent `work/` tree.
+Status: **cleanup rebuild built, offline-verified, and hardware-validated
+2026-12-27 (sha256 `c8381f47...`).** The prior build (`3a4ba671...`) validated
+first boot, KDE Plasma Wayland login, Xwayland, camera/JPEG/VCP, network, audio
+safety defaults, grow-rootfs, automatic idle s2idle, and post-resume lockscreen.
+The cleanup rebuild (FUSE/CUSE/overlayfs built-in + modules-load masks) has now
+been flashed and validated: **kernel #53**, 0 failed system units, `/dev/fuse`
+present, `xdg-document-portal` active with `fuse.portal` mounted at
+`/run/user/1000/doc`, modules-load logs clean, Plasma Wayland + Xwayland,
+`navi-smoke` FAIL=0/WARN=0. Debian wip95 remains the known-good Debian fallback
+in the parent `work/` tree.
 
 ## Artifacts (current build)
 
@@ -153,7 +155,7 @@ image, verifies full readback, moves backup GPT, and grows partition 4 to the
 device end. First boot mounts `rootpart`/`bootpart` by label and
 `navi-grow-rootfs.service` expands the btrfs filesystem.
 
-## Cleanup rebuild 2026-12-27 (pending reflash validation)
+## Cleanup rebuild 2026-12-27 (hardware-validated 2026-12-27)
 
 - Kernel config changes (no kernel source patch): `CONFIG_FUSE_FS=y`,
   `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y` (were `=m` with no module tree; this
@@ -169,7 +171,22 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   live testing Discover pulled `flathub` AppStream metadata; verify Discover
   UI after reflash.
 - Preflight verifies the modules-load masks and built-in config assertion;
-  image was rebuilt and hashes/manifest updated. **Hardware reflash pending.**
+  image was rebuilt and hashes/manifest updated.
+- **Reflash hardware validation (kernel #53, 2026-12-27, logs
+  `arch-navi/logs/arch-cleanup-validation/`):** `uname` build #53; 0 failed
+  system units; grow-rootfs 28.1 GiB; `/dev/fuse` (10:229) present; `fuse`,
+  `fuseblk`, `overlay` in `/proc/filesystems`; `xdg-document-portal` active
+  with `fusermount3` mounting `fuse.portal` at `/run/user/1000/doc`; user
+  manager has 0 failed units; `systemd-modules-load` exited 0 with no
+  `Failed to find module` / `crypto_user` failures (masked drop-ins in place);
+  `navi-smoke` FAIL=0/WARN=0; Plasma Wayland + Xwayland active; SSH/WiFi work.
+  Camera capture was not re-verified in this cleanup boot (`v4l2-ctl` timed out;
+  likely privacy shutter closed/busy — UVC validated on prior build).
+  Remaining observations: `plasma-discover` still logs "Didn't find any Discover
+  backend!" at startup although `flatpak remotes` lists `flathub system` and
+  the Flatpak backend plugin is installed (PackageKit intentionally not
+  installed; verify Discover UI); portal registration warnings still occur
+  (23 lines at boot, benign).
 - Not changed by image cleanup (tracked separately): one DRM vblank timeout
   warning during pre-suspend display blank; occasional `pam_lastlog2` SQLite
   "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
@@ -213,13 +230,15 @@ docs checks.
   (warning is diagnostic/benign).
 - Recorded caveats from the validated build: `xdg-document-portal.service`
   failed because `/dev/fuse` was absent (addressed by the built-in FUSE/CUSE/
-  overlayfs cleanup rebuild, pending reflash validation); `systemd-modules-load`
-  warnings for `crypto_user`/`i2c_dev` (masked in cleanup rebuild, pending
-  reflash validation); plasma-discover initially logged no backend before
-  pulling `flathub` AppStream metadata (Flatpak backend installed; PackageKit
-  `packagekit-qt6` intentionally not installed per Arch guidance — verify UI
-  after reflash); known benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one
-  DRM vblank timeout warning during pre-suspend display blank.
+  overlayfs cleanup rebuild; reflash validation confirmed fixed).
+  `systemd-modules-load` warnings for `crypto_user`/`i2c_dev` are fixed by the
+  cleanup masks (reflash validation clean). Discover still logs "Didn't find
+  any Discover backend!" at startup while `flathub system` remote exists and
+  the Flatpak backend plugin is installed (PackageKit not installed by design;
+  verify Discover UI). Portal registration warnings remain (benign). Known
+  benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank timeout
+  warning during pre-suspend display blank. Camera capture not re-verified on
+  cleanup boot (privacy shutter/busy — UVC works on prior build).
 
 If invalid VPD/audio cache appears, check `navi-audio-status` reports
 `safe-defaults` and muted/off defaults; do not raise gain.
