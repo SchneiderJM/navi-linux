@@ -132,7 +132,7 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Internal camera | Working | USB UVC Luxvisions/SunplusIT `30c9:00fa` (`uvcvideo` built-in): `/dev/video5` capture + `/dev/video6` metadata; MJPG up to 2592x1944@30, YUYV up to 640x480. Fresh wip93 flash validated: 1280x720 MJPG 114,115 B valid JPEG (`work/logs-wip93-fresh-validation/camera-1280x720.jpg`), 640x480 YUYV 614,400 B, post-s2idle 110,609 B, second-boot 117,851 B; privacy cover must be open. Desktop-app capture not yet tested. |
+| Internal camera | Working | USB UVC Luxvisions/SunplusIT `30c9:00fa` (`uvcvideo` built-in): capture + metadata nodes; **node numbers vary by probe order** (wip95 had `/dev/video5` capture + `/dev/video6` metadata; cleanup Arch boot had `/dev/video4` capture + `/dev/video5` metadata, mdp3 `/dev/video6`) — use `v4l2-ctl --list-devices`; MJPG up to 2592x1944@30, YUYV up to 640x480; cleanup boot 46,789 B valid 1280×720 JPEG verified. Fresh wip93 flash validated: 1280x720 MJPG 114,115 B valid JPEG (`work/logs-wip93-fresh-validation/camera-1280x720.jpg`), 640x480 YUYV 614,400 B, post-s2idle 110,609 B, second-boot 117,851 B; privacy cover must be open. Desktop-app capture not yet tested. |
 | Fingerprint reader | Partial | SKU5 DT enables `spi5`/`cros_ec_fp` with 40 ns CS delay (commit `2536fc4603c5`); mainline detects `CrOS Fingerprint MCU detected` and creates `/dev/cros_fp` raw EC chardev. `GET_VERSION`: `buccaneer_v2.0...` (Nuvoton NPCX99FP); `FP_INFO` v2 returns 180 B ELAN descriptor. No mainline `cros_fp` input/biometric driver or enrolment/verification userspace yet — **left raw-only for now** (future port). Logs `fingerprint-probe*.txt`, `wip93-boot-fingerprint.txt`. |
 | EC sensors | Partial | EC motion inventory: only sensor 0 `MOTIONSENSE_TYPE_LIGHT` (clear ALS) and sensor 1 `MOTIONSENSE_TYPE_LIGHT_RGB`; no accel/gyro/prox. **Clear ALS works with no kernel patch** via mainline `cros-ec-light` IIO illuminance (78–86 lux sampled, raw clear=78). RGB raw values (63/78/41) readable via `/dev/cros_ec` (`CROS_EC_CHARDEV=y` build config); mainline logs `unknown type 8` and lacks RGB IIO support — **left unexposed as IIO for now** (future vendor `cros_ec_light_prox`/sensorhub backport optional). Logs `ec-sensor-probe.txt`, `ec-light-probe.txt`. |
 | Dock external monitor | Partial | Left USB-C0 DP test path works with ANX7625; resume/replug + desktop UI pending. |
@@ -203,5 +203,5 @@ audio soak. Non-audio gaps: HEVC hardware encode (firmware/driver mismatch; do n
 VCP suspend handshake warning, media VP9/AV1/GStreamer conversion coverage,
 EC RGB IIO backport, fingerprint enrolment/verification stack, desktop camera
 app test, easy user-changeable battery charge-limit control + optional standard sysfs (userspace boot service already works), full
-Arch+KDE remaining cleanup checks (Discover UI no-backend log, camera recheck), internal UFS rootfs/boot,
+Arch+KDE remaining cleanup checks (Discover UI no-backend log), internal UFS rootfs/boot,
 dock/external-DP resume testing, and long-term power/stability validation.

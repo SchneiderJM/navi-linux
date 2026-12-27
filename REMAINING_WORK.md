@@ -128,8 +128,7 @@ For the full per-feature laptop readiness checklist, see
   `arch-navi/logs/arch-cleanup-validation/`.
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
-  find any Discover backend!"; PackageKit intentionally not installed); recheck
-  camera capture with privacy cover open (cleanup quick capture timed out);
+  find any Discover backend!"; PackageKit intentionally not installed);
   portal registration warning noise (benign); one DRM vblank timeout warning
   during pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
   concurrent SSH sessions; UX/dock checks (external DP resume,
@@ -162,11 +161,16 @@ For the full per-feature laptop readiness checklist, see
     `filesink` works); refresh base snapshot with media test packages (wip93
     full-flash validated media on fresh image 2026-12-26; test tools were
     installed live for tests).
-- [ ] **Camera (wip92–wip93, working; fresh-flash validated):** built-in UVC
-  (`USB_VIDEO_CLASS=y`) exposes `/dev/video5` capture + `/dev/video6` metadata
-  for Luxvisions `30c9:00fa`; MJPG up to 2592x1944@30 and YUYV up to 640x480
-  validated with real 1280x720 and 640x480 captures, post-s2idle and second-boot
-  captures on fresh wip93 (logs `work/logs-wip93-fresh-validation/`). Open:
+- [ ] **Camera (wip92–wip93 cleanup validated; working):** built-in UVC
+  (`USB_VIDEO_CLASS=y`) exposes capture + metadata nodes for Luxvisions
+  `30c9:00fa`; MJPG up to 2592x1944@30 and YUYV up to 640x480 validated with
+  real captures, post-s2idle and second-boot captures on fresh wip93 (logs
+  `work/logs-wip93-fresh-validation/`). **Node numbers are not stable:** fresh
+  wip95/validated Arch build had UVC capture `/dev/video5` + metadata
+  `/dev/video6` with mdp3 `/dev/video4`; cleanup Arch boot (kernel #53) had
+  UVC capture `/dev/video4` + metadata `/dev/video5` with mdp3 `/dev/video6`
+  (46,789 B valid 1280×720 JPEG verified on video4). Always identify via
+  `v4l2-ctl --list-devices` / caps, not a fixed `/dev/videoN`. Open:
   desktop-app capture testing and documenting privacy-cover behavior; no known
   driver blocker.
 - [ ] **Fingerprint (wip93, partial — leave raw-only for now):** commit

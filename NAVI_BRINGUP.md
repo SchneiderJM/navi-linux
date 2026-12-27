@@ -54,7 +54,8 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   `/dev/fuse` present, xdg-document-portal active + `/run/user/1000/doc`
   fuse.portal mount, modules-load clean, 0 failed units, navi-smoke pass;
   see `arch-navi/ARCH_KDE.md`. Remaining: Discover UI no-backend log,
-  camera cleanup recheck, DRM vblank/pam_lastlog2 follow-ups.
+  DRM vblank/pam_lastlog2 follow-ups; UVC node numbering varies by probe
+  order (identify via `v4l2-ctl --list-devices`).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
@@ -69,7 +70,8 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   use), VCP suspend logs non-fatal timeout warning, VP9/AV1/GStreamer MM21
   conversion coverage. Logs `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
-  capture (privacy cover must be open); SKU5 DT enables fingerprint MCU
+  capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
+  swap between boots — identify by device name/caps); SKU5 DT enables fingerprint MCU
   (`/dev/cros_fp` raw chardev; **raw-only by decision**, no enrolment stack);
   EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB left unexposed by
   decision (raw via `/dev/cros_ec`); EC charge-control userspace service
@@ -420,7 +422,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   live kernel-partition boot-tested; superseded by later full-flash-validated builds. Logs
   `work/logs-wip90-media/`.
 - wip92–wip93: camera/fingerprint/EC bring-up: enabled built-in UVC and
-  cros_ec chardev; UVC camera `/dev/video5` live capture (1280x720 MJPG / 640x480
+  cros_ec chardev; UVC camera `/dev/video5` at that boot (node can renumber) live capture (1280x720 MJPG / 640x480
   YUYV) validated; SKU5 fingerprint MCU DT enabled (commit #27) -> `/dev/cros_fp`
   raw commands + ELAN sensor info v2; EC ALS IIO works (clear lux), RGB sensor
   raw works but mainline lacks RGB IIO support; no accel/gyro; s2idle

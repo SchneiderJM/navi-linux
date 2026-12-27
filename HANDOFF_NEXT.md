@@ -62,8 +62,9 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     `xdg-document-portal` active + `/run/user/1000/doc` fuse.portal mounted,
     modules-load clean, 0 failed units, `navi-smoke` FAIL=0/WARN=0, Plasma
     Wayland + Xwayland active; logs
-    `arch-navi/logs/arch-cleanup-validation/`. Camera quick capture not
-    re-verified (timed out; likely privacy shutter; UVC verified prior build).
+    `arch-navi/logs/arch-cleanup-validation/`. Camera capture **verified** on
+    `/dev/video4` (46,789 B valid 1280×720 JPEG); UVC/mdp3 node numbers swapped
+    vs prior build (use `v4l2-ctl --list-devices`, not fixed node numbers).
     Discover still logs no-backend at startup (flathub remote present; UI
     verification pending). Known remaining: DRM vblank warning, rare
     pam_lastlog2 SQLite lock, portal registration warning noise.

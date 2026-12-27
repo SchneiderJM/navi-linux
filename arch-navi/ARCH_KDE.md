@@ -180,8 +180,13 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   manager has 0 failed units; `systemd-modules-load` exited 0 with no
   `Failed to find module` / `crypto_user` failures (masked drop-ins in place);
   `navi-smoke` FAIL=0/WARN=0; Plasma Wayland + Xwayland active; SSH/WiFi work.
-  Camera capture was not re-verified in this cleanup boot (`v4l2-ctl` timed out;
-  likely privacy shutter closed/busy — UVC validated on prior build).
+  Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG
+  JPEG via `v4l2-ctl`). Node numbering changed on this boot due probe order:
+  UVC capture `/dev/video4`, metadata `/dev/video5`; mtk-mdp3 `/dev/video6`
+  (prior build had UVC capture `/dev/video5`, metadata `/dev/video6`, mdp3
+  `/dev/video4`). Identify capture node by `v4l2-ctl --list-devices` name/caps,
+  not a fixed number; initial `video5` attempt was on the metadata node and
+  timed out harmlessly.
   Remaining observations: `plasma-discover` still logs "Didn't find any Discover
   backend!" at startup although `flatpak remotes` lists `flathub system` and
   the Flatpak backend plugin is installed (PackageKit intentionally not
@@ -237,8 +242,7 @@ docs checks.
   the Flatpak backend plugin is installed (PackageKit not installed by design;
   verify Discover UI). Portal registration warnings remain (benign). Known
   benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank timeout
-  warning during pre-suspend display blank. Camera capture not re-verified on
-  cleanup boot (privacy shutter/busy — UVC works on prior build).
+  warning during pre-suspend display blank.
 
 If invalid VPD/audio cache appears, check `navi-audio-status` reports
 `safe-defaults` and muted/off defaults; do not raise gain.
