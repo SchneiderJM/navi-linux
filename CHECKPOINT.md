@@ -26,7 +26,7 @@ under `arch-navi/`.
   battery 78/82 hold, greetd/tuigreet → Sway+foot+Xwayland, media/camera/FP/EC,
   s2idle `success=1 fail=0`.
 - Arch Linux ARM + KDE Plasma image: `arch-navi/arch-rootfs/navi-arch-kde.img`
-  sha256 `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`
+  sha256 `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
   (5,555,355,136 B); manifest
   `arch-navi/arch-rootfs/navi-arch-manifest.env`; full build/flash/preflight
   commands in `arch-navi/ARCH_KDE.md`; **hardware boot pending**.

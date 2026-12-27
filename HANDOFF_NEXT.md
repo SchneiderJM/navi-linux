@@ -30,7 +30,7 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
 - **Arch Linux ARM + KDE Plasma image (built 2026-12-26, fixed/refreshed
   2026-12-27; NOT YET HARDWARE-BOOTED):**
   - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-    `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`
+    `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
     (5,555,355,136 B)
   - manifest `arch-navi/arch-rootfs/navi-arch-manifest.env` (all hashes/sizes)
   - flash/verify/preflight: `arch-navi/tools/flash-navi-arch-image.sh`,

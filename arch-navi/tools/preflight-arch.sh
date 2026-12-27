@@ -40,6 +40,11 @@ check_sha "full image" "$DIR/navi-arch-kde.img" "$IMAGE_SHA256"
 btrfs check --readonly "$DIR/navi-arch-rootfs.btrfs" >/tmp/navi-preflight-btrfs.log 2>&1 && ok "btrfs check clean" || { cat /tmp/navi-preflight-btrfs.log; fail "btrfs check failed"; }
 futility vbutil_kernel --verify "$ROOT/boot/navi-arch.kpart" >/tmp/navi-preflight-kpart.log 2>&1 && grep -q 'Body verification succeeded' /tmp/navi-preflight-kpart.log && ok "kpart vboot verify" || fail "kpart verify"
 e2fsck -fn "$ROOT/boot/bootpart-arch.img" >/tmp/navi-preflight-e2fsck.log 2>&1 && ok "bootpart e2fsck clean" || { cat /tmp/navi-preflight-e2fsck.log; fail "bootpart e2fsck failed"; }
+# Verify ChromeOS kernel GPT attributes (depthcharge rejects priority=0)
+get_attr() { sgdisk -i "$1" "$DIR/navi-arch-kde.img" | sed -n 's/^Attribute flags: //p'; }
+[ "$(get_attr 1)" = "012A000000000000" ] && ok "image KernelA vboot attributes" || fail "image KernelA vboot attributes wrong/zero"
+[ "$(get_attr 2)" = "001F000000000000" ] && ok "image KernelB vboot attributes" || fail "image KernelB vboot attributes wrong/zero"
+[ "$(get_attr 3)" = "0000000000000004" ] && ok "image bootpart legacy_boot attribute" || fail "image bootpart legacy_boot attribute missing"
 # Verify embedded partition payload hashes in full image
 ROOT_SECT=$(( (ROOTFS_BYTES + 511) / 512 ))
 START=1581056

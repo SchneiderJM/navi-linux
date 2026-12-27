@@ -10,15 +10,15 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — see manifest (`IMAGE_SHA256`);
   current: 5,555,355,136 B, sha256
-  `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`
+  `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `811f5ca28198e9ba98a390f9a35f9a85d2e3136ae41690f2afa7f2b08acee5f0`
+  sha256 `6ff7f7540187049ceb7bf9632719e5c115d6b8dfdc9061ca44dc5c8e1089c0a5`
   (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `4028a948c4ccf68c9a1e32a39409fd1fd5a68899ff14d1a93353af35a3ddbfc5`
+  `e8ece51048cbbe70e95f8f354df0c82354eac4e6864cb95707205b316c24c014`
   (wip95 kernel Image + Arch graphical-target cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `f8dedd01f8eb23b74e40640c6570b6a0bac7b119acac93ff3308184ef9b0791b`
+  `20078893491e43270ee75119b10508aea21d9543952f8a24e8afd6e7bf1682ea`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Manifest/checksums: `navi-arch-manifest.env`,
   `navi-arch-kde.img.sha256`, `navi-arch-rootfs.btrfs.sha256`
@@ -54,8 +54,11 @@ cd /path/to/navi_linux
 `overlay/files` + `overlay/private` + firmware → clean temp/state (never bakes
 `/dev` bind placeholders) → `mkfs.btrfs --shrink` → rebuild debug initrd/kpart
 with `futility` devkeys → fresh `mkfs.ext4 -d` bootpart → fresh GPT disk image
-from scratch (`sgdisk`; KernelA/B 128 MiB, bootpart 512 MiB, rootfs partition)
-→ write manifest/checksums.
+from scratch (`sgdisk`; KernelA/B 128 MiB, bootpart 512 MiB, rootfs partition;
+ChromeOS vboot GPT attributes applied via `cgpt`: KernelA priority=10/tries=2/
+successful, KernelB priority=15/tries=1, bootpart legacy_boot) → write
+manifest/checksums. Preflight/verify now assert these attributes too (without
+them depthcharge reports "no valid image found").
 
 **Kernel modules policy:** `kernel.config-wip95` has `CONFIG_MODULES=y` with
 ~1,083 `=m` symbols, but the Arch image ships no module tree. All

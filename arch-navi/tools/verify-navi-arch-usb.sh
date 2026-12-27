@@ -31,6 +31,16 @@ lsblk -o NAME,SIZE,TYPE,TRAN,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS "$DEV"
 echo "=== GPT check ==="
 sgdisk -v "$DEV"
 sgdisk -p "$DEV" | sed -n '1,40p'
+echo "=== ChromeOS kernel GPT attributes (required by depthcharge) ==="
+check_attr() {
+  local part="$1" want="$2" got
+  got="$(sgdisk -i "$part" "$DEV" | sed -n 's/^Attribute flags: //p')"
+  if [ "$got" = "$want" ]; then echo "OK   p$part attribute flags $got"; else echo "FAIL p$part attribute flags got $got expected $want" >&2; fail=1; fi
+}
+check_attr 1 012A000000000000
+check_attr 2 001F000000000000
+check_attr 3 0000000000000004
+
 echo "=== partition hashes (from manifest) ==="
 ROOTFS_ACTUAL="$(dd if="${DEV}4" bs=512 iflag=count_bytes,fullblock count="$ROOTFS_BYTES" status=none | sha256sum | awk '{print $1}')"
 if [ "$ROOTFS_ACTUAL" = "$ROOTFS_SHA256" ]; then echo "OK   rootfs first $ROOTFS_BYTES bytes: $ROOTFS_ACTUAL"; else echo "FAIL rootfs first $ROOTFS_BYTES bytes: got $ROOTFS_ACTUAL expected $ROOTFS_SHA256" >&2; fail=1; fi

@@ -143,7 +143,15 @@ sgdisk -n 1:8192:270335 -t 1:7F00 -c 1:KernelA \
        -n 3:532480:1581055 -t 3:8300 -c 3:bootpart \
        -n 4:${START}:${END} -t 4:8300 -c 4:rootpart \
        "$IMG_TMP" >/dev/null
+# ChromeOS/depthcharge vboot kernel attributes are REQUIRED: priority>0,
+# tries>0, successful flag (and legacy_boot on bootpart as in the original image).
+cgpt add -i 1 -P 10 -T 2 -S 1 -E 0 "$IMG_TMP" >/dev/null
+cgpt add -i 2 -P 15 -T 1 -S 0 -E 0 "$IMG_TMP" >/dev/null
+cgpt add -i 3 -B 1 "$IMG_TMP" >/dev/null
 sgdisk -v "$IMG_TMP" >/tmp/navi-sgdisk-verify.log || { cat /tmp/navi-sgdisk-verify.log; exit 1; }
+[ "$(sgdisk -i 1 "$IMG_TMP" | sed -n 's/^Attribute flags: //p')" = "012A000000000000" ] || { echo "ERROR: KernelA vboot attributes not set" >&2; exit 1; }
+[ "$(sgdisk -i 2 "$IMG_TMP" | sed -n 's/^Attribute flags: //p')" = "001F000000000000" ] || { echo "ERROR: KernelB vboot attributes not set" >&2; exit 1; }
+[ "$(sgdisk -i 3 "$IMG_TMP" | sed -n 's/^Attribute flags: //p')" = "0000000000000004" ] || { echo "ERROR: bootpart legacy_boot attribute not set" >&2; exit 1; }
 dd if="$TMP/navi-arch.kpart" of="$IMG_TMP" bs=512 seek=8192 conv=notrunc status=none
 dd if="$TMP/navi-arch.kpart" of="$IMG_TMP" bs=512 seek=270336 conv=notrunc status=none
 dd if="$BOOTPART_TMP" of="$IMG_TMP" bs=512 seek=532480 conv=notrunc status=none
