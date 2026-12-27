@@ -117,9 +117,17 @@ For the full per-feature laptop readiness checklist, see
 - [x] **Post-resume lockscreen confirm:** required the user password and
   unlocked successfully (user confirmed 2026-12-27); `kscreenlocker_greet`
   worker-timeout warning is benign.
-- [ ] **Arch+KDE follow-ups:** optional cleanup of `systemd-modules-load`
-  (`crypto_user`/`i2c_dev` absent module tree), `xdg-document-portal` failed
-  unit, Discover PackageKit backend; UX/dock checks (external DP resume,
+- [x] **Arch+KDE cleanup build (2026-12-27):** FUSE/CUSE/overlayfs changed
+  to built-in in kernel config (no source patch), modules-load drop-ins masked
+  in overlay, image rebuilt (`c8381f47...`); root cause of
+  `xdg-document-portal` failure (missing `/dev/fuse`) addressed.
+- [ ] **Reflash cleanup image and verify:** `/dev/fuse` exists,
+  `xdg-document-portal.service` starts/mounts `/run/user/1000/doc`, no
+  `systemd-modules-load` errors, Discover Flatpak backend UI; re-confirm
+  baseline smoke + s2idle.
+- [ ] **Arch+KDE remaining follow-ups:** one DRM vblank timeout warning during
+  pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
+  concurrent SSH sessions; UX/dock checks (external DP resume,
   scaling/multi-monitor, media keys).
 
 ### 3. Platform features not yet implemented

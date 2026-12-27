@@ -30,7 +30,7 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
 - **Arch Linux ARM + KDE Plasma image (built 2026-12-26, fixed/refreshed
   2026-12-27; hardware-booted/validated 2026-12-27):**
   - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-    `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
+    `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
     (5,555,355,136 B)
   - manifest `arch-navi/arch-rootfs/navi-arch-manifest.env` (all hashes/sizes)
   - flash/verify/preflight: `arch-navi/tools/flash-navi-arch-image.sh`,
@@ -54,19 +54,22 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     PipeWire default speaker vol 0.40 / Speaker Digital Volume 160 / DAC1 0
     (no playback); battery 78/82 service active; idle auto-s2idle
     suspend/resume `success=1 fail=0`. Logs
-    `arch-navi/logs/arch-first-boot-validation/`. Post-resume lockscreen
-    required password (user confirmed; worker timeout warning benign). Minor
-    caveats: xdg-document-portal failed, modules-load noise, one DRM vblank
-    timeout warning before suspend.
+    `arch-navi/logs/arch-first-boot-validation/` (validated build
+    `3a4ba671...`). Post-resume lockscreen required password (user confirmed;
+    worker timeout warning benign). Cleanup rebuild `c8381f47...` adds
+    FUSE/CUSE/overlayfs built-in + modules-load masks; reflash pending
+    verification of `/dev/fuse`, xdg-document-portal, clean modules-load logs.
+    Known remaining: one DRM vblank timeout warning before suspend.
 - Current device: still on the latest wip95 USB flash; no device changes were
   made during this audit. Docs/Arch build artifacts are on the host.
 
 ## Immediate next steps
 
 0. **Arch+KDE hardware validation: DONE 2026-12-27** (see above/ARCH_KDE).
-   Follow-ups: optional cleanup of modules-load noise, xdg-document-portal,
-   Discover backend; no audio playback tested because audio production gates
-   remain deferred.
+   Follow-ups: reflash cleanup image and verify FUSE/document-portal/
+   modules-load cleanup; verify Discover Flatpak backend UI (PackageKit
+   intentionally not installed). No audio playback tested because audio
+   production gates remain deferred.
 1. **Internal UFS rootfs/boot migration** (major structural item): plan
    partitions/boot before writing internal storage; keep ChromeOS recovery USB;
    avoid firmware/SPI/GBB/GBB flags/VPD changes.

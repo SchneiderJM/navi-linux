@@ -35,5 +35,3 @@ __pycache__/
 *.sha256
 *.kpart
 /arch-navi/firmware/
-/arch-navi/kernel/wip95-build/kernel-source.patch
-/arch-navi/kernel/wip95-build/kernel.config

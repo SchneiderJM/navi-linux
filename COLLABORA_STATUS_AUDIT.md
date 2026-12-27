@@ -73,8 +73,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   IDLE 0 uA on AC; no standard Linux sysfs; docs `BATTERY_CHARGE_LIMIT.md`). wip93 fresh
   full-flash validated; Debian Sway+Xwayland login validated; Arch KDE
   Plasma image hardware-booted/validated 2026-12-27 (post-resume lockscreen
-  required password, confirmed; minor xdg-document-portal follow-up noted in
-  ARCH_KDE).
+  required password, confirmed; cleanup rebuild adds FUSE/CUSE/overlayfs
+  built-in + modules-load masks and awaits reflash verification).
 - **Audio note (not a Collabora row):** no Collabora audio column; hardware
   bring-up was done as DT + firmware + VPD per-unit calibration + safe
   defaults + PipeWire/UCM userspace on branch `audio_bringup` / wip87–wip89;

@@ -1,0 +1,1685 @@
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts
+index c3a292d9588d..e21776a14362 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts
+@@ -13,10 +13,19 @@ / {
+ 	model = "Google Navi SKU5";
+ };
+ 
++&cros_ec_fp {
++	spi-cs-setup-delay-ns = <40>;
++	status = "okay";
++};
++
+ &i2c2 {
+ 	status = "okay";
+ };
+ 
++&spi5 {
++	status = "okay";
++};
++
+ &touchscreen {
+ 	status = "okay";
+ };
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+index f8fc24df4b47..654e33125b2f 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+@@ -7,15 +7,426 @@
+ /dts-v1/;
+ #include "mt8196-rauru.dtsi"
+ 
++/ {
++	pp3300_edp_x: regulator-pp3300-edp-x {
++		compatible = "regulator-fixed";
++		regulator-name = "pp3300_edp_x";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		enable-active-high;
++		gpio = <&pio 172 GPIO_ACTIVE_HIGH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&pp3300_edp_pin>;
++		vin-supply = <&pp3300_z1>;
++	};
++
++	pp1000_dpbrdg: regulator-pp1000-dpbrdg {
++		compatible = "regulator-fixed";
++		regulator-name = "pp1000_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp1000_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 82 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&pp3300_z1>;
++	};
++
++	pp1800_dpbrdg: regulator-pp1800-dpbrdg {
++		compatible = "regulator-fixed";
++		regulator-name = "pp1800_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp1800_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 84 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&mt6363_vio18>;
++	};
++
++	pp3300_dpbrdg: regulator-pp3300-dp {
++		compatible = "regulator-fixed";
++		regulator-name = "pp3300_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp3300_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 83 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&pp3300_z1>;
++	};
++};
++
++&backlight {
++	status = "disabled";
++};
++
++&i2c3 {
++	/delete-node/ codec@1a;
++
++	rt5682s: audio-codec@1a {
++		compatible = "realtek,rt5682s";
++		reg = <0x1a>;
++		interrupt-parent = <&pio>;
++		interrupts = <10 IRQ_TYPE_EDGE_BOTH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&nau8825_pins>;
++		AVDD-supply = <&mt6363_vio18>;
++		DBVDD-supply = <&mt6363_vio18>;
++		LDO1-IN-supply = <&mt6363_vio18>;
++		MICVDD-supply = <&pp3300_z1>;
++		realtek,jd-src = <1>;
++		#sound-dai-cells = <1>;
++	};
++
++	quad_tas2563: speaker-codec@4d {
++		compatible = "ti,tas2563";
++		reg = <0x4d>, /* Woofer Left */
++		      <0x4f>, /* Tweeter Left */
++		      <0x4c>, /* Woofer Right */
++		      <0x4e>; /* Tweeter Right */
++		#sound-dai-cells = <0>;
++		reset-gpios = <&pio 174 GPIO_ACTIVE_HIGH>;
++		interrupts-extended = <&pio 9 IRQ_TYPE_LEVEL_LOW>;
++	};
++};
++
++&afe {
++	/* Only for ETDM in/out 4 */
++	etdm-out-ch = <2>;
++	etdm-in-ch = <2>;
++	etdm-out-sync = <0>; /* 0: disable; 1: enable */
++	etdm-in-sync = <0>; /* 0: disable; 1: enable */
++	etdm-ip-mode = <0>; /* 0: One IP multi-channel 1: Multi-IP 2-channel */
++	status = "okay";
++};
++
++&sound {
++	compatible = "mediatek,mt8196-rt5682s-sound";
++	model = "mt8196_tas2563_5682";
++	/delete-property/ mediatek,adsp;
++	audio-routing =
++		"Headphone Jack", "HPOL",
++		"Headphone Jack", "HPOR";
++	status = "okay";
++
++	dai-link-0 {
++		link-name = "I2SOUT6_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&rt5682s 0>;
++		};
++	};
++
++	dai-link-1 {
++		link-name = "I2SIN6_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&rt5682s 0>;
++		};
++	};
++
++	dai-link-2 {
++		link-name = "I2SOUT4_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&quad_tas2563>;
++		};
++	};
++
++	dai-link-3 {
++		link-name = "TDM_DPTX_BE";
++	};
++
++	dai-link-4 {
++		link-name = "I2SOUT3_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&anx_bridge>;
++		};
++	};
++
++	dai-link-5 {
++		link-name = "AP_DMIC_BE";
++
++		codec {
++			sound-dai = <&dmic_codec>;
++		};
++	};
++};
++
++&mt6373_vcn33_3 {
++	status = "disabled";
++};
++
++&panel {
++	compatible = "samsung,atna33xc20";
++	enable-gpios = <&pio 216 GPIO_ACTIVE_HIGH>;
++	power-supply = <&pp3300_edp_x>;
++	/delete-property/ backlight;
++};
++
++&edp_tx {
++	swing-level = <3>;
++};
++
++&cros_ec {
++	keyboard-backlight {
++		compatible = "google,cros-kbd-led-backlight";
++	};
++};
++
++&gpu {
++	status = "okay";
++};
++
++&gpueb_mbox {
++	status = "okay";
++};
++
++&gpufreq {
++	core-supply = <&mt6373_vbuck7>;
++	stack-supply = <&mt6316dp_vbuck0>;
++	sram-supply = <&mt6316kp_vbuck1>;
++	status = "okay";
++};
++
++&mt6373_vbuck7 {
++	regulator-name = "dvdd_gpu";
++	regulator-min-microvolt = <490000>;
++	regulator-max-microvolt = <935000>;
++	regulator-always-on;
++};
++
++/*
++ * Rails left enabled by coreboot/bootloader that have no consumer in the
++ * current DT: keep them always-on, otherwise the regulator core's late
++ * cleanup disables them 30 s after late_initcall and the AP resets.
++ */
++&mt6363_vbuck3 {
++	regulator-always-on;
++};
++
++&mt6363_vbuck5 {
++	regulator-always-on;
++};
++
++&mt6363_vbuck7 {
++	regulator-always-on;
++};
++
++&mt6363_vsram_cpum {
++	regulator-always-on;
++};
++
++&mt6363_vsram_digrf {
++	regulator-always-on;
++};
++
++&mt6363_vsram_mdfe {
++	regulator-always-on;
++};
++
++&mt6373_vbuck0 {
++	regulator-always-on;
++};
++
++&mt6373_vbuck3 {
++	regulator-always-on;
++};
++
++&mt6373_vaux18 {
++	regulator-always-on;
++};
++
++&spmi1 {
++	pmic@7 {
++		compatible = "mediatek,mt6316d-regulator";
++		reg = <0x7 SPMI_USID>;
++		#address-cells = <0>;
++
++		mt6316dp_vbuck0: vbuck1234 {
++			regulator-name = "dvdd_gpustack";
++			regulator-min-microvolt = <490000>;
++			regulator-max-microvolt = <935000>;
++			regulator-enable-ramp-delay = <256>;
++		};
++	};
++};
++
++&ufsphy {
++	status = "okay";
++
++	/delete-property/ resets;
++};
++
++&ufshci {
++	status = "okay";
++	avdd09-supply = <&mt6363_vsram_modem>;
++	avdd09-1-supply = <&mt6363_vsram_modem>;
++	avdd12-supply = <&mt6363_va12_2>;
++	vcc-supply = <&mt6363_vemc>;
++	vccq-supply = <&mt6363_vufs12>;
++	vccq2-supply = <&mt6363_vufs18>;
++};
++
++&pio {
++	pp3300_edp_pin: pp3300-edp-pins {
++		pins-en {
++			pinmux = <PINMUX_GPIO172__FUNC_GPIO172>;
++			output-high;
++		};
++	};
++
++	anx7625_pins: anx7625-pins {
++		enable-reset-pins {
++			pinmux = <PINMUX_GPIO81__FUNC_GPIO81>,
++				 <PINMUX_GPIO86__FUNC_GPIO86>;
++			output-low;
++		};
++
++		int-pins {
++			pinmux = <PINMUX_GPIO14__FUNC_GPIO14>;
++			input-enable;
++			bias-pull-up;
++		};
++	};
++
++	en_pp1000_dpbrdg_pin: en-pp1000-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO82__FUNC_GPIO82>;
++			output-low;
++		};
++	};
++
++	en_pp1800_dpbrdg_pin: en-pp1800-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO84__FUNC_GPIO84>;
++			output-low;
++		};
++	};
++
++	en_pp3300_dpbrdg_pin: en-pp3300-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO83__FUNC_GPIO83>;
++			output-low;
++		};
++	};
++};
++
++&pwm {
++	status = "okay";
++};
++
++
++&dl_in_relay1_5 {
++	remote-endpoint = <&dsi0_in>;
++};
++
++&dsi0 {
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			#address-cells = <1>;
++			#size-cells = <0>;
++			reg = <0>;
++
++			dsi0_in: endpoint@2 {
++				reg = <2>;
++				remote-endpoint = <&dl_in_relay1_5>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++			dsi0_out: endpoint {
++				remote-endpoint = <&anx7625_dp_in>;
++			};
++		};
++	};
++};
++
++&mipi_tx_config0 {
++	status = "okay";
++};
++
++&i2c4 {
++	anx_bridge: anx7625@58 {
++		compatible = "analogix,anx7625";
++		reg = <0x58>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&anx7625_pins>;
++		enable-gpios = <&pio 81 GPIO_ACTIVE_HIGH>;
++		reset-gpios = <&pio 86 GPIO_ACTIVE_HIGH>;
++		interrupts-extended = <&pio 14 IRQ_TYPE_EDGE_FALLING>;
++		vdd10-supply = <&pp1000_dpbrdg>;
++		vdd18-supply = <&pp1800_dpbrdg>;
++		vdd33-supply = <&pp3300_dpbrdg>;
++		analogix,audio-enable;
++		#sound-dai-cells = <0>;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				anx7625_dp_in: endpoint {
++					remote-endpoint = <&dsi0_out>;
++				};
++			};
++		};
++	};
++};
++
++&usb_c0 {
++	data-role = "dual";
++};
++
++&mt6373_vfp {
++	regulator-name = "pp1800_vfp";
++	regulator-min-microvolt = <1800000>;
++	regulator-max-microvolt = <1800000>;
++	regulator-always-on;
++};
++
++
++&jpeg_decoder {
++	status = "okay";
++};
++
++&jpeg_encoder {
++	status = "okay";
++};
++
++&vdec {
++	status = "okay";
++};
++
++&venc {
++	status = "okay";
++};
++
+ &i2c0 {
+-	/* focal trackpad */
+-	trackpad@38 {
+-		compatible = "hid-over-i2c";
+-		reg = <0x38>;
+-		hid-descr-addr = <0x0020>;
++	clock-frequency = <100000>;
++
++	/* elan trackpad */
++	trackpad@15 {
++		compatible = "elan,ekth3000";
++		reg = <0x15>;
+ 		interrupts-extended = <&pio 8 IRQ_TYPE_LEVEL_LOW>;
+-		vdd-supply = <&mt6373_vcn33_2>;
+-		wakeup-source;
++		pinctrl-names = "default";
++		pinctrl-0 = <&trackpad_pins>;
++		vcc-supply = <&mt6373_vcn33_2>;
++		/*
++		 * wakeup-source is intentionally omitted: the Elan touchpad
++		 * generates touch events while the lid is closed, which abort
++		 * suspend via pm_wakeup_event() and break lid-close suspend.
++		 * Lid-open/keyboard/RTC/PMIC wake sources remain enabled.
++		 */
+ 	};
+ };
+ 
+@@ -32,7 +443,7 @@ touchscreen: touchscreen@14 {
+ 		pinctrl-0 = <&touchscreen_pins>;
+ 		reset-gpios = <&pio 31 GPIO_ACTIVE_LOW>;
+ 		vdd-supply = <&mt6373_vtp>;
+-		status = "disabled";
++		status = "okay";
+ 	};
+ };
+ 
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
+index 56c2e17e059c..d12252c08d1d 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
+@@ -328,12 +328,12 @@ disp1_dp_intf0_out: endpoint@1 {
+ 	};
+ };
+ 
+-&dl_in_relay1_4 {
++&dl_in_relay1_3 {
+ 	remote-endpoint = <&dsc1_in>;
+ };
+ 
+ &dsc1_in {
+-	remote-endpoint = <&dl_in_relay1_4>;
++	remote-endpoint = <&dl_in_relay1_3>;
+ };
+ 
+ &dsc1_out {
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196.dtsi b/arch/arm64/boot/dts/mediatek/mt8196.dtsi
+index b55c325e3460..5824b7ea65d5 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196.dtsi
+@@ -561,6 +561,18 @@ performance: performance-controller@c220400 {
+ 			#performance-domain-cells = <1>;
+ 		};
+ 
++		mcupm: mcupm@c240000 {
++			compatible = "mediatek,mt8196-mcupm";
++			reg = <0 0x0c2cf000 0 0x1000>,
++			      <0 0x0c242004 0 0x4>,
++			      <0 0x0c242018 0 0x4>,
++			      <0 0x0c242010 0 0x4>;
++			reg-names = "tcm_base",
++				    "mbox0_set",
++				    "mbox0_clr",
++				    "mbox0_recv";
++		};
++
+ 		lvts_mcu: thermal-sensor@c230000 {
+ 			compatible = "mediatek,mt8196-lvts-mcu";
+ 			reg = <0 0x0c230000 0 0x1000>;
+diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
+index d70656333889..392595dc5cf9 100644
+--- a/drivers/gpu/drm/mediatek/mtk_crtc.c
++++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
+@@ -11,6 +11,7 @@
+ #include <linux/minmax.h>
+ #include <linux/of.h>
+ #include <linux/pm_runtime.h>
++#include <linux/suspend.h>
+ #include <linux/soc/mediatek/mtk-cmdq.h>
+ #include <linux/soc/mediatek/mtk-mmsys.h>
+ #include <linux/soc/mediatek/mtk-mutex.h>
+@@ -95,6 +96,7 @@ struct mtk_crtc {
+ #endif
+ 
+ 	struct device			*mmsys_dev;
++	struct mtk_drm_private		*mmsys_priv;
+ 	struct device			*dma_dev;
+ 	struct mtk_mutex		**mutex;
+ 	s8				vblank_comp_idx;
+@@ -181,6 +183,10 @@ static void mtk_crtc_destroy(struct drm_crtc *crtc)
+ 		struct mtk_ddp_comp *comp;
+ 
+ 		comp = mtk_crtc->ddp_comp[i];
++		/* The connector route slot is empty until the first enable */
++		if (!comp)
++			continue;
++
+ 		mtk_ddp_comp_unregister_vblank_cb(comp);
+ 	}
+ 
+@@ -896,18 +902,12 @@ static void mtk_crtc_update_output(struct drm_crtc *crtc,
+ 	struct mtk_drm_private *priv;
+ 	unsigned int encoder_mask = crtc_state->encoder_mask;
+ 
+-	if (!crtc_state->connectors_changed)
+-		return;
+-
+ 	if (!mtk_crtc->num_conn_routes)
+ 		return;
+ 
+-	priv = ((struct mtk_drm_private *)crtc->dev->dev_private)->all_drm_private[crtc_index];
++	priv = mtk_crtc->mmsys_priv;
+ 	dev = priv->dev;
+ 
+-	dev_dbg(dev, "connector change:%d, encoder mask:0x%x for crtc:%d\n",
+-		crtc_state->connectors_changed, encoder_mask, crtc_index);
+-
+ 	for (i = 0; i < mtk_crtc->num_conn_routes; i++) {
+ 		const struct mtk_drm_route *conn_route = &mtk_crtc->conn_routes[i];
+ 		struct mtk_ddp_comp *comp;
+@@ -1055,8 +1055,12 @@ static void mtk_crtc_atomic_disable(struct drm_crtc *crtc,
+ 				   mtk_crtc->cmdq_vblank_cnt == 0,
+ 				   msecs_to_jiffies(500));
+ #endif
+-	/* Wait for planes to be disabled */
+-	drm_crtc_wait_one_vblank(crtc);
++	/* Wait for planes to be disabled. During system suspend the bridge
++	 * chain may already have stopped vblank generation, so waiting here
++	 * only produces a 1s timeout warning; hw_fini stops the pipeline next.
++	 */
++	if (!pm_suspend_in_progress())
++		drm_crtc_wait_one_vblank(crtc);
+ 
+ 	drm_crtc_vblank_off(crtc);
+ 	mtk_crtc_ddp_hw_fini(mtk_crtc);
+@@ -1556,6 +1560,7 @@ int mtk_crtc_create(struct drm_device *drm_dev,
+ 
+ 	mtk_crtc->ddp_comp_nr = output_path_len;
+ 	mtk_crtc->mmsys_dev = priv->mmsys_dev;
++	mtk_crtc->mmsys_priv = priv;
+ 
+ 	/*
+ 	 * Reusing path_len to initialize the structure in the next loop to
+diff --git a/drivers/gpu/drm/mediatek/mtk_ddp_comp.c b/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
+index 88e1ac52a642..fe6771ed796f 100644
+--- a/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
++++ b/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
+@@ -223,14 +223,8 @@ static void mtk_postmask_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 	mtk_ddp_write(cmdq_pkt, w << 16 | h, &priv->cmdq_reg, priv->regs,
+ 		      DISP_REG_POSTMASK_SIZE);
+ 
+-	mtk_ddp_write(cmdq_pkt,
+-		      POSTMASK_RELAY_MODE | POSTMASK_DRAM_MODE | POSTMASK_BGCLR_IN |
+-		      POSTMASK_GCLAST_EN | POSTMASK_STALL_CG_ON, &priv->cmdq_reg,
++	mtk_ddp_write(cmdq_pkt, POSTMASK_RELAY_MODE, &priv->cmdq_reg,
+ 		      priv->regs, DISP_REG_POSTMASK_CFG);
+-
+-	/* Disable DDREN in Relay Mode */
+-	mtk_ddp_write_mask(cmdq_pkt, 0, &priv->cmdq_reg, priv->regs,
+-			   DISP_REG_POSTMASK_BANK_CON, POSTMASK_BANK_DDREN_REQ_DIS);
+ }
+ 
+ static void mtk_postmask_start(struct device *dev)
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+index 81ce82ba6a9f..44dc2be94f63 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+@@ -62,8 +62,9 @@ void mtk_ccorr_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 
+ 	mtk_ddp_write(cmdq_pkt, w << 16 | h, &ccorr->cmdq_reg, ccorr->regs,
+ 		      DISP_CCORR_SIZE);
+-	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN, &ccorr->cmdq_reg, ccorr->regs,
+-		      DISP_CCORR_CFG);
++	/* Match vendor: bypass CCORR until a CTM is explicitly programmed */
++	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN | CCORR_RELAY_MODE | CCORR_GAMMA_OFF,
++		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ }
+ 
+ void mtk_ccorr_start(struct device *dev)
+@@ -91,8 +92,11 @@ void mtk_ccorr_ctm_set(struct device *dev, struct drm_crtc_state *state)
+ 	struct cmdq_pkt *cmdq_pkt = NULL;
+ 	u32 matrix_bits = ccorr->data->matrix_bits;
+ 
+-	if (!blob)
++	if (!blob) {
++		mtk_ddp_write(NULL, CCORR_ENGINE_EN | CCORR_RELAY_MODE | CCORR_GAMMA_OFF,
++			      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ 		return;
++	}
+ 
+ 	ctm = (struct drm_color_ctm *)blob->data;
+ 	input = ctm->matrix;
+@@ -110,6 +114,9 @@ void mtk_ccorr_ctm_set(struct device *dev, struct drm_crtc_state *state)
+ 		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_COEF_3);
+ 	mtk_ddp_write(cmdq_pkt, coeffs[8] << 16,
+ 		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_COEF_4);
++	/* Disable RELAY mode to pass the processed image */
++	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN | CCORR_GAMMA_OFF,
++		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ }
+ 
+ static int mtk_disp_ccorr_bind(struct device *dev, struct device *master,
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+index a30a032e6c35..b4afeec02870 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+@@ -124,9 +124,14 @@ void mtk_gamma_set(struct device *dev, struct drm_crtc_state *state)
+ 	struct drm_color_lut *lut;
+ 	unsigned int i;
+ 
+-	/* If there's no gamma lut there's nothing to do here. */
+-	if (!state->gamma_lut)
++	/* If there's no gamma lut, relay gamma to pass the input through */
++	if (!state->gamma_lut) {
++		u32 cfg_val = readl(gamma->regs + DISP_GAMMA_CFG);
++
++		cfg_val |= GAMMA_RELAY_MODE;
++		writel(cfg_val, gamma->regs + DISP_GAMMA_CFG);
+ 		return;
++	}
+ 
+ 	num_lut_banks = gamma->data->lut_size / gamma->data->lut_bank_size;
+ 	lut = (struct drm_color_lut *)state->gamma_lut->data;
+@@ -220,6 +225,9 @@ void mtk_gamma_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 	if (gamma->data && gamma->data->has_dither)
+ 		mtk_dither_set_common(gamma->regs, &gamma->cmdq_reg, bpc,
+ 				      DISP_GAMMA_CFG, GAMMA_DITHERING, cmdq_pkt);
++	/* Default to bypass/relay until an actual gamma LUT is applied */
++	mtk_ddp_write_mask(cmdq_pkt, GAMMA_RELAY_MODE, &gamma->cmdq_reg,
++			   gamma->regs, DISP_GAMMA_CFG, GAMMA_RELAY_MODE);
+ }
+ 
+ void mtk_gamma_start(struct device *dev)
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_outproc.c b/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
+index 6c284376f99b..dde637b468ca 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
+@@ -27,12 +27,20 @@
+ #define DISP_REG_OVL_OUTPROC_INTEN			0x004
+ #define DISP_REG_OVL_OUTPROC_INTSTA			0x008
+ #  define OVL_OUTPROC_FME_CPL_INTEN			BIT(1)
++#  define OVL_OUTPROC_FME_UND_INTEN			BIT(2) /* TEMP bring-up: underflow irq workaround */
+ 
+ #define DISP_REG_OVL_OUTPROC_DATAPATH_CON		0x010
+ #  define OVL_OUTPROC_DATAPATH_CON_OUTPUT_CLAMP		BIT(26)
+ 
+ #define DISP_REG_OVL_OUTPROC_EN				0x020
+ #  define OVL_OUTPROC_OVL_EN				BIT(0)
++#define DISP_REG_OVL_OUTPROC_TRIG			0x00c
++#  define OVL_OUTPROC_CRC_EN				BIT(8)
++#  define OVL_OUTPROC_CRC_CLR				BIT(9)
++#define DISP_REG_OVL_OUTPROC_MODE			0x114
++#  define OVL_OUTPROC_OP_8BIT_MODE			BIT(4)
++#  define OVL_OUTPROC_HG_FOVL_CK_ON			BIT(8)
++#  define OVL_OUTPROC_HF_FOVL_CK_ON			BIT(10)
+ 
+ #define DISP_REG_OVL_OUTPROC_RST			0x024
+ #  define OVL_OUTPROC_RST				BIT(0)
+@@ -73,7 +81,8 @@ void mtk_outproc_enable_vblank(struct device *dev)
+ 	struct mtk_disp_outproc *priv = dev_get_drvdata(dev);
+ 
+ 	writel(0x0, priv->regs + DISP_REG_OVL_OUTPROC_INTSTA);
+-	writel(OVL_OUTPROC_FME_CPL_INTEN, priv->regs + DISP_REG_OVL_OUTPROC_INTEN);
++	writel(OVL_OUTPROC_FME_CPL_INTEN | OVL_OUTPROC_FME_UND_INTEN,
++	       priv->regs + DISP_REG_OVL_OUTPROC_INTEN);
+ }
+ 
+ void mtk_outproc_disable_vblank(struct device *dev)
+@@ -125,6 +134,10 @@ void mtk_outproc_start(struct device *dev)
+ 	val |= OVL_OUTPROC_BYPASS_SHADOW;
+ 	writel(val, priv->regs + DISP_REG_OVL_OUTPROC_SHADOW_CTRL);
+ 
++	writel(OVL_OUTPROC_HG_FOVL_CK_ON | OVL_OUTPROC_HF_FOVL_CK_ON |
++	       OVL_OUTPROC_OP_8BIT_MODE,
++	       priv->regs + DISP_REG_OVL_OUTPROC_MODE);
++	writel(OVL_OUTPROC_CRC_EN, priv->regs + DISP_REG_OVL_OUTPROC_TRIG);
+ 	writel(OVL_OUTPROC_OVL_EN, priv->regs + DISP_REG_OVL_OUTPROC_EN);
+ }
+ 
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+index f7cf0162619c..572f1466ca75 100644
+--- a/drivers/gpu/drm/mediatek/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+@@ -1298,7 +1298,7 @@ static int mtk_drm_of_ddp_path_build(struct device *dev, struct device_node *nod
+ 	u8 num_outputs_present = 0;
+ 	u8 num_outputs_skipped = 0;
+ 	bool controller_arch_v2;
+-	int i, ret;
++	int i, ret = 0;
+ 
+ 	controller_arch_v2 = mtk_drm_of_ddp_is_arch_v2(dev->parent->of_node);
+ 
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_systop.c b/drivers/gpu/drm/mediatek/mtk_drm_systop.c
+index 1ba493279f9a..1843425d8bed 100644
+--- a/drivers/gpu/drm/mediatek/mtk_drm_systop.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_systop.c
+@@ -39,7 +39,14 @@
+ /* CB_CON and BYPASS_MUX_SHADOW */
+ #define TOP_BYPASS_MUX_SHADOW			BIT(0)
+ #define DISP_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(23, 16)
+-#define OVL_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(24, 17)
++/* Vendor default table uses 0xff << 16 for OVLSYS CB_CON as well */
++#define OVL_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(23, 16)
++
++/* OVL EXDMA output FIFO selection (vendor mtk_mmsys_ddp_fifo_sel) */
++#define MT8196_OVL_EXDMA_ULTRA_SEL0		0x040
++#define MT8196_OVL_EXDMA_PRE_ULTRA_SEL0		0x048
++#define MT8196_OVL_EXDMA_SEL_DVO0		6
++#define MT8196_OVL_EXDMA_SEL_MASK		GENMASK(2, 0)
+ 
+ /**
+  * enum mtk_drm_sys_top_regidx - Register index for DispSYS/OVLSYS Top
+@@ -95,6 +102,7 @@ struct mtk_drm_sys_top {
+ };
+ 
+ static const struct of_device_id mtk_drm_sys_top_of_ids[];
++static const u16 mtk_drm_ovlsys_top_regs_mt8196[SYS_CFG_REG_MAX];
+ 
+ static void mtk_sys_top_update_bits(struct mtk_drm_sys_top *priv, u16 offset,
+ 				    u32 mask, u32 val)
+@@ -153,6 +161,22 @@ static void mtk_sys_top_config(struct device *dev)
+ 			writel(pdata->frame_done_sel[i], priv->base + reg_off);
+ 		}
+ 	}
++
++	/* OVLSYS: route EXDMA output FIFOs to this board's DVO0 output */
++	if (regs == mtk_drm_ovlsys_top_regs_mt8196) {
++		for (unsigned int idx = 2; idx <= 9; idx++) {
++			unsigned int shift = (idx * 4) % 32;
++			u16 word = (idx * 4) / 32 * 4;
++			u32 mask = MT8196_OVL_EXDMA_SEL_MASK << shift;
++
++			mtk_sys_top_update_bits(priv,
++				MT8196_OVL_EXDMA_ULTRA_SEL0 + word, mask,
++				MT8196_OVL_EXDMA_SEL_DVO0 << shift);
++			mtk_sys_top_update_bits(priv,
++				MT8196_OVL_EXDMA_PRE_ULTRA_SEL0 + word, mask,
++				MT8196_OVL_EXDMA_SEL_DVO0 << shift);
++		}
++	}
+ }
+ 
+ int mtk_sys_top_clk_enable(struct mtk_ddp_comp *comp)
+diff --git a/drivers/gpu/drm/mediatek/mtk_dvo.c b/drivers/gpu/drm/mediatek/mtk_dvo.c
+index 6c4a5618df98..c1d2cb3e0b78 100644
+--- a/drivers/gpu/drm/mediatek/mtk_dvo.c
++++ b/drivers/gpu/drm/mediatek/mtk_dvo.c
+@@ -253,6 +253,9 @@ static void mtk_dvo_config_vsync(struct mtk_dpi *dvo,
+ 	mtk_dpi_mask(dvo, porch_addr,
+ 		     (sync->back_porch + sync->sync_width) << VSYNC2ACT,
+ 		     dvo->conf->dimension_mask << VSYNC2ACT);
++	/* Delay DVO SoF to extend RDMA prepare time (vendor INT_SOF_DLY=0xF) */
++	mtk_dpi_mask(dvo, DVO_MUTEX_VSYNC_SET,
++		     0xf << INT_SOF_DLY_SHIFT, INT_SOF_DLY_MASK);
+ }
+ 
+ static void mtk_dvo_config_interface(struct mtk_dpi *dvo, bool inter)
+diff --git a/drivers/gpu/drm/mediatek/mtk_dvo_regs.h b/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
+index 80eb440682a3..4c4756a6f30b 100644
+--- a/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
++++ b/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
+@@ -75,8 +75,8 @@
+ #define DE_MASK				BIT(16)
+ #define HS_MASK				BIT(17)
+ #define VS_MASK				BIT(18)
+-#define HS_INV				BIT(20)
+-#define VS_INV				BIT(21)
++#define HS_INV				BIT(19)
++#define VS_INV				BIT(20)
+ 
+ #define DVO_SRC_SIZE		0x20
+ #define SRC_HSIZE			0
+@@ -136,6 +136,8 @@
+ #define EXT_TG_DLY_LINE_MASK			(0xffff << 0)
+ 
+ #define DVO_MUTEX_VSYNC_SET		0x84
++#define INT_SOF_DLY_SHIFT		20
++#define INT_SOF_DLY_MASK		GENMASK(23, 20)
+ #define MUTEX_VSYNC_SEL				BIT(0)
+ #define MUTEX_VFP_MASK				GENMASK(19, 4)
+ 
+diff --git a/drivers/input/mouse/elan_i2c_core.c b/drivers/input/mouse/elan_i2c_core.c
+index f5e505edbc33..6dda9151e729 100644
+--- a/drivers/input/mouse/elan_i2c_core.c
++++ b/drivers/input/mouse/elan_i2c_core.c
+@@ -1273,6 +1273,13 @@ static int elan_probe(struct i2c_client *client)
+ 		return error;
+ 	}
+ 
++	/*
++	 * The Elan controller needs time to boot after VCC is enabled before it
++	 * answers on I2C; a probe right after regulator_enable() sees an early
++	 * NACK. Wait for the controller power-up before probing the address.
++	 */
++	msleep(150);
++
+ 	/* Make sure there is something at this address */
+ 	error = i2c_smbus_read_byte(client);
+ 	if (error < 0) {
+diff --git a/drivers/irqchip/irq-mtk-vdisp.c b/drivers/irqchip/irq-mtk-vdisp.c
+index 7c375b29bd22..f83106c5be20 100644
+--- a/drivers/irqchip/irq-mtk-vdisp.c
++++ b/drivers/irqchip/irq-mtk-vdisp.c
+@@ -274,7 +274,8 @@ static void irq_mtk_vdisp_resume(void *data)
+ 	}
+ 
+ 	/* Enable dispatching interrupts to the CPU */
+-	writel(VDISP_AO_CPU_INT_EN, mtk_vdisp->base + REG_VDISP_AO_INT_EN);
++	writel(VDISP_AO_CPU_INT_EN | VDISP_AO_MODULE_INT_MERGE,
++	       mtk_vdisp->base + REG_VDISP_AO_INT_EN);
+ }
+ 
+ static const struct syscore_ops irq_mtk_vdisp_syscore_ops = {
+@@ -362,7 +363,8 @@ static int irq_mtk_vdisp_probe_common(struct platform_device *pdev, struct devic
+ 		return ret;
+ 
+ 	/* All done - start the crossbar now! */
+-	writel(VDISP_AO_CPU_INT_EN, vdisp->base + REG_VDISP_AO_INT_EN);
++	writel(VDISP_AO_CPU_INT_EN | VDISP_AO_MODULE_INT_MERGE,
++	       vdisp->base + REG_VDISP_AO_INT_EN);
+ 
+ 	register_syscore(&irq_mtk_vdisp_syscore);
+ 
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
+index 962fb2a776f9..a8e05d0ebde3 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
+@@ -39,6 +39,19 @@ void mtk_vcodec_fw_release(struct mtk_vcodec_fw *fw)
+ }
+ EXPORT_SYMBOL_GPL(mtk_vcodec_fw_release);
+ 
++/*
++ * Release runtime firmware resources after the last user closes the device.
++ * VCP ties its feature votes to an active codec session, so keeping it
++ * registered after close prevents the VCP core from suspending.  VPU and SCP
++ * keep their firmware loaded until the platform device is removed.
++ */
++void mtk_vcodec_fw_release_idle(struct mtk_vcodec_fw *fw)
++{
++	if (fw->type == VCP)
++		mtk_vcodec_fw_release(fw);
++}
++EXPORT_SYMBOL_GPL(mtk_vcodec_fw_release_idle);
++
+ int mtk_vcodec_fw_load_firmware(struct mtk_vcodec_fw *fw)
+ {
+ 	return fw->ops->load_firmware(fw);
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
+index 7428b5d6fe3c..e669e14f7ad3 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
+@@ -32,6 +32,7 @@ typedef void (*mtk_vcodec_ipi_handler) (void *data,
+ struct mtk_vcodec_fw *mtk_vcodec_fw_select(void *priv, enum mtk_vcodec_fw_use fw_use,
+ 					   mtk_vcodec_fw_init_func fw_init);
+ void mtk_vcodec_fw_release(struct mtk_vcodec_fw *fw);
++void mtk_vcodec_fw_release_idle(struct mtk_vcodec_fw *fw);
+ 
+ int mtk_vcodec_fw_load_firmware(struct mtk_vcodec_fw *fw);
+ unsigned int mtk_vcodec_fw_get_vdec_capa(struct mtk_vcodec_fw *fw);
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+index b61be4ede191..477bf2685ede 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+@@ -499,9 +499,15 @@ static unsigned int mtk_vcodec_vcp_get_vdec_capa(struct mtk_vcodec_fw *fw)
+ 			 MTK_VDEC_FORMAT_HEVC_FRAME | MTK_VDEC_IS_SUPPORT_10BIT |
+ 			 MTK_VDEC_IS_SUPPORT_EXT;
+ 
+-	if (!mtk_vcodec_vcp_msg_ipi_send(fw, VCP_IPI_LAT_DECODER, &msg,
+-					 sizeof(msg), 0) &&
+-	    (fw->vcp->dec_capability & MTK_VDEC_IS_SUPPORT_8K))
++	if (!fw->vcp->dec_capa_queried) {
++		fw->vcp->dec_capa_queried = true;
++		fw->vcp->dec_capability = 0;
++		if (!mtk_vcodec_vcp_msg_ipi_send(fw, VCP_IPI_LAT_DECODER, &msg,
++						 sizeof(msg), 0))
++			fw->vcp->dec_capability &= MTK_VDEC_IS_SUPPORT_8K;
++	}
++
++	if (fw->vcp->dec_capability & MTK_VDEC_IS_SUPPORT_8K)
+ 		dec_capability |= MTK_VDEC_IS_SUPPORT_8K;
+ 
+ 	return dec_capability;
+@@ -554,10 +560,8 @@ static void mtk_vcodec_vcp_release(struct mtk_vcodec_fw *fw)
+ 	struct device *dev = &fw->pdev->dev;
+ 	int ret;
+ 
+-	if (!fw->vcp->vcp_device) {
+-		dev_err(dev, "vcp device is null\n");
++	if (!fw->vcp->vcp_device)
+ 		return;
+-	}
+ 
+ 	if (fw->vcp->is_ipi_registered) {
+ 		mtk_vcp_mbox_ipc_unregister(vcp_get_ipidev(vcp_device), fw->vcp->mailbox_id);
+@@ -575,21 +579,15 @@ static void mtk_vcodec_vcp_release(struct mtk_vcodec_fw *fw)
+ 		fw->vcp->is_notify_registered = false;
+ 	}
+ 
+-	if (!fw->vcp->is_register_done) {
+-		fw->vcp->is_init_done = false;
+-		goto put_device;
+-	}
+-
+-	ret = vcp_device->ops->deregister_feature(vcp_device, fw->vcp->feature_id);
+-	if (ret < 0) {
+-		dev_err(dev, "deregister feature_id(%d) fail(%d)\n", fw->vcp->feature_id, ret);
+-		return;
++	if (fw->vcp->is_register_done) {
++		ret = vcp_device->ops->deregister_feature(vcp_device, fw->vcp->feature_id);
++		if (ret < 0)
++			dev_err(dev, "deregister feature_id(%d) fail(%d)\n",
++				fw->vcp->feature_id, ret);
++		fw->vcp->is_register_done = false;
+ 	}
+ 
+-	fw->vcp->is_register_done = false;
+ 	fw->vcp->is_init_done = false;
+-
+-put_device:
+ 	mtk_vcodec_vcp_put_device(fw);
+ }
+ 
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
+index e1370cba369f..6c6bed1425cf 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
+@@ -140,6 +140,7 @@ struct mtk_vcp {
+ 	bool msg_signaled[VCP_IPI_MAX];
+ 	wait_queue_head_t msg_wq[VCP_IPI_MAX];
+ 	u32 dec_capability;
++	bool dec_capa_queried;
+ 
+ 	struct mtk_vcp_ipi_desc ipi_desc[VCP_IPI_MAX];
+ 	int ipi_id_ack[VCP_IPI_MAX];
+diff --git a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+index 4d65c1025c97..576ab9742e3f 100644
+--- a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
++++ b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+@@ -296,9 +296,11 @@ static int fops_vcodec_release(struct file *file)
+ 	struct mtk_vcodec_dec_dev *dev = video_drvdata(file);
+ 	struct mtk_vcodec_dec_ctx *ctx = file_to_dec_ctx(file);
+ 	unsigned long flags;
++	bool last_fh;
+ 
+ 	mtk_v4l2_vdec_dbg(0, ctx, "[%d] decoder", ctx->id);
+ 	mutex_lock(&dev->dev_mutex);
++	last_fh = v4l2_fh_is_singular(&ctx->fh);
+ 
+ 	/*
+ 	 * Call v4l2_m2m_ctx_release before mtk_vcodec_dec_release. First, it
+@@ -318,6 +320,8 @@ static int fops_vcodec_release(struct file *file)
+ 	list_del_init(&ctx->list);
+ 	spin_unlock_irqrestore(&dev->dev_ctx_lock, flags);
+ 	kfree(ctx);
++	if (last_fh)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	mutex_unlock(&dev->dev_mutex);
+ 	return 0;
+ }
+diff --git a/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c b/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
+index 957ed1e5ea1e..2f162058a192 100644
+--- a/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
++++ b/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
+@@ -128,6 +128,7 @@ static int fops_vcodec_open(struct file *file)
+ 	int ret = 0;
+ 	struct vb2_queue *src_vq;
+ 	unsigned long flags;
++	bool fw_loaded = false;
+ 
+ 	ctx = kzalloc_obj(*ctx);
+ 	if (!ctx)
+@@ -155,6 +156,7 @@ static int fops_vcodec_open(struct file *file)
+ 			goto err_ctrls_setup;
+ 		}
+ 
++		fw_loaded = true;
+ 		dev->enc_capability =
+ 			mtk_vcodec_fw_get_venc_capa(dev->fw_handler);
+ 		mtk_v4l2_venc_dbg(0, ctx, "encoder capability %x", dev->enc_capability);
+@@ -195,6 +197,8 @@ static int fops_vcodec_open(struct file *file)
+ err_ctrls_setup:
+ 	v4l2_fh_del(&ctx->fh, file);
+ 	v4l2_fh_exit(&ctx->fh);
++	if (fw_loaded)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	kfree(ctx);
+ 	mutex_unlock(&dev->dev_mutex);
+ 
+@@ -206,9 +210,11 @@ static int fops_vcodec_release(struct file *file)
+ 	struct mtk_vcodec_enc_dev *dev = video_drvdata(file);
+ 	struct mtk_vcodec_enc_ctx *ctx = file_to_enc_ctx(file);
+ 	unsigned long flags;
++	bool last_fh;
+ 
+ 	mtk_v4l2_venc_dbg(1, ctx, "[%d] encoder", ctx->id);
+ 	mutex_lock(&dev->dev_mutex);
++	last_fh = v4l2_fh_is_singular(&ctx->fh);
+ 
+ 	v4l2_m2m_ctx_release(ctx->m2m_ctx);
+ 	mtk_vcodec_enc_release(ctx);
+@@ -229,6 +235,8 @@ static int fops_vcodec_release(struct file *file)
+ 	list_del_init(&ctx->list);
+ 	spin_unlock_irqrestore(&dev->dev_ctx_lock, flags);
+ 	kfree(ctx);
++	if (last_fh)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	mutex_unlock(&dev->dev_mutex);
+ 	return 0;
+ }
+diff --git a/drivers/mfd/mtk-spmi-pmic.c b/drivers/mfd/mtk-spmi-pmic.c
+index 17c6dd571c2a..d4339d9fa24c 100644
+--- a/drivers/mfd/mtk-spmi-pmic.c
++++ b/drivers/mfd/mtk-spmi-pmic.c
+@@ -13,6 +13,7 @@
+ #include <linux/errno.h>
+ #include <linux/gfp.h>
+ #include <linux/irq.h>
++#include <linux/interrupt.h>
+ #include <linux/irqchip/chained_irq.h>
+ #include <linux/irqdomain.h>
+ #include <linux/kernel.h>
+@@ -126,11 +127,23 @@ static void mtk_spmi_pmic_irq_unmask(struct irq_data *d)
+ 	mtk_spmi_pmic_irq_set_unmasking(d, true);
+ }
+ 
++static int mtk_spmi_pmic_irq_set_wake(struct irq_data *d, unsigned int on)
++{
++	struct mtk_spmi_pmic *pmic = irq_data_get_irq_chip_data(d);
++
++	/*
++	 * The PMIC top-level IRQ is a child of the SPMI RCS IRQ domain; forward
++	 * child wake requests so the SPMI/PMIC wake chain is armed only for
++	 * wake-enabled child interrupts (RTC alarm, PMIC keys, etc.).
++	 */
++	return irq_set_irq_wake(pmic->irq, on);
++}
++
+ static struct irq_chip mtk_spmi_pmic_irq_chip = {
+ 	.name = "mtk-spmi-pmic",
+ 	.irq_mask = mtk_spmi_pmic_irq_mask,
+ 	.irq_unmask = mtk_spmi_pmic_irq_unmask,
+-	.flags = IRQCHIP_SKIP_SET_WAKE,
++	.irq_set_wake = mtk_spmi_pmic_irq_set_wake,
+ };
+ 
+ static struct lock_class_key mtk_spmi_pmic_irq_lock_class, mtk_spmi_pmic_irq_request_class;
+@@ -459,7 +472,13 @@ static int mtk_spmi_pmic_probe(struct spmi_device *sdev)
+ 			return ret;
+ 	}
+ 
+-	return devm_of_platform_populate(dev);
++	ret = devm_of_platform_populate(dev);
++	if (ret)
++		return ret;
++
++	device_init_wakeup(dev, true);
++
++	return 0;
+ }
+ 
+ static const struct of_device_id mtk_pmic_spmi_id_table[] = {
+diff --git a/drivers/pci/controller/pcie-mediatek-gen3.c b/drivers/pci/controller/pcie-mediatek-gen3.c
+index ac396c50ef2f..d4b321721b4c 100644
+--- a/drivers/pci/controller/pcie-mediatek-gen3.c
++++ b/drivers/pci/controller/pcie-mediatek-gen3.c
+@@ -166,7 +166,7 @@ enum mtk_gen3_pcie_flags {
+  * @flags: pcie device flags.
+  */
+ struct mtk_gen3_pcie_pdata {
+-	int (*power_up)(struct mtk_gen3_pcie *pcie);
++	int (*power_up)(struct mtk_gen3_pcie *pcie, bool resume);
+ 	struct {
+ 		const char *id[MAX_NUM_PHY_RESETS];
+ 		int num_resets;
+@@ -964,7 +964,7 @@ static int mtk_pcie_parse_port(struct mtk_gen3_pcie *pcie)
+ 	return 0;
+ }
+ 
+-static int mtk_pcie_en7581_power_up(struct mtk_gen3_pcie *pcie)
++static int mtk_pcie_en7581_power_up(struct mtk_gen3_pcie *pcie, bool resume)
+ {
+ 	struct pci_host_bridge *host = pci_host_bridge_from_priv(pcie);
+ 	struct device *dev = pcie->dev;
+@@ -977,9 +977,12 @@ static int mtk_pcie_en7581_power_up(struct mtk_gen3_pcie *pcie)
+ 	/*
+ 	 * The controller may have been left out of reset by the bootloader
+ 	 * so make sure that we get a clean start by asserting resets here.
++	 * On resume the PHY resets were already asserted by power_down();
++	 * asserting the shared resets again triggers a reset core warning.
+ 	 */
+-	reset_control_bulk_assert(pcie->soc->phy_resets.num_resets,
+-				  pcie->phy_resets);
++	if (!resume)
++		reset_control_bulk_assert(pcie->soc->phy_resets.num_resets,
++					  pcie->phy_resets);
+ 
+ 	/* Wait for the time needed to complete the reset lines assert. */
+ 	msleep(PCIE_EN7581_RESET_TIME_MS);
+@@ -1076,7 +1079,7 @@ static int mtk_pcie_en7581_power_up(struct mtk_gen3_pcie *pcie)
+ 	return err;
+ }
+ 
+-static int mtk_pcie_power_up(struct mtk_gen3_pcie *pcie)
++static int mtk_pcie_power_up(struct mtk_gen3_pcie *pcie, bool resume)
+ {
+ 	struct device *dev = pcie->dev;
+ 	int err;
+@@ -1084,9 +1087,12 @@ static int mtk_pcie_power_up(struct mtk_gen3_pcie *pcie)
+ 	/*
+ 	 * The controller may have been left out of reset by the bootloader
+ 	 * so make sure that we get a clean start by asserting resets here.
++	 * On resume the PHY resets were already asserted by power_down();
++	 * asserting the shared resets again triggers a reset core warning.
+ 	 */
+-	reset_control_bulk_assert(pcie->soc->phy_resets.num_resets,
+-				  pcie->phy_resets);
++	if (!resume)
++		reset_control_bulk_assert(pcie->soc->phy_resets.num_resets,
++					  pcie->phy_resets);
+ 	reset_control_assert(pcie->mac_reset);
+ 	usleep_range(PCIE_MTK_RESET_TIME_US, 2 * PCIE_MTK_RESET_TIME_US);
+ 
+@@ -1176,7 +1182,7 @@ static int mtk_pcie_setup(struct mtk_gen3_pcie *pcie)
+ 				    pcie->phy_resets);
+ 
+ 	/* Don't touch the hardware registers before power up */
+-	err = pcie->soc->power_up(pcie);
++	err = pcie->soc->power_up(pcie, false);
+ 	if (err)
+ 		return err;
+ 
+@@ -1366,7 +1372,7 @@ static int mtk_pcie_resume_noirq(struct device *dev)
+ 	struct mtk_gen3_pcie *pcie = dev_get_drvdata(dev);
+ 	int err;
+ 
+-	err = pcie->soc->power_up(pcie);
++	err = pcie->soc->power_up(pcie, true);
+ 	if (err)
+ 		return err;
+ 
+diff --git a/drivers/platform/chrome/cros_ec.c b/drivers/platform/chrome/cros_ec.c
+index 5d0f5a9187b1..9aa14915f0e4 100644
+--- a/drivers/platform/chrome/cros_ec.c
++++ b/drivers/platform/chrome/cros_ec.c
+@@ -356,14 +356,27 @@ void cros_ec_unregister(struct cros_ec_device *ec_dev)
+ EXPORT_SYMBOL(cros_ec_unregister);
+ 
+ #ifdef CONFIG_PM_SLEEP
++static u8 cros_ec_sleep_event_type(u8 s3_event, u8 s0ix_event)
++{
++	/*
++	 * s2idle never asserts the platform sleep signal the EC expects for
++	 * an S3 transition, so always use the S0ix host-sleep events for it
++	 * even when ACPI is disabled. Otherwise the EC reports a sleep
++	 * transition timeout and wakes the host after its timeout.
++	 */
++	if (pm_suspend_target_state == PM_SUSPEND_TO_IDLE ||
++	    (IS_ENABLED(CONFIG_ACPI) && !pm_suspend_via_firmware()))
++		return s0ix_event;
++	return s3_event;
++}
++
+ static void cros_ec_send_suspend_event(struct cros_ec_device *ec_dev)
+ {
+ 	int ret;
+ 	u8 sleep_event;
+ 
+-	sleep_event = (!IS_ENABLED(CONFIG_ACPI) || pm_suspend_via_firmware()) ?
+-		      HOST_SLEEP_EVENT_S3_SUSPEND :
+-		      HOST_SLEEP_EVENT_S0IX_SUSPEND;
++	sleep_event = cros_ec_sleep_event_type(HOST_SLEEP_EVENT_S3_SUSPEND,
++					       HOST_SLEEP_EVENT_S0IX_SUSPEND);
+ 
+ 	ret = cros_ec_sleep_event(ec_dev, sleep_event);
+ 	if (ret < 0)
+@@ -448,9 +461,8 @@ static void cros_ec_send_resume_event(struct cros_ec_device *ec_dev)
+ 	int ret;
+ 	u8 sleep_event;
+ 
+-	sleep_event = (!IS_ENABLED(CONFIG_ACPI) || pm_suspend_via_firmware()) ?
+-		      HOST_SLEEP_EVENT_S3_RESUME :
+-		      HOST_SLEEP_EVENT_S0IX_RESUME;
++	sleep_event = cros_ec_sleep_event_type(HOST_SLEEP_EVENT_S3_RESUME,
++					       HOST_SLEEP_EVENT_S0IX_RESUME);
+ 
+ 	ret = cros_ec_sleep_event(ec_dev, sleep_event);
+ 	if (ret < 0)
+diff --git a/drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c b/drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c
+index eafdb7471ca1..61e99be7edfc 100644
+--- a/drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c
++++ b/drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c
+@@ -1023,7 +1023,16 @@ static int mtk_mfg_probe(struct platform_device *pdev)
+ 	mfg->pd.power_off = mtk_mfg_power_off;
+ 	mfg->pd.power_on = mtk_mfg_power_on;
+ 	mfg->pd.set_performance_state = mtk_mfg_set_performance;
+-	mfg->pd.flags = GENPD_FLAG_OPP_TABLE_FW;
++	/*
++	 * GPUEB power down/up uses mailbox IPIs whose RX path is a threaded IRQ.
++	 * genpd calls power_off/on from the noirq phase with interrupts disabled,
++	 * so the IPI times out (-ETIMEDOUT) and the GPUEB handshake can be left in
++	 * a bad state on resume. Keep the MFG domain powered across system sleep
++	 * until the driver has a proper non-noirq system-sleep power sequence.
++	 * Local workaround adapted from origin/mediatek-v7.3 HACK commit
++	 * e1f04fafd961 ("Keep GPUEB MFG always on").
++	 */
++	mfg->pd.flags = GENPD_FLAG_OPP_TABLE_FW | GENPD_FLAG_ALWAYS_ON;
+ 
+ 	ret = pm_genpd_init(&mfg->pd, NULL, false);
+ 	if (ret)
+diff --git a/drivers/regulator/mt6373-regulator.c b/drivers/regulator/mt6373-regulator.c
+index 90672ae1eb80..c8c072c48d15 100644
+--- a/drivers/regulator/mt6373-regulator.c
++++ b/drivers/regulator/mt6373-regulator.c
+@@ -92,6 +92,7 @@ struct mt6373_regulator_info {
+ 	u16 modeset_reg;
+ 	u16 modeset_mask;
+ 	struct delayed_work oc_work;
++	bool oc_irq_requested;
+ 	u8 hwirq;
+ 	int virq;
+ };
+@@ -449,6 +450,28 @@ static void mt6373_oc_irq_enable_work(struct work_struct *work)
+ 	enable_irq(info->virq);
+ }
+ 
++static irqreturn_t mt6373_oc_isr(int irq, void *data);
++
++static int mt6373_request_oc_irq(struct regulator_dev *rdev)
++{
++	struct mt6373_regulator_info *info = rdev_get_drvdata(rdev);
++	int ret;
++
++	if (info->virq <= 0)
++		return -EINVAL;
++
++	if (info->oc_irq_requested)
++		return 0;
++
++	ret = devm_request_threaded_irq(&rdev->dev, info->virq, NULL,
++					mt6373_oc_isr, IRQF_ONESHOT,
++					info->desc.name, rdev);
++	if (!ret)
++		info->oc_irq_requested = true;
++
++	return ret;
++}
++
+ static irqreturn_t mt6373_oc_isr(int irq, void *data)
+ {
+ 	struct regulator_dev *rdev = (struct regulator_dev *)data;
+@@ -466,19 +489,11 @@ static irqreturn_t mt6373_oc_isr(int irq, void *data)
+ 
+ static int mt6373_set_ocp(struct regulator_dev *rdev, int lim, int severity, bool enable)
+ {
+-	struct mt6373_regulator_info *info = rdev_get_drvdata(rdev);
+-
+ 	/* MT6373 supports only enabling protection and does not support limits */
+ 	if (lim || severity != REGULATOR_SEVERITY_PROT || !enable)
+ 		return -EINVAL;
+ 
+-	/* If there is no OCP interrupt, there's nothing to set */
+-	if (info->virq <= 0)
+-		return -EINVAL;
+-
+-	return devm_request_threaded_irq(&rdev->dev, info->virq, NULL,
+-					 mt6373_oc_isr, IRQF_ONESHOT,
+-					 info->desc.name, rdev);
++	return mt6373_request_oc_irq(rdev);
+ }
+ 
+ static const struct regulator_ops mt6373_vreg_setclr_ops = {
+@@ -578,7 +593,7 @@ static struct mt6373_regulator_info mt6373_regulators[] = {
+ 	MT6373_LDO_VT("vrf12-aif", VRF12_AIF, "vs2-ldo1", 5, 27),
+ 	MT6373_LDO_VT("vrf13-aif", VRF13_AIF, "vs2-ldo1", 3, 19),
+ 	MT6373_LDO_VT("vrf18-aif", VRF18_AIF, "vs1-ldo1", 3, 20),
+-	MT6373_LDO_VT("vrfio18-aif", VRFIO18_AIF, "vs1-ldo1", 3, 25),
++	MT6373_LDO_VT("vrfio18-aif", VRFIO18_AIF, "vs1-ldo1", 3, 21),
+ 	MT6373_LDO_L("vsram-digrf-aif", VSRAM_DIGRF_AIF, "vs3-ldo1", 400000, 1193750, 6250, 29),
+ 	MT6373_LDO_VT("vtp", VTP, "vsys-ldo2", 1, 37),
+ 	MT6373_LDO_VT("vusb", VUSB, "vsys-ldo2", 1, 17)
+@@ -719,26 +734,52 @@ static int mt6373_regulator_probe(struct platform_device *pdev)
+ 			info->desc.n_voltages = vbuck4_max_uV / info->desc.uV_step + 1;
+ 		}
+ 
+-		fwspec.param[0] = to_spmi_device(dev->parent)->usid;
+-		fwspec.param[1] = info->hwirq;
+-		info->virq = irq_create_fwspec_mapping(&fwspec);
+-		if (!info->virq)
+-			return dev_err_probe(dev, -EINVAL,
+-					     "Failed to map IRQ%d\n", info->hwirq);
+-
+-		ret = devm_add_action_or_reset(dev, mt6373_irq_remove, &info->virq);
+-		if (ret) {
+-			irq_dispose_mapping(info->virq);
+-			return ret;
+-		}
+-
+ 		config.driver_data = info;
+ 		INIT_DELAYED_WORK(&info->oc_work, mt6373_oc_irq_enable_work);
+ 
++		/*
++		 * VMCH EINT high/low are software variants of the VMCH LDO and
++		 * share its hardware; they have no separate OCP interrupt.
++		 */
++		if (info->desc.id == MT6373_ID_VMCH_EINT_HIGH ||
++		    info->desc.id == MT6373_ID_VMCH_EINT_LOW) {
++			info->virq = -1;
++		} else {
++			fwspec.param[0] = to_spmi_device(dev->parent)->usid;
++			fwspec.param[1] = info->hwirq;
++			info->virq = irq_create_fwspec_mapping(&fwspec);
++			if (!info->virq)
++				return dev_err_probe(dev, -EINVAL,
++						     "Failed to map IRQ%d\n",
++						     info->hwirq);
++
++			ret = devm_add_action_or_reset(dev, mt6373_irq_remove,
++						       &info->virq);
++			if (ret) {
++				irq_dispose_mapping(info->virq);
++				return ret;
++			}
++		}
++
+ 		rdev = devm_regulator_register(dev, &info->desc, &config);
+ 		if (IS_ERR(rdev))
+ 			return dev_err_probe(dev, PTR_ERR(rdev),
+ 					     "failed to register %s\n", info->desc.name);
++
++		/*
++		 * Request and unmask each rail's OCP interrupt at probe time.
++		 * Unlike a lazy request in set_over_current_protection(), this
++		 * lets the PMIC top-level handler acknowledge and clear an OCP
++		 * event that happens before any consumer explicitly enables
++		 * protection (for example during power-up of a supplied device).
++		 */
++		if (info->virq > 0) {
++			ret = mt6373_request_oc_irq(rdev);
++			if (ret)
++				return dev_err_probe(dev, ret,
++						     "failed to request OCP IRQ for %s\n",
++						     info->desc.name);
++		}
+ 	}
+ 
+ 	return 0;
+diff --git a/drivers/soc/mediatek/Kconfig b/drivers/soc/mediatek/Kconfig
+index 429ba22ceef1..3fd271064701 100644
+--- a/drivers/soc/mediatek/Kconfig
++++ b/drivers/soc/mediatek/Kconfig
+@@ -97,4 +97,14 @@ config MTK_SOCINFO
+ 	  information about the SoC to the userspace including the
+ 	  manufacturer name, marketing name and soc name.
+ 
++
++config MTK_MCUPM
++	tristate "MediaTek MCUPM handshake support"
++	depends on ARCH_MEDIATEK || COMPILE_TEST
++	default ARCH_MEDIATEK
++	help
++	  Say yes here to add support for the AP-side MCUPM firmware handshake
++	  (alive ping and timesync mailbox setup) used by MediaTek MT8196 SoCs.
++	  This is required for TF-A CPU_SUSPEND validation.
++
+ endmenu
+diff --git a/drivers/soc/mediatek/Makefile b/drivers/soc/mediatek/Makefile
+index dd980b7111b5..b6416be87598 100644
+--- a/drivers/soc/mediatek/Makefile
++++ b/drivers/soc/mediatek/Makefile
+@@ -10,3 +10,4 @@ obj-$(CONFIG_MTK_MMSYS) += mtk-mutex.o
+ obj-$(CONFIG_MTK_SSPM) += mtk-sspm.o
+ obj-$(CONFIG_MTK_SVS) += mtk-svs.o
+ obj-$(CONFIG_MTK_SOCINFO) += mtk-socinfo.o
++obj-$(CONFIG_MTK_MCUPM) += mtk-mcupm-init.o
+diff --git a/drivers/soc/mediatek/mt8196-mmsys.h b/drivers/soc/mediatek/mt8196-mmsys.h
+index b56dc591265e..591a468e923f 100644
+--- a/drivers/soc/mediatek/mt8196-mmsys.h
++++ b/drivers/soc/mediatek/mt8196-mmsys.h
+@@ -372,9 +372,9 @@ static const struct mtk_mmsys_routes mmsys_mt8196_disp1_routing_table[] = {
+ 	/* DLI_ASYNC 1 -> SPLITTER 1 -> SPLITTER 9 -> OUTPUT 6 -> MERGE 0 -> (DISP_OUT) */
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+ 		    MT8196_SPLITTER_IN_CB1_MOUT_EN, MT8196_DISP_DLI_RELAY_TO_SPLITTER_MASK,
+-		    MT8196_DISP_DLI_RELAY_TO_SPLITTER_OUT_CB8),
++		    MT8196_DISP_DLI_RELAY_TO_SPLITTER_OUT_CB9),
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+-		    MT8196_SPLITTER_OUT_CB8_MOUT_EN, MT8196_SPLITTER_COMP_OUT_MASK,
++		    MT8196_SPLITTER_OUT_CB9_MOUT_EN, MT8196_SPLITTER_COMP_OUT_MASK,
+ 		    MT8196_DISP_SPLITTER_IN_CB_TO_COMP_OUT_CB6),
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+ 		    MT8196_COMP_OUT_CB6_MOUT_EN, MT8196_COMP_OUT_CB_MOUT_MASK,
+diff --git a/drivers/soc/mediatek/mtk-mcupm-init.c b/drivers/soc/mediatek/mtk-mcupm-init.c
+new file mode 100644
+index 000000000000..d124d30b70cf
+--- /dev/null
++++ b/drivers/soc/mediatek/mtk-mcupm-init.c
+@@ -0,0 +1,212 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * MediaTek MT8196 MCUPM initialization helper (bring-up).
++ *
++ * TF-A CPU PM refuses CPU_SUSPEND until the MCUPM firmware task reports
++ * MCUPM_TASK_WAIT/INIT_FINISH through the CPU_EB TCM mailbox.  MCUPM firmware
++ * needs the vendor mcupm driver's alive ping (0xDEAD on mbox0 pin 0) and the
++ * initial timesync base in mbox4 slots 12..15.
++ *
++ * The board's MCUPM firmware is loaded/started by coreboot; this driver only
++ * performs the AP-side handshake that the vendor mcupm driver normally does.
++ */
++#include <linux/delay.h>
++#include <linux/init.h>
++#include <linux/io.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/workqueue.h>
++#include <linux/clocksource.h>
++#include <linux/timecounter.h>
++#include <linux/sched/clock.h>
++#include <linux/string.h>
++#include <asm/arch_timer.h>
++
++#define MCUPM_MBOX0_OFFSET		0x600
++#define MCUPM_TASK_STA_OFFSET		0x800
++#define MCUPM_AP_READY_OFFSET		0x7e0
++#define MCUPM_PWR_CTRL_OFFSET		0x7f0
++#define MCUPM_MBOX4_OFFSET		0x880
++#define MCUPM_TS_TICK_H			12
++#define MCUPM_TS_TICK_L			13
++#define MCUPM_TS_TS_H			14
++#define MCUPM_TS_TS_L			15
++#define MCUPM_MBOX_SLOT_SIZE		4
++
++struct mcupm_ctx {
++	struct device *dev;
++	void __iomem *tcm;
++	void __iomem *mbox0;
++	void __iomem *set_irq;
++	void __iomem *clr_irq;
++	void __iomem *recv_status;
++	struct cyclecounter cc;
++	struct timecounter tc;
++	struct delayed_work state_work;
++	int retries;
++};
++
++static struct mcupm_ctx mc;
++
++static u64 mcupm_tick_read(struct cyclecounter *cc)
++{
++	return arch_timer_read_counter();
++}
++
++static void mcupm_write_ts(u32 slot, u32 val)
++{
++	void __iomem *base = mc.tcm + MCUPM_MBOX4_OFFSET;
++
++	writel(val, base + slot * MCUPM_MBOX_SLOT_SIZE);
++	mb();
++}
++
++static void mcupm_do_alive(void)
++{
++	u32 st = 0;
++	int i;
++
++	dev_info(mc.dev, "alive: TASK_STA=0x%x\n",
++		 readl(mc.tcm + MCUPM_TASK_STA_OFFSET));
++	writel(0x0000dead, mc.mbox0 + 0);
++	writel(0, mc.mbox0 + 4);
++	writel(0, mc.mbox0 + 8);
++	mb();
++	writel(BIT(0), mc.set_irq);
++	mb();
++
++	for (i = 0; i < 500; i++) {
++		st = readl(mc.recv_status);
++		if (st & BIT(0))
++			break;
++		usleep_range(1000, 2000);
++	}
++	if (st & BIT(0)) {
++		dev_info(mc.dev, "alive: ack=0x%x\n",
++			 readl(mc.mbox0 + 0x14 * MCUPM_MBOX_SLOT_SIZE));
++		writel(st, mc.clr_irq);
++		mb();
++	} else {
++		dev_warn(mc.dev, "alive: no ack (recv=0x%x)\n", st);
++	}
++}
++
++static void mcupm_do_timesync(void)
++{
++	u32 mult, shift;
++	u64 ts, tick;
++	u32 header = 1U << 28; /* version 1, not frozen */
++
++	memset(&mc.cc, 0, sizeof(mc.cc));
++	mc.cc.read = mcupm_tick_read;
++	mc.cc.mask = CLOCKSOURCE_MASK(56);
++	clocks_calc_mult_shift(&mult, &shift, arch_timer_get_cntfrq(),
++			       NSEC_PER_SEC, 3600);
++	mc.cc.mult = mult;
++	mc.cc.shift = shift;
++	timecounter_init(&mc.tc, &mc.cc, sched_clock());
++	ts = timecounter_read(&mc.tc);
++	tick = mc.tc.cycle_last;
++
++	/* Vendor layout: TICK_H, TICK_L, TS_H, TS_L (slots 12..15). */
++	mcupm_write_ts(MCUPM_TS_TICK_H, (u32)((tick >> 32) | header));
++	mcupm_write_ts(MCUPM_TS_TICK_L, lower_32_bits(tick));
++	mcupm_write_ts(MCUPM_TS_TS_L, lower_32_bits(ts));
++	mcupm_write_ts(MCUPM_TS_TS_H, (u32)((ts >> 32) | header));
++	dev_info(mc.dev, "timesync written: tick=0x%llx ts=0x%llx\n",
++		 tick, ts);
++}
++
++static void mcupm_state_work(struct work_struct *work)
++{
++	u32 sta = readl(mc.tcm + MCUPM_TASK_STA_OFFSET);
++
++	if (sta == 1 && mc.retries < 20) {
++		/*
++		 * If our probe ran before TF-A's first CPU_SUSPEND handshake,
++		 * the firmware may need its timesync refreshed after AP_READY
++		 * is set.  Try again once AP_READY is visible.
++		 */
++		if (readl(mc.tcm + MCUPM_AP_READY_OFFSET))
++			mcupm_do_timesync();
++		mc.retries++;
++		schedule_delayed_work(&mc.state_work, msecs_to_jiffies(500));
++		return;
++	}
++	dev_info(mc.dev, "MCUPM ready: TASK_STA=0x%x AP_READY=%u PWR_CTRL_EN=0x%x\n",
++		 sta, readl(mc.tcm + MCUPM_AP_READY_OFFSET),
++		 readl(mc.tcm + MCUPM_PWR_CTRL_OFFSET));
++}
++
++static int mcupm_init_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct resource *res;
++
++	mc.dev = dev;
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "tcm_base");
++	if (!res)
++		return -ENODEV;
++	mc.tcm = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.tcm))
++		return PTR_ERR(mc.tcm);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_set");
++	if (!res)
++		return -ENODEV;
++	mc.set_irq = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.set_irq))
++		return PTR_ERR(mc.set_irq);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_clr");
++	if (!res)
++		return -ENODEV;
++	mc.clr_irq = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.clr_irq))
++		return PTR_ERR(mc.clr_irq);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_recv");
++	if (!res)
++		return -ENODEV;
++	mc.recv_status = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.recv_status))
++		return PTR_ERR(mc.recv_status);
++
++	mc.mbox0 = mc.tcm + MCUPM_MBOX0_OFFSET;
++
++	dev_info(dev, "probe: TASK_STA=0x%x AP_READY=%u PWR_CTRL_EN=0x%x\n",
++		 readl(mc.tcm + MCUPM_TASK_STA_OFFSET),
++		 readl(mc.tcm + MCUPM_AP_READY_OFFSET),
++		 readl(mc.tcm + MCUPM_PWR_CTRL_OFFSET));
++
++	mcupm_do_alive();
++	mcupm_do_timesync();
++	INIT_DELAYED_WORK(&mc.state_work, mcupm_state_work);
++	schedule_delayed_work(&mc.state_work, msecs_to_jiffies(500));
++	return 0;
++}
++
++static void mcupm_init_remove(struct platform_device *pdev)
++{
++	cancel_delayed_work_sync(&mc.state_work);
++	mc.dev = NULL;
++}
++
++static const struct of_device_id mcupm_of_match[] = {
++	{ .compatible = "mediatek,mt8196-mcupm" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, mcupm_of_match);
++
++static struct platform_driver mcupm_driver = {
++	.probe = mcupm_init_probe,
++	.remove = mcupm_init_remove,
++	.driver = {
++		.name = "mtk-mcupm-init",
++		.of_match_table = mcupm_of_match,
++	},
++};
++module_platform_driver(mcupm_driver);
++
++MODULE_LICENSE("GPL");
+diff --git a/sound/soc/mediatek/mt8196/mt8196-nau8825.c b/sound/soc/mediatek/mt8196/mt8196-nau8825.c
+index a51eeb66e31c..5907ea03cf04 100644
+--- a/sound/soc/mediatek/mt8196/mt8196-nau8825.c
++++ b/sound/soc/mediatek/mt8196/mt8196-nau8825.c
+@@ -112,8 +112,6 @@ static const struct snd_kcontrol_new mt8196_nau8825_controls[] = {
+ 	SOC_DAPM_PIN_SWITCH("Headset Mic"),
+ };
+ 
+-#define EXT_SPK_AMP_W_NAME "Ext_Speaker_Amp"
+-
+ static const struct snd_soc_dapm_widget mt8196_nau8825_card_widgets[] = {
+ 	/* SOF Uplink */
+ 	SND_SOC_DAPM_MIXER("SOF_DMA_UL0", SND_SOC_NOPM, 0, 0, NULL, 0),
+@@ -140,10 +138,6 @@ static const struct snd_soc_dapm_route mt8196_nau8825_card_routes[] = {
+ 	{"SOF_DMA_UL2", NULL, "UL2_CH2"},
+ };
+ 
+-static const struct snd_kcontrol_new mt8196_nau8825_card_controls[] = {
+-	SOC_DAPM_PIN_SWITCH(EXT_SPK_AMP_W_NAME),
+-};
+-
+ /*
+  * define mtk_spk_i2s_mck node in dts when need mclk,
+  * BE i2s need assign snd_soc_ops = mt8196_nau8825_i2s_ops
+@@ -946,8 +940,6 @@ static struct snd_soc_card mt8196_nau8825_soc_card = {
+ 	.num_dapm_widgets = ARRAY_SIZE(mt8196_nau8825_card_widgets),
+ 	.dapm_routes = mt8196_nau8825_card_routes,
+ 	.num_dapm_routes = ARRAY_SIZE(mt8196_nau8825_card_routes),
+-	.controls = mt8196_nau8825_card_controls,
+-	.num_controls = ARRAY_SIZE(mt8196_nau8825_card_controls),
+ };
+ 
+ static const struct mtk_soundcard_pdata mt8894_evk_card = {

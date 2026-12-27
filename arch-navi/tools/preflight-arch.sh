@@ -77,6 +77,9 @@ if systemctl is-enabled -q systemd-networkd.service 2>/dev/null; then echo "syst
 [ -x /usr/local/bin/navi-smoke ]
 [ -x /usr/bin/plasmalogin ] && [ -x /usr/bin/startplasma-wayland ] && [ -x /usr/bin/kwin_wayland ]
 test -f /etc/systemd/logind.conf.d/90-navi-suspend.conf
+for m in bluez.conf i2c-tools.conf ddcutil.conf; do
+  [ -L "/etc/modules-load.d/$m" ] && [ "$(readlink "/etc/modules-load.d/$m")" = /dev/null ]
+done
 test -f /etc/systemd/journald.conf.d/90-navi-size.conf
 test -f /etc/systemd/system/systemd-journald.service.d/10-navi-no-watchdog.conf
 test -f /usr/share/alsa/ucm2/MediaTek/mt8196-navi/mt8196_tas2563_5682.conf

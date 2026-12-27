@@ -26,17 +26,19 @@ under `arch-navi/`.
   battery 78/82 hold, greetd/tuigreet → Sway+foot+Xwayland, media/camera/FP/EC,
   s2idle `success=1 fail=0`.
 - Arch Linux ARM + KDE Plasma image: `arch-navi/arch-rootfs/navi-arch-kde.img`
-  sha256 `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
+  sha256 `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
   (5,555,355,136 B); manifest
   `arch-navi/arch-rootfs/navi-arch-manifest.env`; full build/flash/preflight
   commands in `arch-navi/ARCH_KDE.md`; **hardware-booted/validated
   2026-12-27**: Plasma Wayland login + Xwayland, grow-rootfs, WiFi/SSH,
   camera/JPEG/VCP, audio safety defaults, battery service, automatic idle
   s2idle `success=1 fail=0`; logs
-  `arch-navi/logs/arch-first-boot-validation/`. Post-resume lockscreen
-  required the user password (confirmed); `kscreenlocker_greet` worker timeout
-  warning is benign. Minor caveats: xdg-document-portal failed, modules-load
-  noise, no audio playback (deferred gates remain).
+  `arch-navi/logs/arch-first-boot-validation/` (validated build
+  `3a4ba671...`). Post-resume lockscreen required the user password (confirmed);
+  `kscreenlocker_greet` worker timeout warning is benign. Cleanup rebuild
+  `c8381f47...` (2026-12-27) adds FUSE/CUSE/overlay built-in + modules-load
+  masks, fixes xdg-document-portal root cause, and awaits reflash verification;
+  no audio playback yet (deferred gates remain).
   Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
   btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
   services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.

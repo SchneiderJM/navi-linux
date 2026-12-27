@@ -203,5 +203,5 @@ audio soak. Non-audio gaps: HEVC hardware encode (firmware/driver mismatch; do n
 VCP suspend handshake warning, media VP9/AV1/GStreamer conversion coverage,
 EC RGB IIO backport, fingerprint enrolment/verification stack, desktop camera
 app test, easy user-changeable battery charge-limit control + optional standard sysfs (userspace boot service already works), full
-Arch+KDE minor follow-ups (xdg-document-portal, modules-load noise), internal UFS rootfs/boot,
+Arch+KDE cleanup reflash verification (FUSE/document-portal/modules-load masks built), internal UFS rootfs/boot,
 dock/external-DP resume testing, and long-term power/stability validation.

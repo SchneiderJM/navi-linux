@@ -1,10 +1,13 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **built, offline-verified, and hardware-booted/validated 2026-12-27.**
-First boot, KDE Plasma Wayland login, Xwayland, camera/JPEG/VCP, network, audio
-safety defaults, grow-rootfs, and an automatic idle s2idle suspend/resume cycle
-all passed. Debian wip95 remains the known-good Debian fallback in the parent
-`work/` tree.
+Status: **cleanup rebuild built/offline-verified 2026-12-27 (sha256
+`c8381f47...`); previous build `3a4ba671...` hardware-booted/validated
+2026-12-27.** The validated build passed first boot, KDE Plasma Wayland login,
+Xwayland, camera/JPEG/VCP, network, audio safety defaults, grow-rootfs, and an
+automatic idle s2idle suspend/resume cycle. The cleanup rebuild makes
+FUSE/CUSE/overlayfs built-in and masks modules-load drop-ins; **reflash and
+verify `/dev/fuse`, `xdg-document-portal`, and clean modules-load logs**.
+Debian wip95 remains the known-good Debian fallback in the parent `work/` tree.
 
 ## Artifacts (current build)
 
@@ -13,15 +16,15 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — see manifest (`IMAGE_SHA256`);
   current: 5,555,355,136 B, sha256
-  `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
+  `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `6ff7f7540187049ceb7bf9632719e5c115d6b8dfdc9061ca44dc5c8e1089c0a5`
+  sha256 `bbfb3599bc88345f77f8ce1b752b11a1ea99b9d638ef69fe085fc05265c3d778`
   (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `e8ece51048cbbe70e95f8f354df0c82354eac4e6864cb95707205b316c24c014`
+  `e6e46fbb0e3474ad11c8a1eca2e04fb737fa1ab8898973f34d0b7f97fb754701`
   (wip95 kernel Image + Arch graphical-target cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `20078893491e43270ee75119b10508aea21d9543952f8a24e8afd6e7bf1682ea`
+  `97fa85b5cb1ef4f3b012a2557788be8e41da5f31736cf6f6e0f467b1316c90ce`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Manifest/checksums: `navi-arch-manifest.env`,
   `navi-arch-kde.img.sha256`, `navi-arch-rootfs.btrfs.sha256`
@@ -148,6 +151,28 @@ image, verifies full readback, moves backup GPT, and grows partition 4 to the
 device end. First boot mounts `rootpart`/`bootpart` by label and
 `navi-grow-rootfs.service` expands the btrfs filesystem.
 
+## Cleanup rebuild 2026-12-27 (pending reflash validation)
+
+- Kernel config changes (no kernel source patch): `CONFIG_FUSE_FS=y`,
+  `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y` (were `=m` with no module tree; this
+  is why `/dev/fuse` was absent and `xdg-document-portal` failed). Rebuilt
+  wip95 `Image-wip95`/kpart; config assertion now requires 100 built-ins.
+- Canonical overlay masks Arch package modules-load drop-ins that request
+  absent modules: `/etc/modules-load.d/{bluez.conf,i2c-tools.conf,ddcutil.conf}`
+  are symlinks to `/dev/null` (`crypto_user`, `i2c-dev`; `i2c-dev` is already
+  built-in). Should silence boot `systemd-modules-load` errors.
+- Discover: Flatpak backend plugin is present and Flatpak is installed;
+  PackageKit backend (`packagekit-qt6`) is intentionally not installed because
+  Arch warns against using it to manage system packages (use pacman). During
+  live testing Discover pulled `flathub` AppStream metadata; verify Discover
+  UI after reflash.
+- Preflight verifies the modules-load masks and built-in config assertion;
+  image was rebuilt and hashes/manifest updated. **Hardware reflash pending.**
+- Not changed by image cleanup (tracked separately): one DRM vblank timeout
+  warning during pre-suspend display blank; occasional `pam_lastlog2` SQLite
+  "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
+  known TAS/VCP benign messages; audio production-release gates remain deferred.
+
 ## Validation status / hardware validation 2026-12-27
 
 Offline preflight passes: artifact hashes/sizes, btrfs check, kpart vboot
@@ -184,11 +209,15 @@ docs checks.
   terminate in time, killing it" on resume, but the user confirmed a password
   was required and unlock succeeded; no unattended-unlock problem observed
   (warning is diagnostic/benign).
-- Minor caveats: user `xdg-document-portal.service` failed (Flatpak portal, non-fatal);
-  plasma-discover has no backend (PackageKit absent); `systemd-modules-load`
-  warnings for `crypto_user`/`i2c_dev` because no module tree is shipped;
-  known benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank
-  timeout warning during pre-suspend display blank.
+- Recorded caveats from the validated build: `xdg-document-portal.service`
+  failed because `/dev/fuse` was absent (addressed by the built-in FUSE/CUSE/
+  overlayfs cleanup rebuild, pending reflash validation); `systemd-modules-load`
+  warnings for `crypto_user`/`i2c_dev` (masked in cleanup rebuild, pending
+  reflash validation); plasma-discover initially logged no backend before
+  pulling `flathub` AppStream metadata (Flatpak backend installed; PackageKit
+  `packagekit-qt6` intentionally not installed per Arch guidance — verify UI
+  after reflash); known benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one
+  DRM vblank timeout warning during pre-suspend display blank.
 
 If invalid VPD/audio cache appears, check `navi-audio-status` reports
 `safe-defaults` and muted/off defaults; do not raise gain.
