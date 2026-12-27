@@ -46,7 +46,8 @@ For the full per-feature laptop readiness checklist, see
   camera/media/FP/EC smoke tests, s2idle `success=1 fail=0`, audio
   `per-unit-vpd`. Logs `work/logs-wip95-fullflash-validation/notes.md`.
 - [x] **Full from-scratch flash validation of wip93 (non-audio portion done
-  2026-12-26):** cold boot from `work/navi-debian-wip93.img` validated rootfs
+  2026-12-26):** cold boot from the then-wip93 image (binary pruned per
+  `CHECKPOINT.md`; manifest/logs retained) validated rootfs
   auto-grow, 0 failed units, first boot `source=chromeos-vpd` + cache, second
   boot `source=cache`, camera MJPG/YUYV, JPEG/H.264/H.265 media, VCP, raw
   fingerprint MCU, EC ALS, WiFi/BT/eDP, and s2idle `success=1 fail=0` (logs
@@ -345,17 +346,18 @@ in this section is considered complete or signed off.
   (`success=1`, `fail=0`). Manual mixer setup only; safe userspace defaults/
   UCM/PulseAudio still open (see platform features). Logs
   `work/logs-wip87-audio/notes.md`.
-- [x] **Full from-scratch flash validation of wip80** (`work/navi-debian-wip80.img`):
+- [x] **Full from-scratch flash validation of wip80** (image pruned; logs
+  `work/logs-wip80-fullflash-test/`):
   flashed to USB, host GPT/partition hashes verified, cold boot +
   provisioning/services + RTC s2idle wake validated; logs
   `work/logs-wip80-fullflash-test/`.
-- [x] **Full from-scratch flash validation of wip84**
-  (`work/navi-debian-wip84.img`): flashed to USB, cold boot + auto-grow to
+- [x] **Full from-scratch flash validation of wip84** (image pruned per
+  `CHECKPOINT.md`): flashed to USB, cold boot + auto-grow to
   29G/27G free + clean Bluetooth + Mesa 26.1.6 renderer/glmark2 + Sway
   packages + RTC s2idle wake validated; logs
   `work/logs-wip84-fullflash-test/`.
-- [x] **Full from-scratch flash validation of wip88**
-  (`work/navi-debian-wip88.img`): flashed to USB; first boot generic rootfs
+- [x] **Full from-scratch flash validation of wip88** (image pruned per
+  `CHECKPOINT.md`): flashed to USB; first boot generic rootfs
   read VPD and generated per-unit cache (`source=chromeos-vpd`), auto-grow to
   29G/26G free, 0 failed units, BT/WiFi clean; second boot `source=cache`;
   speaker+DMIC beep capture clear on both boots (4ch route, 660Hz -20 dBFS at

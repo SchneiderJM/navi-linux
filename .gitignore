@@ -30,3 +30,10 @@ __pycache__/
 *.img
 *.btrfs
 *.tar.gz
+
+# Additional generated / binary assets not tracked in source history
+*.sha256
+*.kpart
+/arch-navi/firmware/
+/arch-navi/kernel/wip95-build/kernel-source.patch
+/arch-navi/kernel/wip95-build/kernel.config

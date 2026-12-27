@@ -145,7 +145,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 - Current branch `audio_bringup`: **27 logical commits** (21 `navi-wip80` +
   2 audio + 3 media + 1 fingerprint DT; **31 files** = 27 C/header/Makefile/
-  Kconfig + 4 DTS); full diff `work/builds/wip93/kernel-source.patch` sha256
+  Kconfig + 4 DTS); full diff `work/builds/wip95/kernel-source.patch` sha256
   `5f815cb9...`; generated patches `work/patch-series-audio_bringup/` (27).
   Earlier 21-commit `navi-wip80` baseline: `work/builds/wip80/kernel-source.patch`,
   `work/patch-series-wip80/`. Full inventory/upstream checks:
@@ -213,7 +213,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   swapfile/fstab entry (16G RAM; compact rootfs). The compact 3.9G image stays
   small: host `work/flash-navi-full-image.sh` grows partition 4 to the target
   disk end after flashing, and the first-boot service expands btrfs to fill it.
-  New generic base snapshot `work/rootfs-snapshot-wip89.btrfs` excludes
+  Current generic base snapshot `work/rootfs-snapshot-wip95.btrfs` excludes
   `/var/lib/navi-audio`, user WirePlumber/audio state and caches so each
   machine generates its own VPD calibration cache and fresh user audio state;
   `navi-audio-init.service` runs before `multi-user.target`, applies safe
@@ -340,7 +340,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   `work/builds/wip86/`, `work/builds/wip87/`, `work/builds/wip88/`,
   `work/builds/wip89/`, `work/builds/wip90/`, `work/builds/wip91/`,
   `work/builds/wip92/`, `work/builds/wip93/`, `work/builds/wip95/`
-  (manifest/full diff/config/initrd), `work/rootfs-snapshot-wip89.btrfs`,
+  (manifest/full diff/config/initrd), `work/rootfs-snapshot-wip95.btrfs`,
   `work/rootfs-provision/`, `work/fixed-debug-initrd/`,
   `work/image-src/`, `work/logs-wip80-lid-test/`,
   `work/logs-wip80-fullflash-test/`, `work/logs-wip80-fw-sync/`,

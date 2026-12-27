@@ -51,9 +51,10 @@ under `arch-navi/`.
   `work/builds/` manifests, `work/logs-*`. Debian `sway/greetd` provisioning is
   reference-only now; canonical shared Navi overlay is `arch-navi/overlay/`.
 - Pruned 2026-12-27: obsolete top-level `navi-debian-linux73.img` /
-  `navi-debug-linux73.img`, old core dump, stale `work/navi-kbuild/` tree
-  (reclaimed ~17 GiB before Arch rebuild). Self-contained cache tarball moved
-  to `arch-navi/arch-rootfs/cache/` with sha256.
+  `navi-debug-linux73.img`, old core dump, stale 9.5 GiB build tree
+  (`work/navi-kbuild/`, removed; reclaimed ~17 GiB before Arch rebuild).
+  Self-contained cache tarball moved to `arch-navi/arch-rootfs/cache/` with
+  sha256.
 
 ## Documentation / archives
 

@@ -35,7 +35,9 @@ STALE=(
   'verifies wip93' 'wip95 full-flash validation pending'
   'wip95 full-flash validation pending' 'full-flash validation pending'
   'no full desktop session yet' 'full desktop is not implemented'
-  'images wip80–wip93'
+  'images wip80–wip93' '81c353c2'
+  'work/navi-debian-wip84.img' 'work/navi-debian-wip88.img'
+  'work/navi-debian-wip93.img' 'work/navi-debian-wip80.img'
 )
 for term in "${STALE[@]}"; do
   if grep -nF -- "$term" "$PROJECT"/*.md >/tmp/navi-doc-stale-hit 2>/dev/null; then

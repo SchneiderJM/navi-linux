@@ -182,16 +182,16 @@ production release:
 
 Navi is **not yet a normal daily-driver laptop**. The low-level platform
 foundation is largely working (display, input, storage, USB, networking, GPU
-kernel driver + Mesa/Panthor userspace + minimal Sway compositor baked into
-wip88, audio hardware paths — speakers/headphones/DMIC/headset mic — with
-per-unit ChromeOS VPD calibration + safe muted boot defaults via
+kernel driver + Mesa/Panthor userspace, Debian Sway login validated in wip95;
+audio hardware paths — speakers/headphones/DMIC/headset mic — with per-unit
+ChromeOS VPD calibration + safe muted boot defaults via
 `navi-audio-init.service`, plus PipeWire/WirePlumber + Navi UCM2 + fixed
-hardware ceilings + Sway volume/mute keys live-tested in wip89 base, and
-MT8196 JPEG/H.264/H.265 media acceleration validated on fresh wip93 with VCP
-idle-release/s2idle fixes; USB UVC camera, raw fingerprint MCU detection, EC
-light sensor and raw EC 80% charge sustainer validated on wip92/wip93; wip93
-full-flash validated for boot/VPD/camera/media/EC/FP/s2idle; wip88 previously
-validated full-flash audio service/speaker/DMIC). The main gaps
+hardware ceilings, live-tested in wip89; MT8196 JPEG/H.264/H.265 media
+acceleration validated with VCP idle-release/s2idle fixes; USB UVC camera,
+raw fingerprint MCU detection, EC light sensor and raw EC 80% charge sustainer
+validated; **Debian wip95 full-flash validated 2026-12-26** for boot/VPD/
+battery/desktop login/media/camera/FP/EC/s2idle). **Arch Linux ARM + KDE
+Plasma image built/offline-verified 2026-12-27, hardware boot pending.** The main gaps
 to daily-driver status include the **deferred audio production-release gates**
 above (do not start now): full-flash audio login/playback validation, headphone/
 headset physical and BT/HDMI-DP audio validation, speaker stress and headphone

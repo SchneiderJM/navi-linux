@@ -1,0 +1,18 @@
+# Canonical Navi FIT/image source inputs
+
+These are the tracked-by-convention inputs for `work/build-navi-image.sh`.
+Keep them in sync with the current source tree/DTS and docs.
+
+- `navi.its` — FIT template (kernel-1, dtb-sku{0,1,2,5}, ramdisk-1)
+- `navi-debug.cmdline` — kernel command line written into the vboot kpart
+- `bootloader.bin` — vboot bootloader stub
+
+Kernel Image/DTBs are built from `linux-mtk-wip`; initrd is packed from
+`work/fixed-debug-initrd`; rootfs/bootpart base images are
+`work/navi-debian-display17.img` / `work/bootpart-display17.img`.
+
+- `navi-kexec.cmdline` — clean command line used when testing raw Image via
+  `work/kexec-navi.sh` (no `cros_secure`/duplicate `arm64.nomte`; same root and
+  cpuidle/debug options). kexec-tools must be installed in the Navi rootfs
+  (`/sbin/kexec`; currently installed in the wip54/55 dev rootfs; capture in a
+  rootfs snapshot or provisioning script for reproducible images).

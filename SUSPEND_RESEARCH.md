@@ -155,6 +155,10 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   preserved, post-resume UVC capture valid, EC 80/80 sustainer preserved
   (`work/logs-wip93-fresh-validation/suspend-test.txt`, `notes.md`). Second
   boot `source=cache` validated.
+- wip95 fresh full-flash (2026-12-26): s2idle `success=1 fail=0` alongside
+  desktop login/battery/media/camera/EC checks; logs
+  `work/logs-wip95-fullflash-validation/notes.md`. Arch+KDE image uses the
+  same kernel/initrd; hardware s2idle validation pending.
 - wip93 camera/fingerprint/EC (live kernel swap earlier): RTC s2idle after UVC camera + fingerprint MCU +
   EC sensor boot succeeded (`success=1 fail=0`), camera `/dev/video5`,
   `/dev/cros_fp`, VCP and EC light survived; post-resume UVC capture returned

@@ -19,9 +19,11 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   previous full-flash-validated (VPD calibration/safe boot + speaker+DMIC
   audio; `work/logs-wip88-fullflash-test/`); wip84 earlier full-flash validated
   (Sway/Mesa base). wip89 PipeWire/WirePlumber + UCM + Sway volume keys
-  live-tested. Rootfs base `work/navi-debian-provisioned-base.img`
-  sha256 `81c353c2...`; snapshot `work/rootfs-snapshot-wip89.btrfs`; minimal
-  ~3.3 MB initrd (+ TAS2563/VCP firmware).
+  live-tested. Current Debian base `work/navi-debian-provisioned-base.img`
+  sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
+  sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
+  **Arch Linux ARM + KDE image built/offline-verified 2026-12-27**
+  (`arch-navi/ARCH_KDE.md`; hardware boot pending).
 - **Result (31 rows): 27 working, 3 hardware N/A, 1 hardware-blocked/N/A.**
   - **Working (27):** Basic boot, Bluetooth, Clocks, CPUFreq, Disp DSI Video
     (DSI0 -> ANX7625 left external DP path), Disp eDP/DP (internal eDP + left

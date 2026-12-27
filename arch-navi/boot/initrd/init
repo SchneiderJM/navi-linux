@@ -1,0 +1,35 @@
+#!/bin/busybox sh
+BB=/bin/busybox
+KREL=7.3.0-rc5-next-20260928+
+echo "navi-init: starting Arch Linux userspace (kernel $KREL)"
+
+$BB mount -t proc proc /proc
+$BB mount -t sysfs sysfs /sys
+$BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+$BB mkdir -p /dev/pts /newroot
+$BB mount -t devpts devpts /dev/pts 2>/dev/null || true
+
+ROOTDEV=""
+i=0
+while [ "$i" -lt 30 ]; do
+    ROOTDEV=$($BB findfs LABEL=rootpart 2>/dev/null) || ROOTDEV=""
+    [ -n "$ROOTDEV" ] && break
+    $BB sleep 1
+    i=$((i + 1))
+done
+if [ -z "$ROOTDEV" ]; then
+    echo "navi-init: ERROR rootpart not found; rebooting in 20s"
+    $BB sync; $BB sleep 20; $BB reboot -f
+fi
+if ! $BB mount -t btrfs -o rw "$ROOTDEV" /newroot; then
+    echo "navi-init: ERROR failed to mount rootpart; rebooting in 20s"
+    $BB sync; $BB sleep 20; $BB reboot -f
+fi
+
+$BB mkdir -p /newroot/dev /newroot/proc /newroot/sys
+$BB mount -o bind /dev /newroot/dev
+$BB mount -o bind /proc /newroot/proc
+$BB mount -o bind /sys /newroot/sys
+
+echo "navi-init: switching root to Arch Linux userspace"
+exec $BB switch_root /newroot /sbin/init

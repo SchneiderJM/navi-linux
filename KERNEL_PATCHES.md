@@ -53,7 +53,7 @@ appears.
 - Source delta: **31 files** = 27 C/header/Makefile/Kconfig + 4 DTS;
   full diff sha256
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
-  (same as `work/builds/wip93/kernel-source.patch`).
+  (same as `work/builds/wip95/kernel-source.patch` and the wip93 patch copy).
 - Split patch series: `work/patch-series-audio_bringup/` — 27 `git format-patch`
   files + `00-README.md`. Previous 21-patch series for `navi-wip80`:
   `work/patch-series-wip80/` (verified by applying to a clean baseline worktree);
@@ -196,9 +196,10 @@ Related non-kernel cleanup in wip78–wip91:
 - Local git branch: `audio_bringup` in `linux-mtk-wip` (27 commits; baseline
   `f767ef494187f094c484e73756e1e54b49d86a6d`; tree clean); `navi-wip80`
   retains the first 21 commits at `4979ca11438f`
-- `work/builds/wip93/kernel-source.patch` — current media/audio/fingerprint full
+- `work/builds/wip95/kernel-source.patch` — current media/audio/fingerprint full
   diff relative to baseline (sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`)
+  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`;
+  `work/builds/wip93/kernel-source.patch` has the same kernel diff)
 - `work/builds/wip91/kernel-source.patch` — media/audio diff before SKU5
   fingerprint DT (sha256
   `4545812acb8512b14898e10e657d2e2c4685e597971a8a87c58b255f1a61720a`)
