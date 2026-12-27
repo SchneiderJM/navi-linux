@@ -162,7 +162,8 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   (~1 h 33 min), `suspend_stats success=1 fail=0`, post-resume navi-smoke
   FAIL=0/WARN=0, devices/WiFi/audio/VCP preserved; logs
   `arch-navi/logs/arch-first-boot-validation/`. Non-fatal VCP suspend timeout
-  warning still logged; post-resume lockscreen behavior needs confirmation.
+  warning still logged; post-resume lockscreen required user password
+  (confirmed).
 - wip93 camera/fingerprint/EC (live kernel swap earlier): RTC s2idle after UVC camera + fingerprint MCU +
   EC sensor boot succeeded (`success=1 fail=0`), camera `/dev/video5`,
   `/dev/cros_fp`, VCP and EC light survived; post-resume UVC capture returned

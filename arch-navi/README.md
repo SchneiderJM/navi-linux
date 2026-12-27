@@ -82,8 +82,9 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Open items: internal UFS rootfs/boot migration; Arch follow-ups (post-resume
-lockscreen worker warning confirm, xdg-document-portal, modules-load noise); HEVC hardware encode broken (`cores=0 dpb=0`, do not use); VCP
+Open items: internal UFS rootfs/boot migration; Arch follow-ups
+(xdg-document-portal, modules-load noise); HEVC hardware encode broken
+(`cores=0 dpb=0`, do not use); VCP
 suspend warning non-fatal; fingerprint enrolment and EC RGB IIO deferred/raw
 only by decision; dock external-DP/hotplug tests; lower-power s2idle; audio
 production-release gates explicitly deferred (do not start) — see

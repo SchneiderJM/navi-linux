@@ -33,10 +33,10 @@ under `arch-navi/`.
   2026-12-27**: Plasma Wayland login + Xwayland, grow-rootfs, WiFi/SSH,
   camera/JPEG/VCP, audio safety defaults, battery service, automatic idle
   s2idle `success=1 fail=0`; logs
-  `arch-navi/logs/arch-first-boot-validation/`. Minor caveats: post-resume
-  lockscreen worker warning (`LockedHint=no`; confirm unlock behavior),
-  xdg-document-portal failed, modules-load noise, no audio playback (deferred
-  gates remain).
+  `arch-navi/logs/arch-first-boot-validation/`. Post-resume lockscreen
+  required the user password (confirmed); `kscreenlocker_greet` worker timeout
+  warning is benign. Minor caveats: xdg-document-portal failed, modules-load
+  noise, no audio playback (deferred gates remain).
   Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
   btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
   services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.

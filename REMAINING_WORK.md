@@ -114,12 +114,13 @@ For the full per-feature laptop readiness checklist, see
   battery 78/82, camera 1280×720 capture, JPEG HW encode, VCP running,
   automatic idle s2idle suspend/resume `success=1 fail=0`. Logs
   `arch-navi/logs/arch-first-boot-validation/`.
-- [ ] **Arch+KDE follow-ups:** confirm post-resume lockscreen unlock behavior
-  (`kscreenlocker_greet` logged worker timeout + `LockedHint=no`; if it
-  unlocked unattended, investigate lockscreen/PAM resume); optional cleanup of
-  `systemd-modules-load` (`crypto_user`/`i2c_dev` absent module tree),
-  `xdg-document-portal` failed unit, Discover PackageKit backend; UX/dock checks
-  (external DP resume, scaling/multi-monitor, media keys).
+- [x] **Post-resume lockscreen confirm:** required the user password and
+  unlocked successfully (user confirmed 2026-12-27); `kscreenlocker_greet`
+  worker-timeout warning is benign.
+- [ ] **Arch+KDE follow-ups:** optional cleanup of `systemd-modules-load`
+  (`crypto_user`/`i2c_dev` absent module tree), `xdg-document-portal` failed
+  unit, Discover PackageKit backend; UX/dock checks (external DP resume,
+  scaling/multi-monitor, media keys).
 
 ### 3. Platform features not yet implemented
 - [ ] **Audio userspace follow-ups are deferred — do not start now.**
@@ -447,7 +448,8 @@ in this section is considered complete or signed off.
   fingerprint MCU, EC ALS and raw EC 80% charge sustainer verified on fresh
   wip93 (fingerprint enrolment and EC RGB IIO open; battery control integration
   pending). Debian Sway login via `greetd`/`navi-sway-session` validated; Arch
-  KDE Plasma + plasmalogin image hardware-validated 2026-12-27; no full
+  KDE Plasma + plasmalogin image hardware-validated 2026-12-27; post-resume
+  lockscreen password confirmed; no full
   desktop/login manager/Xwayland yet. Keep ChromeOS recovery USB; do not modify
   firmware/SPI/GBB/VPD.
 - Historical logs and superseded image hashes are retained in `work/logs-*`

@@ -54,9 +54,9 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     PipeWire default speaker vol 0.40 / Speaker Digital Volume 160 / DAC1 0
     (no playback); battery 78/82 service active; idle auto-s2idle
     suspend/resume `success=1 fail=0`. Logs
-    `arch-navi/logs/arch-first-boot-validation/`. Minor caveats:
-    post-resume lockscreen worker warning (`LockedHint=no`; confirm unlock
-    behavior), xdg-document-portal failed, modules-load noise, one DRM vblank
+    `arch-navi/logs/arch-first-boot-validation/`. Post-resume lockscreen
+    required password (user confirmed; worker timeout warning benign). Minor
+    caveats: xdg-document-portal failed, modules-load noise, one DRM vblank
     timeout warning before suspend.
 - Current device: still on the latest wip95 USB flash; no device changes were
   made during this audit. Docs/Arch build artifacts are on the host.
@@ -64,10 +64,9 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
 ## Immediate next steps
 
 0. **Arch+KDE hardware validation: DONE 2026-12-27** (see above/ARCH_KDE).
-   Follow-ups: confirm whether post-resume lockscreen required manual unlock
-   (further diagnose if not); optional cleanup of modules-load noise,
-   xdg-document-portal, Discover backend; no audio playback tested because
-   audio production gates remain deferred.
+   Follow-ups: optional cleanup of modules-load noise, xdg-document-portal,
+   Discover backend; no audio playback tested because audio production gates
+   remain deferred.
 1. **Internal UFS rootfs/boot migration** (major structural item): plan
    partitions/boot before writing internal storage; keep ChromeOS recovery USB;
    avoid firmware/SPI/GBB/GBB flags/VPD changes.

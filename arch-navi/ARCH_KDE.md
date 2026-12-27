@@ -180,10 +180,11 @@ docs checks.
   fail=0`, all failure counters 0. Post-resume `navi-smoke` FAIL=0/WARN=0,
   WiFi/audio/battery/VCP/camera devices preserved; battery went 79% → 69% on
   battery (AC offline).
-- Minor caveats: `kscreenlocker_greet` logged "Worker did not terminate in time, killing it" on resume and
-  `LockedHint=no` afterwards; confirm whether manual unlock was required (if
-  desktop unlocked unattended, investigate lockscreen/PAM resume behavior).
-  User `xdg-document-portal.service` failed (Flatpak portal, non-fatal);
+- Lockscreen after resume: `kscreenlocker_greet` logged "Worker did not
+  terminate in time, killing it" on resume, but the user confirmed a password
+  was required and unlock succeeded; no unattended-unlock problem observed
+  (warning is diagnostic/benign).
+- Minor caveats: user `xdg-document-portal.service` failed (Flatpak portal, non-fatal);
   plasma-discover has no backend (PackageKit absent); `systemd-modules-load`
   warnings for `crypto_user`/`i2c_dev` because no module tree is shipped;
   known benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank

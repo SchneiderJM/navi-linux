@@ -48,7 +48,7 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   camera/JPEG HW encode/VCP, audio safety defaults (no playback), battery
   78/82, automatic idle s2idle `success=1 fail=0`; logs
   `arch-navi/logs/arch-first-boot-validation/`. Minor caveats documented in
-  `arch-navi/ARCH_KDE.md` (post-resume lockscreen worker warning to confirm,
+  `arch-navi/ARCH_KDE.md` (post-resume lockscreen required password, confirmed;
   xdg-document-portal, modules-load noise).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
