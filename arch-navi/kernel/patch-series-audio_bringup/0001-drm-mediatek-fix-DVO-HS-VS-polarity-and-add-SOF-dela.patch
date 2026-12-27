@@ -1,0 +1,48 @@
+From 03bad9161c357019c37d19b74232a7ef328cebf2 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 01/27] drm/mediatek: fix DVO HS/VS polarity and add SOF delay
+
+---
+ drivers/gpu/drm/mediatek/mtk_dvo.c      | 3 +++
+ drivers/gpu/drm/mediatek/mtk_dvo_regs.h | 6 ++++--
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_dvo.c b/drivers/gpu/drm/mediatek/mtk_dvo.c
+index 6c4a5618df98..c1d2cb3e0b78 100644
+--- a/drivers/gpu/drm/mediatek/mtk_dvo.c
++++ b/drivers/gpu/drm/mediatek/mtk_dvo.c
+@@ -253,6 +253,9 @@ static void mtk_dvo_config_vsync(struct mtk_dpi *dvo,
+ 	mtk_dpi_mask(dvo, porch_addr,
+ 		     (sync->back_porch + sync->sync_width) << VSYNC2ACT,
+ 		     dvo->conf->dimension_mask << VSYNC2ACT);
++	/* Delay DVO SoF to extend RDMA prepare time (vendor INT_SOF_DLY=0xF) */
++	mtk_dpi_mask(dvo, DVO_MUTEX_VSYNC_SET,
++		     0xf << INT_SOF_DLY_SHIFT, INT_SOF_DLY_MASK);
+ }
+ 
+ static void mtk_dvo_config_interface(struct mtk_dpi *dvo, bool inter)
+diff --git a/drivers/gpu/drm/mediatek/mtk_dvo_regs.h b/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
+index 80eb440682a3..4c4756a6f30b 100644
+--- a/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
++++ b/drivers/gpu/drm/mediatek/mtk_dvo_regs.h
+@@ -75,8 +75,8 @@
+ #define DE_MASK				BIT(16)
+ #define HS_MASK				BIT(17)
+ #define VS_MASK				BIT(18)
+-#define HS_INV				BIT(20)
+-#define VS_INV				BIT(21)
++#define HS_INV				BIT(19)
++#define VS_INV				BIT(20)
+ 
+ #define DVO_SRC_SIZE		0x20
+ #define SRC_HSIZE			0
+@@ -136,6 +136,8 @@
+ #define EXT_TG_DLY_LINE_MASK			(0xffff << 0)
+ 
+ #define DVO_MUTEX_VSYNC_SET		0x84
++#define INT_SOF_DLY_SHIFT		20
++#define INT_SOF_DLY_MASK		GENMASK(23, 20)
+ #define MUTEX_VSYNC_SEL				BIT(0)
+ #define MUTEX_VFP_MASK				GENMASK(19, 4)
+ 

@@ -1,0 +1,29 @@
+From d87f1af40e34f26c1ff7bda4677f7b0ae876c876 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 04/27] drm/mediatek: use POSTMASK relay mode
+
+---
+ drivers/gpu/drm/mediatek/mtk_ddp_comp.c | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_ddp_comp.c b/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
+index 88e1ac52a642..fe6771ed796f 100644
+--- a/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
++++ b/drivers/gpu/drm/mediatek/mtk_ddp_comp.c
+@@ -223,14 +223,8 @@ static void mtk_postmask_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 	mtk_ddp_write(cmdq_pkt, w << 16 | h, &priv->cmdq_reg, priv->regs,
+ 		      DISP_REG_POSTMASK_SIZE);
+ 
+-	mtk_ddp_write(cmdq_pkt,
+-		      POSTMASK_RELAY_MODE | POSTMASK_DRAM_MODE | POSTMASK_BGCLR_IN |
+-		      POSTMASK_GCLAST_EN | POSTMASK_STALL_CG_ON, &priv->cmdq_reg,
++	mtk_ddp_write(cmdq_pkt, POSTMASK_RELAY_MODE, &priv->cmdq_reg,
+ 		      priv->regs, DISP_REG_POSTMASK_CFG);
+-
+-	/* Disable DDREN in Relay Mode */
+-	mtk_ddp_write_mask(cmdq_pkt, 0, &priv->cmdq_reg, priv->regs,
+-			   DISP_REG_POSTMASK_BANK_CON, POSTMASK_BANK_DDREN_REQ_DIS);
+ }
+ 
+ static void mtk_postmask_start(struct device *dev)

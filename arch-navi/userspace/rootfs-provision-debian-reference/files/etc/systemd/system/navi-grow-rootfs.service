@@ -1,0 +1,11 @@
+[Unit]
+Description=Grow Navi btrfs root filesystem to fill partition
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/navi-grow-rootfs
+
+[Install]
+WantedBy=multi-user.target

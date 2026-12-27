@@ -1,0 +1,36 @@
+From 0286ce28e73703fc9d0482e3e76a80cd3393bd6e Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 12/27] drm/mediatek: skip vblank wait during system suspend
+
+---
+ drivers/gpu/drm/mediatek/mtk_crtc.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
+index beb533906e21..392595dc5cf9 100644
+--- a/drivers/gpu/drm/mediatek/mtk_crtc.c
++++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
+@@ -11,6 +11,7 @@
+ #include <linux/minmax.h>
+ #include <linux/of.h>
+ #include <linux/pm_runtime.h>
++#include <linux/suspend.h>
+ #include <linux/soc/mediatek/mtk-cmdq.h>
+ #include <linux/soc/mediatek/mtk-mmsys.h>
+ #include <linux/soc/mediatek/mtk-mutex.h>
+@@ -1054,8 +1055,12 @@ static void mtk_crtc_atomic_disable(struct drm_crtc *crtc,
+ 				   mtk_crtc->cmdq_vblank_cnt == 0,
+ 				   msecs_to_jiffies(500));
+ #endif
+-	/* Wait for planes to be disabled */
+-	drm_crtc_wait_one_vblank(crtc);
++	/* Wait for planes to be disabled. During system suspend the bridge
++	 * chain may already have stopped vblank generation, so waiting here
++	 * only produces a 1s timeout warning; hw_fini stops the pipeline next.
++	 */
++	if (!pm_suspend_in_progress())
++		drm_crtc_wait_one_vblank(crtc);
+ 
+ 	drm_crtc_vblank_off(crtc);
+ 	mtk_crtc_ddp_hw_fini(mtk_crtc);

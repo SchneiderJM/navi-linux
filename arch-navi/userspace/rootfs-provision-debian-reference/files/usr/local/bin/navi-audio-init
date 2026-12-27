@@ -1,0 +1,344 @@
+#!/usr/bin/python3
+"""Navi boot-time audio safe defaults and ChromeOS VPD calibration loader.
+
+Runs once per boot (systemd oneshot):
+  1. applies conservative muted/off mixer defaults;
+  2. loads cached per-unit TAS2563 calibration, or generates it from ChromeOS
+     read-only VPD on first boot and caches it in /var/lib/navi-audio/;
+  3. selects the normal firmware program/config/profile;
+  4. records mode/source in /run/navi-audio/status.json.
+
+The cached package is per-unit factory calibration. If VPD/cache is missing or
+invalid, the service stays in safe-defaults mode instead of applying guessed
+values from another unit. It still selects the firmware's normal config 0,
+which runs with the DSP's built-in default calibrated model, while keeping
+outputs muted and routes off.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/usr/local/lib/navi-audio")
+from navi_audio_alsa import (  # noqa: E402
+    AlsaCtl,
+    AlsaError,
+    find_card,
+    list_control_names,
+    SNDRV_CTL_ELEM_TYPE_BOOLEAN,
+    SNDRV_CTL_ELEM_TYPE_INTEGER,
+)
+
+VPD_DIR_DEFAULT = "/sys/firmware/vpd/ro"
+CACHE_DIR_DEFAULT = "/var/lib/navi-audio"
+RUN_DIR_DEFAULT = "/run/navi-audio"
+CACHE_NAME = "vpd-cal.bin"
+
+# Register array from ChromeOS VPD dsm_calib_register_array, minus leading 'r':
+# 00 0f 34 (R0), 00 0f 48 (R0 low), 00 0f 40 (inv R0), 00 0d 3c (power),
+# 00 10 14 (thermal limit).
+EXPECTED_REG_ARRAY = bytes.fromhex("000f34000f48000f40000d3c001014")
+EXPECTED_PKG_LEN = 101
+
+# Mixer controls that must always be at a safe, muted/off state at boot.
+# Explicit names are used because the driver/card name is not simple-mixer
+# friendly in amixer; writes go through libasound by control name.
+SAFE_VOLUMES = [
+    ("Speaker Digital Volume", 0),
+    ("DAC1 Playback Volume", [0, 0]),
+]
+SAFE_SWITCHES = [
+    ("Headphone Jack Switch", False),
+    ("Headset Mic Switch", False),
+    ("DAC1 MIXL DAC1 Switch", False),
+    ("DAC1 MIXR DAC1 Switch", False),
+    ("Speaker Force Firmware Load", False),
+    ("STO1 ADC Capture Switch", [False, False]),
+    ("RECMIX1L CBJ Switch", False),
+    ("RECMIX1R CBJ Switch", False),
+    ("UL0_CH1 ADDA_UL_CH1", False),
+    ("UL0_CH2 ADDA_UL_CH2", False),
+    ("UL1_CH1 I2SIN6_CH1", False),
+    ("UL1_CH2 I2SIN6_CH2", False),
+    ("UL2_CH1 ADDA_UL_CH3", False),
+    ("UL2_CH2 ADDA_UL_CH4", False),
+]
+SAFE_ENUMS = [
+    ("ADDA_UL_Mux", 0),
+    ("ADDA_CH34_UL_Mux", 0),
+]
+SELECTED_INT_CONTROLS = [
+    ("Speaker Program Id", 0),
+    ("Speaker Profile Id", 0),
+    ("Speaker Config Id", 0),
+]
+
+
+def log(msg: str) -> None:
+    print(f"navi-audio-init: {msg}", flush=True)
+
+
+def atomic_write(path: Path, data: bytes, mode: int = 0o644) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+    try:
+        dfd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+    except OSError:
+        pass
+
+
+def write_status(run_dir: Path, status: dict) -> None:
+    data = (json.dumps(status, indent=2, sort_keys=True) + "\n").encode()
+    atomic_write(run_dir / "status.json", data, 0o644)
+
+
+def wait_for_card(timeout: float = 20.0) -> int:
+    card_env = os.environ.get("NAVI_AUDIO_CARD")
+    preferred = int(card_env) if card_env not in (None, "") else None
+    deadline = time.monotonic() + timeout
+    last_err = None
+    while time.monotonic() < deadline:
+        try:
+            card = find_card(preferred)
+            if os.path.exists(f"/dev/snd/controlC{card}"):
+                return card
+            last_err = f"/dev/snd/controlC{card} not present yet"
+        except AlsaError as e:
+            last_err = str(e)
+        time.sleep(0.25)
+    raise AlsaError(f"timed out waiting for Navi sound card: {last_err}")
+
+
+def set_control(ctl: AlsaCtl, name: str, value, *, required: bool = True) -> bool:
+    try:
+        ctl.write(name, value)
+        return True
+    except AlsaError as e:
+        if required:
+            raise
+        log(f"skip optional control {name!r}: {e}")
+        return False
+
+
+def apply_safe_defaults(ctl: AlsaCtl, card: int) -> None:
+    # Mute first, before changing any route.
+    for name, value in SAFE_VOLUMES:
+        set_control(ctl, name, value)
+    for name, value in SAFE_SWITCHES:
+        set_control(ctl, name, value)
+    for name, value in SAFE_ENUMS:
+        if ctl.has(name):
+            set_control(ctl, name, value, required=False)
+
+    # Turn off every I2SOUT4/I2SOUT6 DAPM switch, including old DL1 and the
+    # ChromeOS/UCM 4-channel DL_24CH paths. All are boolean mixer switches.
+    route_prefixes = ("I2SOUT4_CH", "I2SOUT6_CH", "I2SIN6_CH", "I2SIN6_")
+    for name in list_control_names(card):
+        if not name.startswith(route_prefixes):
+            continue
+        try:
+            info = ctl.info(name)
+        except AlsaError:
+            continue
+        if info["type"] == SNDRV_CTL_ELEM_TYPE_BOOLEAN:
+            set_control(ctl, name, [False] * info["count"])
+        elif info["type"] == SNDRV_CTL_ELEM_TYPE_INTEGER:
+            set_control(ctl, name, [0] * info["count"])
+
+    # Verify the critical output mutes actually took effect.
+    if ctl.read("Speaker Digital Volume") != [0]:
+        raise AlsaError("Speaker Digital Volume did not read back as 0")
+    if ctl.read("DAC1 Playback Volume") != [0, 0]:
+        raise AlsaError("DAC1 Playback Volume did not read back as 0,0")
+    if ctl.read("Headphone Jack Switch") != [False]:
+        raise AlsaError("Headphone Jack Switch did not read back off")
+    if ctl.read("Headset Mic Switch") != [False]:
+        raise AlsaError("Headset Mic Switch did not read back off")
+
+
+def validate_package(pkg: bytes) -> None:
+    if len(pkg) != EXPECTED_PKG_LEN:
+        raise ValueError(f"calibration package length {len(pkg)} != {EXPECTED_PKG_LEN}")
+    if pkg[0] != EXPECTED_PKG_LEN or pkg[1] != ord("r"):
+        raise ValueError("calibration package header is not [101, 'r']")
+    if pkg[2:17] != EXPECTED_REG_ARRAY:
+        raise ValueError("calibration register array does not match TAS2563 map")
+    for i in range(4):
+        off = 17 + i * 21
+        if pkg[off] != i:
+            raise ValueError(f"calibration device index at slot {i} is {pkg[off]}")
+
+
+def build_package_from_vpd(vpd_dir: Path) -> bytes:
+    reg_path = vpd_dir / "dsm_calib_register_array"
+    regs = bytes.fromhex(reg_path.read_text(encoding="ascii").strip())
+    if len(regs) != 16 or regs[0] != ord("r"):
+        raise ValueError("dsm_calib_register_array format invalid")
+    if regs[1:] != EXPECTED_REG_ARRAY:
+        raise ValueError("dsm_calib_register_array does not match TAS2563 registers")
+
+    values = []
+    for i in range(4):
+        raw = (vpd_dir / f"dsm_calib_value_{i}").read_text(encoding="ascii").strip()
+        val = bytes.fromhex(raw)
+        if len(val) != 21:
+            raise ValueError(f"dsm_calib_value_{i} length {len(val)} != 21")
+        if val[0] != i:
+            raise ValueError(f"dsm_calib_value_{i} device index is {val[0]}, expected {i}")
+        values.append(val)
+
+    pkg = bytes([EXPECTED_PKG_LEN, ord("r")]) + regs[1:] + b"".join(values)
+    validate_package(pkg)
+    return pkg
+
+
+def vpd_files_present(vpd_dir: Path) -> bool:
+    return (vpd_dir / "dsm_calib_register_array").is_file() and all(
+        (vpd_dir / f"dsm_calib_value_{i}").is_file() for i in range(4)
+    )
+
+
+def load_calibration(vpd_dir: Path, cache_dir: Path, *, refresh: bool):
+    """Return (pkg|None, source, cache_valid, vpd_read, reason)."""
+    cache_path = cache_dir / CACHE_NAME
+    cache_pkg = None
+    cache_valid = False
+    try:
+        cached = cache_path.read_bytes()
+        validate_package(cached)
+        cache_pkg = cached
+        cache_valid = True
+    except Exception as e:
+        if cache_path.exists():
+            log(f"cached calibration invalid ({e}); ignoring")
+        cache_pkg = None
+
+    if not refresh and cache_valid:
+        return cache_pkg, "cache", True, False, "loaded cached per-unit VPD calibration"
+
+    try:
+        pkg = build_package_from_vpd(vpd_dir)
+    except Exception as e:
+        if cache_valid:
+            return cache_pkg, "cache", True, False, f"VPD read failed ({e}); kept valid cache"
+        return None, "none", False, False, f"VPD calibration unavailable: {e}"
+
+    atomic_write(cache_path, pkg, 0o644)
+    return pkg, "chromeos-vpd", True, True, "read and cached ChromeOS VPD calibration"
+
+
+def main() -> int:
+    vpd_dir = Path(os.environ.get("NAVI_AUDIO_VPD_DIR", VPD_DIR_DEFAULT))
+    cache_dir = Path(os.environ.get("NAVI_AUDIO_CACHE_DIR", CACHE_DIR_DEFAULT))
+    run_dir = Path(os.environ.get("NAVI_AUDIO_RUN_DIR", RUN_DIR_DEFAULT))
+    refresh = "--refresh" in sys.argv[1:]
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    status = {
+        "timestamp": ts,
+        "mode": "error",
+        "source": "none",
+        "vpd_present": vpd_files_present(vpd_dir),
+        "vpd_read_this_boot": False,
+        "cache_path": str(cache_dir / CACHE_NAME),
+        "cache_valid": False,
+        "package_sha256": None,
+        "control_written": False,
+        "control_verified": False,
+        "program": None,
+        "config": None,
+        "profile": None,
+        "outputs": "not-initialized",
+        "reason": "",
+    }
+
+    card = None
+    try:
+        card = wait_for_card()
+        with AlsaCtl(card) as ctl:
+            apply_safe_defaults(ctl, card)
+            status["outputs"] = "muted-safe-defaults"
+
+            pkg, source, cache_valid, vpd_read, reason = load_calibration(
+                vpd_dir, cache_dir, refresh=refresh
+            )
+            status["source"] = source
+            status["cache_valid"] = cache_valid
+            status["vpd_read_this_boot"] = vpd_read
+            status["reason"] = reason
+
+            calibration_ok = False
+            if pkg is not None:
+                status["package_sha256"] = hashlib.sha256(pkg).hexdigest()
+                try:
+                    ctl.write("Speaker Calibrated Data", pkg)
+                    status["control_written"] = True
+                    # Before the first playback the readback contains the live
+                    # hardware registers, but header+register map must echo the
+                    # package once the driver has parsed/accepted it.
+                    readback = ctl.read("Speaker Calibrated Data")
+                    if readback[:17] != pkg[:17]:
+                        raise AlsaError("Speaker Calibrated Data header readback mismatch")
+                    status["control_verified"] = True
+                    calibration_ok = True
+                except Exception as e:
+                    status["reason"] = f"calibration write/verify failed: {e}"
+                    log(status["reason"])
+
+            # Select the normal TI DSP program/profile/config in both modes.
+            # With per-unit calibration the DSP uses VPD; in safe-defaults
+            # fallback it uses the firmware's built-in default speaker model.
+            for name, value in SELECTED_INT_CONTROLS:
+                set_control(ctl, name, value)
+                if name == "Speaker Program Id":
+                    status["program"] = value
+                elif name == "Speaker Profile Id":
+                    status["profile"] = value
+                elif name == "Speaker Config Id":
+                    status["config"] = value
+
+            if calibration_ok:
+                status["mode"] = "per-unit-vpd"
+            else:
+                status["mode"] = "safe-defaults"
+                if not status["reason"]:
+                    status["reason"] = "no valid per-unit calibration; using firmware defaults"
+
+        write_status(run_dir, status)
+        log(
+            f"card{card}: mode={status['mode']} source={status['source']} "
+            f"sha256={status['package_sha256']} reason={status['reason']}"
+        )
+        return 0
+    except Exception as e:
+        status["reason"] = str(e)
+        status["mode"] = "error"
+        try:
+            write_status(run_dir, status)
+        except Exception:
+            pass
+        log(f"ERROR: {e}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

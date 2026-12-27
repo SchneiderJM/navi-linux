@@ -1,0 +1,12 @@
+#!/bin/sh
+# Start a minimal Sway Wayland session on the internal eDP panel.
+set -eu
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export LANG="${LANG:-C.UTF-8}"
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_DESKTOP=sway
+export XDG_SESSION_TYPE=wayland
+export LIBSEAT_BACKEND="${LIBSEAT_BACKEND:-seatd}"
+export WLR_BACKENDS="${WLR_BACKENDS:-drm,libinput}"
+export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card1}"
+exec sway -c /etc/navi/sway.conf "$@"

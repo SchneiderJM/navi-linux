@@ -1,0 +1,421 @@
+# Navi (Lenovo Chromebook 14 Plus, MT8196) Linux bring-up
+
+Scope: current-state reference for the Navi (Google Navi SKU5, MediaTek
+MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; the active
+next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (image
+built/offline-verified 2026-12-27, hardware boot pending). Historical journals
+are archived under `work/archive/`; Debian checkpoint/pruning summary is
+`CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
+
+## Status at a glance (2026-12-27)
+
+- **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
+  `arch-navi/kernel/linux-mtk-wip/`) — **27 logical commits** on baseline
+  `origin/wip/mtk/mtk-staging` `f767ef494187`, clean tree, kernel
+  `7.3.0-rc5-next-20260928+`; diff sha256
+  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
+  Patch series: `work/patch-series-audio_bringup/` and
+  `arch-navi/kernel/patch-series-audio_bringup/` (27 patches); upstream
+  classification/tracking: `arch-navi/kernel/UPSTREAM_STATUS.md`.
+  Config assertion: `arch-navi/tools/check-navi-config.sh` (97 Navi-required
+  symbols built-in `=y`; no module tree is shipped).
+- **Latest full-flash-validated Debian image: wip95** (2026-12-26;
+  `work/navi-debian-wip95.img` sha256
+  `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`,
+  manifest `work/builds/wip95/`, logs
+  `work/logs-wip95-fullflash-validation/notes.md`; bootpart
+  `627c3e36...`, kpart `a4afb65f...`, Image `292e8797...`). Fresh cold flash:
+  0 failed units, first boot VPD `chromeos-vpd` + cache, second boot
+  `source=cache`, battery service 78/82 holding ~80%/0 uA on AC,
+  greetd+tuigreet login → Sway+foot+Xwayland (locale fixed, user confirmed),
+  media tools + VCP rootfs firmware present without apt, camera/media/FP/EC,
+  s2idle `success=1 fail=0`. Previous validated images wip93 (fresh cold flash
+  media/camera/FP/EC/s2idle; logs `work/logs-wip93-fresh-validation/`) and
+  wip88 (VPD audio service + speaker/DMIC; logs
+  `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
+  `CHECKPOINT.md` (manifests/logs retained).
+- **Arch Linux ARM + KDE Plasma image (built 2026-12-27, offline preflight
+  passed, hardware boot pending):** `arch-navi/arch-rootfs/navi-arch-kde.img`
+  sha256 `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`,
+  manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`, details/credentials
+  `arch-navi/ARCH_KDE.md`. Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
+  plasmalogin, NetworkManager only (networkd disabled), PipeWire, canonical
+  overlay (`arch-navi/overlay/`), audio VPD/UCM + battery services, btrfs
+  auto-grow (`btrfs-progs` + `navi-grow-rootfs.service`), logind/journald
+  configs, safe `navi-smoke`, `build-arch-image.sh` /
+  `bootstrap-arch-rootfs.sh` / `preflight-arch.sh`. First boot not yet tested.
+- **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
+  DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
+  boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
+  WirePlumber + Navi UCM2 with interim hardware ceilings Speaker Digital
+  Volume 160 / DAC1 60 and software default 0.40/Sway cap 1.0. **All remaining
+  audio validation/hardening is explicitly deferred — do not start now:** see
+  `REMAINING_WORK.md` → *Audio production-release gates*.
+- **MT8196 media acceleration:** JPEG HW enc/dec, H.264 HW enc/dec, H.265 HW
+  dec validated; VCP firmware `mediatek/mt8196/vcp.img` in initrd/rootfs; VCP
+  feature-release + cached query fixes keep s2idle working
+  (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
+  use), VCP suspend logs non-fatal timeout warning, VP9/AV1/GStreamer MM21
+  conversion coverage. Logs `work/logs-wip90-media/`.
+- **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
+  capture (privacy cover must be open); SKU5 DT enables fingerprint MCU
+  (`/dev/cros_fp` raw chardev; **raw-only by decision**, no enrolment stack);
+  EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB left unexposed by
+  decision (raw via `/dev/cros_ec`); EC charge-control userspace service
+  default 78/82 validated (`BATTERY_CHARGE_LIMIT.md`; no standard sysfs).
+- **Suspend/power:** real s2idle, lid close/open, RTC/keyboard/PMIC wake;
+  lower-power GPUEB/MFG workaround, USB-btrfs suspend-prep latency and internal
+  UFS migration remain open (UFS migration is the next structural milestone;
+  keep recovery USB, no SPI/GBB/VPD/firmware changes).
+- **Desktop:** Debian wip95 uses greetd+tuigreet → Sway+foot+Xwayland;
+  Arch image uses KDE plasmalogin + Plasma Wayland/KWin (built, untested).
+
+## Hardware / scope
+
+- Lenovo Chromebook 14 Plus, Google Navi SKU5, MT8196/Rauru; shared board DTS
+  `mt8196-rauru.dtsi`, board DTS `mt8196-rauru-navi.dtsi`.
+- Ports: 1x USB-A, 2x USB-C, headphone jack. **No onboard HDMI, Ethernet, or
+  microSD slot**; `&mmc1` is not enabled. Dock HDMI/DP uses left USB-C0
+  DP-altmode (DSI0 -> ANX7625); dock Ethernet is USB Ethernet behind the dock
+  hub. Right USB-C1 native DP is intentionally disabled (abandoned patch saved
+  at `work/right-native-dp-wip19.patch`).
+- Audio hardware: RT5682S headset codec on i2c3 + 4x TAS2563 speaker amps on
+  i2c3 + on-board DMIC + ANX7625 DP audio; enabled on `audio_bringup` / wip88–wip91.
+  Machine driver is the existing `mt8196-nau8825.c`
+  (`mediatek,mt8196-rt5682s-sound`); TAS2781 codec driver supports TAS2563;
+  AFE-only path (no `mediatek,adsp`/SOF). Firmware `tas2563RCA4.bin` +
+  `tas2563_coef.bin` are required before `/init` (initrd). Optional static
+  `tas2563_cal_0x4c..4f.bin` files are absent in both our rootfs and ChromeOS
+  ROOT-A; instead `navi-audio-init.service` applies the factory per-unit
+  calibration read from `/sys/firmware/vpd/ro/dsm_calib_*` and selects the
+  normal DSP program/config/profile 0 at boot. Boot now starts muted/off via
+  safe defaults; manually unmuting still requires conservative gains.
+  `navi-audio-status` reports `mode=per-unit-vpd` (exit 0) or `safe-defaults`
+  (exit 10) with source/package hash/reason.
+- Camera/fingerprint/EC hardware: internal USB UVC camera `30c9:00fa` on
+  `xhci-mtk`; fingerprint MCU on `spi5` (`cros_ec_fp`, pio12 IRQ/pio26 reset/
+  pio27 boot0, pp3300_fp; Nuvoton NPCX99FP, Elan sensor); EC light sensors
+  (clear + RGB) via `cros-ec-sensorhub`; no EC accelerometer/gyro.
+- Media hardware: MT8196 JPEG encoder/decoder (`jpeg_encoder`/`jpeg_decoder`
+  nodes under VEN domains, SMMU SIDs 165/164) and VCP video codec
+  decoder/encoder (`vdec`/`venc` nodes, SMMU 179/176, VCP firmware
+  `mediatek/mt8196/vcp.img`); enabled on Navi in commit #24. JPEG enc/dec,
+  H.264 enc/dec and H.265 dec validated on wip91; HEVC encode blocked by
+  firmware buffer-count mismatch (details in `REMAINING_WORK.md`).
+- **USB Gadget/MTU3 is hardware-blocked on Navi:** external USB ports
+  (USB-C0/C1, USB-A0, internal BT) are downstream of the onboard Parade
+  PS5511 hub (`1da0:5511/55a1`, "NAVI_V1.1.7.3") on `ssusb0`; `ssusb1` is the
+  internal camera. No exposed direct DRD/role-switch port exists without
+  hardware change. The MTU3 gadget driver itself is mainlined in 7.3.
+- **Do not touch firmware/SPI or GBB flags/developer mode.** Keep a ChromeOS
+  recovery USB; external boot has a 30 s developer warning + beep (`Ctrl+U`
+  skips). Never boot the old 6.6.76 vendor image.
+
+## Suspend / lid / power
+
+See `SUSPEND_RESEARCH.md` for technical details and logs.
+
+- Firmware exposes **s2idle only** (no deep/S3).
+- Real s2idle was fixed by the MCUPM handshake driver (`TASK_STA=3`); earlier
+  PSCI CPU_SUSPEND `-2` / CPU spin was MCUPM firmware stuck in INIT.
+- Required suspend fixes: MCUPM handshake (commit 19), `cros_ec` S0ix host-sleep
+  events (#14), SPMI/PMIC wake propagation (#16), PCIe resume reset (#15),
+  CRTC suspend vblank skip (#12), and MFG `GENPD_FLAG_ALWAYS_ON` workaround
+  (#17; removes `-ETIMEDOUT`, leaves MFG domain on during sleep).
+- Production `systemctl suspend` is unmasked; logind policy suspends on lid
+  close (battery/AC) and suspend key, ignores docked lid. Journal capped at
+  100M.
+- **Lid-close fix (wip80):** Elan touchpad `wakeup-source` removed. While lid
+  was closed the touchpad streamed normal touch reports during suspend prep;
+  with wakeup-source they became PM wakeup events and aborted suspend. Touchpad
+  now powers off in suspend; Goodix digitizer also powers down (i2c-hid
+  PWR_SLEEP + VDD/reset power-down). Lid-open/EC, keyboard, RTC and PMIC wake
+  remain; trackpad physical wake is disabled as a tradeoff. Test:
+  `work/logs-wip80-lid-test/` (`success=1`, `fail=0`, no double suspend).
+- **Power soak:** wip78 30-minute production soak: 0.72 Wh / ~1.43 W average
+  over 1817 s (`work/logs-wip78-prod-soak-30m/`); wip75 5-minute soak: 0.11 Wh
+  / ~1.32 W. ChromeOS likely idles lower (<1 W) due vendor GPUEB/S0ix tuning.
+  Lower-power s2idle is explicitly deferred (replace MFG always-on workaround
+  with proper non-noirq GPUEB suspend/resume, then multi-hour soak).
+- **Residual suspend prep latency:** NetworkManager 5 s inhibitor timeout +
+  ~6 s USB-btrfs filesystem sync before display-off. Rootfs is on USB btrfs;
+  moving to internal UFS later will remove this latency and improve robustness.
+
+## Kernel / DT / config summary
+
+- Current branch `audio_bringup`: **27 logical commits** (21 `navi-wip80` +
+  2 audio + 3 media + 1 fingerprint DT; **31 files** = 27 C/header/Makefile/
+  Kconfig + 4 DTS); full diff `work/builds/wip93/kernel-source.patch` sha256
+  `5f815cb9...`; generated patches `work/patch-series-audio_bringup/` (27).
+  Earlier 21-commit `navi-wip80` baseline: `work/builds/wip80/kernel-source.patch`,
+  `work/patch-series-wip80/`. Full inventory/upstream checks:
+  `KERNEL_PATCHES.md`.
+- Display/vdisp: DVO polarity/SOF delay, OVLSYS crossbar/EXDMA, MMSYS DLI1
+  CB9 route, POSTMASK/CCORR/GAMMA relay, OUTPROC mode/trigger + temporary
+  `OVL_OUTPROC_FME_UND_INTEN`, VDISP IRQ merge; DRM/CRTC route backports and
+  suspend vblank skip. See `DISPLAY_BRINGUP.md`.
+- Input: MT6373 OCP IRQ fix (Goodix GT7986U touchscreen on i2c2 `0x14`),
+  Elan ekth3000 trackpad on i2c0 `0x15` with 150 ms power-up delay; DT trackpad
+  `wakeup-source` omitted for lid suspend.
+- Suspend/wake: cros_ec S0ix, SPMI/PMIC wake propagation, PCIe resume reset,
+  CRTC vblank skip, MCUPM init driver + `mcupm@c240000` DT node, MFG always-on
+  workaround; media VCP idle feature release (commit #25) avoids VCP blocking
+  s2idle after codec access; VCP suspend still logs a non-fatal handshake
+  warning during s2idle.
+- DTS: Navi board bring-up (eDP `samsung,atna33xc20` enable GPIO216, ANX7625
+  bridge-only on i2c4 `0x58` GPIO14/81/86, DSI0 path, Elan/Goodix, keyboard
+  backlight, GPU/UFS rails, nine PMIC `regulator-always-on` rails preventing
+  ~43 s poweroff, fixed `pp1800_vfp`, audio disabled in base board DTS and
+  enabled in audio commit #22, no fake HDMI/GMAC/mmc1);
+  Rauru DSC1 relay route fix; `mt8196.dtsi` `mcupm@c240000` node.
+- Config: `CONFIG_MTK_MCUPM=y`; `CONFIG_OPTEE`/`CONFIG_OPTEE_INSECURE_LOAD_IMAGE`
+  and `CONFIG_I2C_GPIO` disabled. MTU3/gadget/role-switch built-in, configfs=m
+  (moot for external gadget due hub). Audio uses already-enabled
+  `CONFIG_SND_SOC_MT8196`, `CONFIG_SND_SOC_MT8196_NAU8825`,
+  `CONFIG_SND_SOC_RT5682S`, `CONFIG_SND_SOC_TAS2781_I2C`, `CONFIG_SND_SOC_DMIC`,
+  `CONFIG_SND_SOC_HDMI_CODEC`; no audio codec/AFE driver changes beyond the
+  machine-driver dead-control cleanup in `KERNEL_PATCHES.md` #23.
+- Media config: `CONFIG_MEDIA_SUPPORT=y`, `CONFIG_MEDIA_CONTROLLER=y`,
+  `CONFIG_VIDEO_MEDIATEK_JPEG=y`, `CONFIG_VIDEO_MEDIATEK_VCODEC=y`,
+  `CONFIG_VIDEO_MEDIATEK_MDP3=y`, plus enabled for wip90+:
+  `CONFIG_MTK_VCP_MBOX=y`, `CONFIG_MTK_VCP_IPC=y`, `CONFIG_MTK_VCP_RPROC=y`,
+  `CONFIG_VIDEO_MEDIATEK_VCODEC_VCP=y`. Navi DT enables JPEG/vdec/venc nodes
+  (commit #24); `mediatek/mt8196/vcp.img` must be available in initrd/rootfs.
+- No `NAVIDBG` instrumentation and no CMDQ bypass in active tree. Temporary
+  PSCI/cpuidle/SCMI/CM_MGR diagnostics and wip52 idle-state DTS override were
+  removed.
+
+## Rootfs / initrd / userspace
+
+- **Arch phase:** use `arch-navi/overlay/` + `arch-navi/arch-rootfs/build-arch-image.sh`;
+  Debian provisioning below is retained as the wip95 fallback/reference.
+- **Provisioned rootfs base (Debian reference):** `work/navi-debian-provisioned-base.img` from a
+  compact snapshot of the live rootfs. Provisioning source:
+  `work/rootfs-provision/provision-rootfs.sh` + `files/` (idempotent): SSH key,
+  sudoers `NOPASSWD`, hostname `changeme`/machine-id, logind suspend drop-in,
+  journald watchdog/100M cap, Mali arch13.8 firmware, **MT7925 WiFi/BT firmware
+  synced with initrd** (build `20260605`; removes WMT timeout/reset retries),
+  **first-boot `navi-grow-rootfs.service`** (`btrfs filesystem resize max /`),
+  `navi-input-actions` (brightness/keyboard-backlight keys),
+  `navi-net`/`navi-udhcpc` (dock USB Ethernet), SSH enabled, `kexec-tools`,
+  Mesa 26.1.6 backports + `glmark2-es2-drm`/`glmark2-drm`/`kmscube`/
+  `vulkan-tools`, Sway/seatd/foot/grim/wayland-utils, `navi-sway-session`
+  wrapper + `/etc/navi/sway.conf` (seatd enabled), **TAS2563 firmware**
+  (`tas2563RCA4.bin` + `tas2563_coef.bin` in `files/lib/firmware/` installed to
+  `/lib/firmware/`), **`mediatek/mt8196/vcp.img`** (VCP firmware installed
+  by provisioning), **`navi-audio-init.service`** + `navi-audio-status` +
+  `navi_audio_alsa.py` (safe muted defaults, VPD per-unit calibration cache,
+  fallback/status), **PipeWire/WirePlumber userspace** (`pipewire-audio`
+  package removing PulseAudio, Navi UCM2 profile under `/usr/share/alsa/ucm2`,
+  global user-unit links/masks, Sway `wpctl` volume/mute keys),
+  **`v4l-utils` + `gstreamer1.0-tools`** media test packages (added to
+  provisioning wip90+; installed live on current rootfs), removes old debug/OP-TEE files and the old 512MB
+  swapfile/fstab entry (16G RAM; compact rootfs). The compact 3.9G image stays
+  small: host `work/flash-navi-full-image.sh` grows partition 4 to the target
+  disk end after flashing, and the first-boot service expands btrfs to fill it.
+  New generic base snapshot `work/rootfs-snapshot-wip89.btrfs` excludes
+  `/var/lib/navi-audio`, user WirePlumber/audio state and caches so each
+  machine generates its own VPD calibration cache and fresh user audio state;
+  `navi-audio-init.service` runs before `multi-user.target`, applies safe
+  defaults, caches VPD calibration on first boot, restores cache on later boots,
+  and reports mode in `/run/navi-audio/status.json`. At user login PipeWire,
+  WirePlumber, pipewire-pulse start via global user-unit links; UCM applies
+  fixed conservative hardware ceilings and PipeWire software volume defaults
+  to 0.40.
+- **Initrd (`work/fixed-debug-initrd`):** ~3.3 MB compressed pure
+  mount/switch_root initramfs (proc/sys/devtmpfs/devpts, wait `LABEL=rootpart`,
+  mount btrfs rw, bind dev/proc/sys, switch_root). Boot-required firmware
+  stays in initrd because built-in drivers probe before `/init`:
+  `mediatek/mt7925`, `regulatory.db*`, `arm/mali/arch13.8/mali_csffw.bin`,
+  `rtl_nic`, **`tas2563RCA4.bin` + `tas2563_coef.bin`** (TAS2563 codec probes
+  before `/init`), **`mediatek/mt8196/vcp.img`** (VCP boots before `/init` for
+  media codec probes). No modules, debug logs, audit/test helpers, or provisioning
+  writes.
+- **Userspace:** Debian multi-user console login; user `linux` / password
+  `changeme`, SSH key installed, passwordless sudo via
+  `/etc/sudoers.d/90-navi-dev`, hostname `changeme`. Services:
+  `navi-input-actions`, `navi-net`, `seatd`, SSH, NetworkManager (WiFi),
+  systemd-logind, `greetd`+`tuigreet` login manager on tty1 (live-tested
+  session). Sway via `/usr/local/bin/navi-sway-session` + `/etc/navi/sway.conf`
+  with Xwayland enabled/verified; validated on eDP-1 with foot
+  (`work/logs-wip82-sway-test/`, `work/logs-wip93-fresh-validation/login-*.txt`).
+  Audio hardware paths work; `navi-audio-init.service` applies conservative
+  muted/off boot defaults, applies per-unit VPD calibration and normal DSP
+  config at boot, and `navi-audio-status` shows `per-unit-vpd` vs `safe-defaults`.
+  PipeWire/WirePlumber + Navi UCM2 profile are installed: default sink/source,
+  software volume/mute via Sway `wpctl` keys capped at 100%, hardware ceilings
+  fixed by UCM; `aplay`, `paplay`, `pw-play`, `parec` tested. Headphone/headset
+  physical UCM paths await a plugged headset; BT audio profiles untested; all
+  remaining audio production-release gates are deferred — do not start now.
+  Rootfs is on USB btrfs and auto-grows to fill the USB stick; rootfs
+  provisioning is baked into the base image and **from-scratch full-disk flash
+  of wip84 and wip88 is validated** (wip88 cold boot + generic first-boot VPD
+  calibration generation + cached second boot + auto-grow + speaker/DMIC audio
+  + RTC s2idle wake + services/BT/WiFi; logs `work/logs-wip88-fullflash-test/`;
+  wip84 logs `work/logs-wip84-fullflash-test/`). New generic base wip89 adds
+  PipeWire/WirePlumber/UCM/userspace policy and is live-tested; wip91 adds
+  media enablement/VCP fixes and is live kernel-tested; full-flash validation
+  of wip89/wip91 was superseded by validated wip93/wip95. The base image and provisioning script include Mesa
+  26.1.6 backports/test tools, Sway stack, TAS firmware install, audio boot
+  service/VPD calibration, PipeWire/WirePlumber, UCM2 profile and Sway `wpctl`
+  volume/mute bindings.
+- **Canonical cmdline** (`work/image-src/navi-debug.cmdline`; depthcharge
+  prepends `cros_secure`/`arm64.nomte`, hence duplicates in `/proc/cmdline`):
+  `cros_secure console=tty1 console=ttyS0,115200 earlycon root=LABEL=rootpart rootwait rw loglevel=7 panic=0 systemd.unit=multi-user.target arm64.nomte irqchip.gicv3_pseudo_nmi=1 cpuidle.governor=teo`
+- `work/image-src/navi-kexec.cmdline` is the same without `cros_secure`.
+
+## Build / flash / device workflow
+
+- Build image: `work/build-navi-image.sh <name> [--base ...] [--bootpart-base ...] [--initrd-src ...] [--image-src ...] [--skip-kernel]`.
+  Defaults: base `work/navi-debian-provisioned-base.img`, bootpart
+  `work/bootpart-display17.img`, initrd `work/fixed-debug-initrd`, image-src
+  `work/image-src`. After writing/verifying a full image,
+  `work/flash-navi-full-image.sh` (default image `work/navi-debian-wip95.img`)
+  moves the backup GPT and grows partition 4 to the end of the USB device;
+  `work/verify-navi-usb.sh` checks wip95 partition hashes.
+  Outputs `work/navi-debian-<name>.img`,
+  `work/bootpart-<name>.img`, `work/fit-<name>/`, `work/builds/<name>/`.
+  Manifest records `git_head`, `git_base_ref`, `git_diff_sha256`, config,
+  initrd/source hashes. The script captures the full diff relative to
+  `NAVI_BASE_REF` (default `f767ef494187...`), including committed branch work.
+  `SOURCE_DATE_EPOCH=0`, `TZ=UTC`. (wip80 manifest was built before the 21
+  logical commits; its diff sha matches `navi-wip80` tree exactly.)
+- Kernel build directly:
+  `make -C linux-mtk-wip O="$PWD/work/navi-kbuild-wip" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image dtbs`
+  (run from the project root; `O` must be absolute because `-C` changes
+  directory; link with `-j4`, as `-j12` can OOM).
+- Images are kept in `work/` only; never copy to Downloads. Use
+  `cp --reflink=never` for working copies. Verify image with `sha256sum`,
+  `sgdisk -v`, and `futility vbutil_kernel --verify`.
+- Device: SSH `linux@<device-ip>`, password `changeme`; passwordless sudo;
+  `/sbin/kexec` installed (kexec-tools 2.0.29). Rootfs USB is normally `/dev/sdb`
+  (`sdb1/2` KernelA/B, `sdb3` bootpart, `sdb4` rootpart); **never write
+  internal `sda`/`nvme*`**. USB rootfs can appear as `/dev/sdc4`; always verify
+  via `rootpart` label.
+- **DTB changes require cold boot:** `kexec_file_load` ignores userspace
+  `--dtb` and rebuilds FDT from running DT; `kexec_load -c` hangs without
+  `CONFIG_PROC_KCORE`. Flash kpart to KernelA/KernelB on the USB rootfs device
+  and reboot; kexec is for kernel-only iterations.
+- Cold flash pattern: `scp work/fit-<name>/navi-debug.kpart
+  linux@<device-ip>:/tmp/`; on device derive `DEV` from `rootpart` label,
+  `sudo dd if=... of=${DEV}1 bs=4M conv=fsync` and `${DEV}2`, sync, reboot.
+- Suspend helper for tests: `work/logs-*` contain validation logs; test
+  scripts use `/usr/bin/busybox` (not `/usr/local/bin/navi-busybox`). Device
+  suspend can drop SSH/WiFi; wait for reconnect. Do not rely on USB mass-storage
+  heavy write loops; they can stall in D-state.
+- Rootfs changes over SSH are not reproducible; use `arch-navi/overlay/` +
+  `arch-navi/arch-rootfs/build-arch-image.sh` for Arch, or
+  `work/rootfs-provision/` + a new base snapshot for the Debian fallback.
+
+## Repositories / paths / doc map
+
+- Kernel tree: `linux-mtk-wip` (active branch `audio_bringup`; baseline
+  `wip-mtk-staging` at `f767ef494187`; `navi-wip80` at `4979ca11438f` with the
+  first 21 commits); build dir `work/navi-kbuild-wip`.
+- Historical display17 tree: `linux-mtk` branch `navi-dt-bringup`
+  (`fc32e1fd188e`), diff `work/display17-bringup-kernel.patch`; its working
+  tree currently has uncommitted historical modifications and is not used
+  for builds.
+- Reference vendor/ChromeOS tree: `kernel-navi` (6.6.156 source, offline
+  reference only; live ChromeOS was 6.6.147). ChromeOS comparison artifacts:
+  `work/logs-chromeos-mcupm-dump2-20261223/`,
+  `work/logs-chromeos-suspend-173600/`, etc.
+- Active docs:
+  - `NAVI_BRINGUP.md` — this file: state, hardware, build/device workflow.
+  - `REMAINING_WORK.md` — prioritized open work and deferred items.
+  - `daily_driver_readiness.md` — feature matrix for daily-driver readiness
+    (working/partial/untested/not implemented/N/A per feature).
+  - `SUSPEND_RESEARCH.md` — s2idle/lid/power technical reference and logs.
+  - `DISPLAY_BRINGUP.md` — display path, DT/patch details, right-port policy.
+  - `COLLABORA_STATUS_AUDIT.md` — per-row Collabora audit on Navi.
+  - `collabora_status.md` — upstream Collabora status snapshot.
+  - `KERNEL_PATCHES.md` — logical commit inventory, upstream-supersession
+    checks, future patch workflow.
+  - `DOCUMENT_AUDIT_INSTRUCTIONS.md` — repeatable documentation audit/trim
+    checklist and doc scope rules.
+  - `HANDOFF_NEXT.md` — current next-session handoff/checklist.
+- Artifacts: `work/patch-series-audio_bringup/` (27 generated patches + README),
+  `work/patch-series-wip80/` (21 patches + README), `work/builds/wip80/`,
+  `work/builds/wip83/`, `work/builds/wip84/`, `work/builds/wip85/`,
+  `work/builds/wip86/`, `work/builds/wip87/`, `work/builds/wip88/`,
+  `work/builds/wip89/`, `work/builds/wip90/`, `work/builds/wip91/`,
+  `work/builds/wip92/`, `work/builds/wip93/`, `work/builds/wip95/`
+  (manifest/full diff/config/initrd), `work/rootfs-snapshot-wip89.btrfs`,
+  `work/rootfs-provision/`, `work/fixed-debug-initrd/`,
+  `work/image-src/`, `work/logs-wip80-lid-test/`,
+  `work/logs-wip80-fullflash-test/`, `work/logs-wip80-fw-sync/`,
+  `work/logs-wip82-grow-rootfs/`, `work/logs-wip82-headless-gpu/`,
+  `work/logs-wip82-sway-test/`, `work/logs-wip83-fullflash-test/`,
+  `work/logs-wip84-stability/`, `work/logs-wip84-fullflash-test/`,
+  `work/logs-wip87-audio/`, `work/logs-wip87-audio/chromeos-parity/`,
+  `work/logs-wip88-fullflash-test/`, `work/logs-wip89-audio-userspace/`,
+  `work/logs-wip90-media/`, `work/logs-wip78-prod-soak-30m/`,
+  `work/logs-wip75-soak-300s/`.
+- Historical journals archived in `work/archive/`:
+  `docs-wip80/`, `docs-wip84-pre-audit/`, `docs-wip84-post-stability/`,
+  `docs-wip84-fullflash-audit/`, `docs-audio-bringup/`,
+  `docs-audio-vpd-service/`, `docs-wip88-fullflash-test/`,
+  `docs-wip89-audio-userspace/`, `docs-wip89-audio-production-gates/`,
+  `docs-wip91-media/`, `docs-wip93-camera-fp-ec/`, `initrd-init-debug-wip75.sh`,
+  `initrd-init-wip78-provisioning.sh`, `patch-series-wip80-11/`.
+
+## Historical milestones (summary only; details in archive)
+
+- display17: first Debian login on internal eDP on `linux-mtk`.
+- wip20: left USB-C0 DP via DSI0 -> ANX7625 test bars.
+- wip25: Elan trackpad working; wip37: MT6373 OCP IRQ fix -> Goodix touchscreen;
+  wip39: dock Ethernet/DHCP/PD validated.
+- wip54: PMIC/SPMI wake propagation -> RTC alarm wake.
+- wip72–wip75: MCUPM handshake fix (`TASK_STA=3`) -> real s2idle; clean driver
+  / wip52 idle-state override removed; 5-min soak.
+- wip76–wip78: MFG timeout workaround, Elan power-up delay, OP-TEE/I2C_GPIO/
+  debug initrd cleanup, production `systemctl suspend`, 30-min soak.
+- wip79: provisioned rootfs snapshot base + minimal initrd.
+- wip80: lid-close suspend/wake fixed by removing Elan wakeup-source; 21
+  logical commits recorded in git branch `navi-wip80`.
+- wip81–wip84: MT7925 firmware sync, post-flash rootfs auto-grow, Mesa 26.1.6
+  backports/test tools, minimal Sway session baked into base; wip83 and wip84
+  full-flash validated.
+- wip85–wip87: audio bring-up on branch `audio_bringup` (Navi audio DT using
+  existing drivers, TAS2563 firmware in initrd/provisioning, machine-driver
+  dead-control cleanup); speakers/headphones/DMIC/headset mic + audio s2idle
+  resume validated with manual safe mixer levels; manual routes/volumes only.
+- wip88: ChromeOS-parity audio boot service + generic base snapshot:
+  `navi-audio-init.service` applies conservative muted/off defaults, applies
+  factory per-unit TAS2563 calibration from read-only VPD (cache on first boot,
+  reapply cached on later boots), selects program/config/profile 0, and reports
+  `per-unit-vpd` vs `safe-defaults` via `navi-audio-status`. **Full-flash
+  validated**: first boot source `chromeos-vpd`, second boot source `cache`,
+  auto-grow 29G/26G free, 0 failed units, BT/WiFi clean, speaker+DMIC audio
+  verified on both boots, s2idle `success=1 fail=0` with audio state preserved;
+  headphone/headset physical tests skipped (unplugged). Logs
+  `work/logs-wip88-fullflash-test/`.
+- wip89: audio userspace integration on generic refreshed base (historical): PipeWire
+  1.4.2/WirePlumber 0.5.8 (trixie `pipewire-audio`), PulseAudio removed/masked,
+  Navi UCM2 profile (Speaker 4ch, Headphones, DMIC, headset mic) with fixed
+  conservative hardware ceilings (Speaker 160 / DAC1 60), software volume
+  default 0.40, Sway `wpctl` volume/mute keys capped at 100%; `sway --validate`,
+  `pw-play`/parec 660 Hz & 4 kHz speaker/DMIC tests (both sides), `aplay`/
+  `paplay`, volume/mute semantics, s2idle resume and reboot auto-start validated
+  live; superseded by later full-flash-validated builds. Logs
+  `work/logs-wip89-audio-userspace/`.
+- wip90–wip91: MT8196 media codec acceleration enablement on Navi (commits
+  #24–#26): enabled JPEG/vdec/venc DT nodes; enabled VCP build config and
+  installed `mediatek/mt8196/vcp.img` in initrd/provisioning; live-validated
+  JPEG enc/dec, H.264 enc/dec, H.265 dec; added VCP idle feature release fix
+  for s2idle and cached decoder capability query; `rtcwake` s2idle
+  `success=2 fail=0` with post-resume codecs; HEVC encode open (firmware
+  buffer-count mismatch), VCP suspend timeout warning remains; wip91 built and
+  live kernel-partition boot-tested; superseded by later full-flash-validated builds. Logs
+  `work/logs-wip90-media/`.
+- wip92–wip93: camera/fingerprint/EC bring-up: enabled built-in UVC and
+  cros_ec chardev; UVC camera `/dev/video5` live capture (1280x720 MJPG / 640x480
+  YUYV) validated; SKU5 fingerprint MCU DT enabled (commit #27) -> `/dev/cros_fp`
+  raw commands + ELAN sensor info v2; EC ALS IIO works (clear lux), RGB sensor
+  raw works but mainline lacks RGB IIO support; no accel/gyro; s2idle
+  `success=1 fail=0` with nodes preserved; **wip93 full-flash validated
+  2026-12-26** (camera, JPEG/H.264/H.265, FP raw, EC ALS, s2idle, 0 failed
+  units; logs `work/logs-wip93-fresh-validation/`). EC charge sustainer v3 raw
+  control verified and left 80/80; **userspace boot service implemented/tested**
+  (`work/rootfs-provision/`, docs `BATTERY_CHARGE_LIMIT.md`); standard sysfs
+  optional pending. Logs `work/logs-wip90-media/`.

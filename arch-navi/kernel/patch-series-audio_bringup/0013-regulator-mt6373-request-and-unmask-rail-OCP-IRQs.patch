@@ -1,0 +1,146 @@
+From 2a623deef74547071f1be67dc80872545c987ccd Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 13/27] regulator: mt6373: request and unmask rail OCP IRQs
+
+---
+ drivers/regulator/mt6373-regulator.c | 87 ++++++++++++++++++++--------
+ 1 file changed, 64 insertions(+), 23 deletions(-)
+
+diff --git a/drivers/regulator/mt6373-regulator.c b/drivers/regulator/mt6373-regulator.c
+index 90672ae1eb80..c8c072c48d15 100644
+--- a/drivers/regulator/mt6373-regulator.c
++++ b/drivers/regulator/mt6373-regulator.c
+@@ -92,6 +92,7 @@ struct mt6373_regulator_info {
+ 	u16 modeset_reg;
+ 	u16 modeset_mask;
+ 	struct delayed_work oc_work;
++	bool oc_irq_requested;
+ 	u8 hwirq;
+ 	int virq;
+ };
+@@ -449,6 +450,28 @@ static void mt6373_oc_irq_enable_work(struct work_struct *work)
+ 	enable_irq(info->virq);
+ }
+ 
++static irqreturn_t mt6373_oc_isr(int irq, void *data);
++
++static int mt6373_request_oc_irq(struct regulator_dev *rdev)
++{
++	struct mt6373_regulator_info *info = rdev_get_drvdata(rdev);
++	int ret;
++
++	if (info->virq <= 0)
++		return -EINVAL;
++
++	if (info->oc_irq_requested)
++		return 0;
++
++	ret = devm_request_threaded_irq(&rdev->dev, info->virq, NULL,
++					mt6373_oc_isr, IRQF_ONESHOT,
++					info->desc.name, rdev);
++	if (!ret)
++		info->oc_irq_requested = true;
++
++	return ret;
++}
++
+ static irqreturn_t mt6373_oc_isr(int irq, void *data)
+ {
+ 	struct regulator_dev *rdev = (struct regulator_dev *)data;
+@@ -466,19 +489,11 @@ static irqreturn_t mt6373_oc_isr(int irq, void *data)
+ 
+ static int mt6373_set_ocp(struct regulator_dev *rdev, int lim, int severity, bool enable)
+ {
+-	struct mt6373_regulator_info *info = rdev_get_drvdata(rdev);
+-
+ 	/* MT6373 supports only enabling protection and does not support limits */
+ 	if (lim || severity != REGULATOR_SEVERITY_PROT || !enable)
+ 		return -EINVAL;
+ 
+-	/* If there is no OCP interrupt, there's nothing to set */
+-	if (info->virq <= 0)
+-		return -EINVAL;
+-
+-	return devm_request_threaded_irq(&rdev->dev, info->virq, NULL,
+-					 mt6373_oc_isr, IRQF_ONESHOT,
+-					 info->desc.name, rdev);
++	return mt6373_request_oc_irq(rdev);
+ }
+ 
+ static const struct regulator_ops mt6373_vreg_setclr_ops = {
+@@ -578,7 +593,7 @@ static struct mt6373_regulator_info mt6373_regulators[] = {
+ 	MT6373_LDO_VT("vrf12-aif", VRF12_AIF, "vs2-ldo1", 5, 27),
+ 	MT6373_LDO_VT("vrf13-aif", VRF13_AIF, "vs2-ldo1", 3, 19),
+ 	MT6373_LDO_VT("vrf18-aif", VRF18_AIF, "vs1-ldo1", 3, 20),
+-	MT6373_LDO_VT("vrfio18-aif", VRFIO18_AIF, "vs1-ldo1", 3, 25),
++	MT6373_LDO_VT("vrfio18-aif", VRFIO18_AIF, "vs1-ldo1", 3, 21),
+ 	MT6373_LDO_L("vsram-digrf-aif", VSRAM_DIGRF_AIF, "vs3-ldo1", 400000, 1193750, 6250, 29),
+ 	MT6373_LDO_VT("vtp", VTP, "vsys-ldo2", 1, 37),
+ 	MT6373_LDO_VT("vusb", VUSB, "vsys-ldo2", 1, 17)
+@@ -719,26 +734,52 @@ static int mt6373_regulator_probe(struct platform_device *pdev)
+ 			info->desc.n_voltages = vbuck4_max_uV / info->desc.uV_step + 1;
+ 		}
+ 
+-		fwspec.param[0] = to_spmi_device(dev->parent)->usid;
+-		fwspec.param[1] = info->hwirq;
+-		info->virq = irq_create_fwspec_mapping(&fwspec);
+-		if (!info->virq)
+-			return dev_err_probe(dev, -EINVAL,
+-					     "Failed to map IRQ%d\n", info->hwirq);
+-
+-		ret = devm_add_action_or_reset(dev, mt6373_irq_remove, &info->virq);
+-		if (ret) {
+-			irq_dispose_mapping(info->virq);
+-			return ret;
+-		}
+-
+ 		config.driver_data = info;
+ 		INIT_DELAYED_WORK(&info->oc_work, mt6373_oc_irq_enable_work);
+ 
++		/*
++		 * VMCH EINT high/low are software variants of the VMCH LDO and
++		 * share its hardware; they have no separate OCP interrupt.
++		 */
++		if (info->desc.id == MT6373_ID_VMCH_EINT_HIGH ||
++		    info->desc.id == MT6373_ID_VMCH_EINT_LOW) {
++			info->virq = -1;
++		} else {
++			fwspec.param[0] = to_spmi_device(dev->parent)->usid;
++			fwspec.param[1] = info->hwirq;
++			info->virq = irq_create_fwspec_mapping(&fwspec);
++			if (!info->virq)
++				return dev_err_probe(dev, -EINVAL,
++						     "Failed to map IRQ%d\n",
++						     info->hwirq);
++
++			ret = devm_add_action_or_reset(dev, mt6373_irq_remove,
++						       &info->virq);
++			if (ret) {
++				irq_dispose_mapping(info->virq);
++				return ret;
++			}
++		}
++
+ 		rdev = devm_regulator_register(dev, &info->desc, &config);
+ 		if (IS_ERR(rdev))
+ 			return dev_err_probe(dev, PTR_ERR(rdev),
+ 					     "failed to register %s\n", info->desc.name);
++
++		/*
++		 * Request and unmask each rail's OCP interrupt at probe time.
++		 * Unlike a lazy request in set_over_current_protection(), this
++		 * lets the PMIC top-level handler acknowledge and clear an OCP
++		 * event that happens before any consumer explicitly enables
++		 * protection (for example during power-up of a supplied device).
++		 */
++		if (info->virq > 0) {
++			ret = mt6373_request_oc_irq(rdev);
++			if (ret)
++				return dev_err_probe(dev, ret,
++						     "failed to request OCP IRQ for %s\n",
++						     info->desc.name);
++		}
+ 	}
+ 
+ 	return 0;

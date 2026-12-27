@@ -1,0 +1,8 @@
+[terminal]
+# Use the primary console VT for the Navi login greeter.
+vt = 1
+
+[default_session]
+# TUI login prompt on the console; launches the Navi Sway session after login.
+command = "/usr/bin/tuigreet --time --remember --asterisks --cmd /usr/local/bin/navi-sway-session"
+user = "_greetd"

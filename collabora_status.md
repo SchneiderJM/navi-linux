@@ -1,0 +1,82 @@
+MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
+======================================
+
+> **Local Navi audit note:** this file is the upstream Collabora status-table
+> snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
+> caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 27
+> commits; **Debian wip95 full-flash validated 2026-12-26**; **Arch ARM + KDE
+> Plasma image built/offline-verified 2026-12-27, hardware boot pending**):
+> 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
+>
+> Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
+> rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
+> media/FP/EC/s2idle. wip89–wip91 audio userspace + media acceleration:
+> PipeWire/WirePlumber + UCM2 + fixed hardware ceilings (Speaker 160, DAC1 60),
+> JPEG/H.264/H.265 validation; HEVC encode remains broken (`cores=0 dpb=0`, do
+> not use), VCP suspend logs a non-fatal timeout. Camera UVC and raw
+> `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification, EC
+> RGB IIO and standard Linux charge-threshold sysfs are not implemented by
+> decision (battery sustainer works via userspace boot service 78/82).
+> Navi is `s2idle`-only; production suspend/lid/RTC soak validated. Audio
+> production-release gates remain explicitly deferred — do not start.
+
+|                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
+| -                 | ------------- | ----------------- | -------------- | ------------- |
+| Basic boot        | Dev-Ready     | Dev-Ready         | Dev-Ready      |               |
+| AuxADC            | TODO          |                   |                |               |
+| Audio - I2S/PCM   | {+ 7.2 +}     |                   |                |               |
+| Audio - DSP       |               |                   |                |               |
+| Audio - Output    |               |                   |                |               |
+| Audio - Input     |               |                   |                |               |
+| Audio - HDMI      |               |                   |                |               |
+| Bluetooth         | `N/A`         | Dev-Ready         | Dev-Ready      |               |
+| Camera            |               |                   |                |               |
+| Clocks            | {+ 6.18 +}    | Dev-Ready         | Dev-Ready      | [Patch MT8196 v3](https://lore.kernel.org/all/20251215-mtk-pll-rpm-v3-0-5afb3191e869@collabora.com/), [Patch MT8196 v1](https://lore.kernel.org/all/20260210053708.17239-1-aford173@gmail.com/) |
+| CPUFreq           | {+ 6.18 +}    | Dev-Ready         | Dev-Ready      |               |
+| Crypto            |               |                   |                |               |
+| Disp - DSI Video  | Sent          | Dev-Ready         | Dev-Ready      | MT8196 DSI PHY supported in 7.3, [Patch MT8189/MT8196 v8](https://lore.kernel.org/all/20260915084148.11385-1-angelogioacchino.delregno@collabora.com/)|
+| Disp - DSI Cmd    |               |                   |                |               |
+| Disp - eDP/DP     | Sent          | Dev-Ready         | Dev-Ready      | [Patch MT8189/MT8196 v2](https://lore.kernel.org/all/20260714114414.184512-1-angelogioacchino.delregno@collabora.com/), [Patch MT8196 v4](https://lore.kernel.org/all/20260709113148.49090-1-angelogioacchino.delregno@collabora.com/) |
+| Disp - HDMI       | Dev-Ready     | Dev-Ready         | Dev-Ready      |               |
+| Disp - LVDS       |               |                   |                |               |
+| Disp - PWM        | Dev-Ready     | Dev-Ready         | Dev-Ready      |               |
+| DVFS              | {+ 7.0 +}     | Dev-Ready         | Dev-Ready      | dt-bindings not in upstream [Patch MT8196 v2](https://lore.kernel.org/all/176786452995.11151.4722650468329780903.b4-ty@collabora.com/) |
+| HS-DMA            |               |                   |                |               |
+| UART DMA          | {+ OK +}      | Dev-Ready         | Dev-Ready      |               |
+| eFuse             | {+ OK +}      |                   |                |               |
+| Ethernet          | Dev-Ready     | Dev-Ready         | Dev-Ready      | Airoha AN8801 supported in 7.2, both 1Gb and 2.5Gb Ethernet port supported on Genio 5100 Pro |
+| GPU               | {+ 7.1 +}     | Dev-Ready         | Dev-Ready      | GPUEB DVFS upstream in v6.19 |
+| I2C               | {+ OK +}      | Dev-Ready         | Dev-Ready      | Same IP as MT8188 |
+| SPI               | {+ 6.17 +}    | Dev-Ready         | Dev-Ready      |                   |
+| SPI NOR           | {+ OK +}      |                   |                | Same IP as MT8186 |
+| IOMMU             | Dev-Ready     | Dev-Ready         | Dev-Ready      | IOMMU WIP, SMI patchset on mailing list [Patch MT8196 v1](https://lore.kernel.org/all/20250320073625.25225-4-xueqi.zhang@mediatek.com/) |
+| Mailbox           | {+ 7.0 +}     | WIP               | WIP            | VCP support work in progress |
+| SYSIRQ            | {+ OK +}      |                   |                | Handled in firmware |
+| JPEG Decoder      | Sent          |                   |                | [Patch MT8196 v18](https://lore.kernel.org/all/cover.1791614327.git.kyrie.wu@mediatek.com/) |
+| JPEG Encoder      | Sent          |                   |                | [Patch MT8196 v18](https://lore.kernel.org/all/cover.1791614327.git.kyrie.wu@mediatek.com/) |
+| Video Decoders    | Sent          |                   |                | [Patch MT8196 v8](https://lore.kernel.org/all/cover.1791619742.git.kyrie.wu@mediatek.com/), [Patch MT8196 v4](https://lore.kernel.org/all/20260427111446.22955-1-xiangzhi.tang@mediatek.com/) |
+| Video Encoders    | Sent          |                   |                | [Patch MT8196 v8](https://lore.kernel.org/all/20260914073423.16131-1-irui.wang@mediatek.com/) |
+| PCI-Express       | {+ 6.18 +}    | Dev-Ready         | Dev-Ready      | PCIE Gen4 S-PHY queued for v7.4-rc1, [Patch MT8196 v4](https://lore.kernel.org/all/20260720152654.92216-1-angelogioacchino.delregno@collabora.com/), [Patch MT8196 v1](https://lore.kernel.org/20260716113142.46742-1-angelogioacchino.delregno@collabora.com) |
+| XSPHY             | {+ OK +}      | Dev-Ready         | Dev-Ready      | dt-bindings not in upstream [Patch MT8196 v1](https://lore.kernel.org/all/20260826-mtk-usb2-repeater-usb2-v1-0-e8e48e2fd6d8@collabora.com/) |
+| Pinctrl           | {+ 6.16 +}    | Dev-Ready         | Dev-Ready      |               |
+| PMIC Wrapper      | `N/A`         |                   |                |               |
+| SPMI Bus          | {+ 7.0 +}     | Dev-Ready         | Dev-Ready      | Additional fixes in v7.4-rc1, [Patch MT8196 v1](https://lore.kernel.org/all/20260701121908.19327-1-angelogioacchino.delregno@collabora.com/) |
+| Power Domains     | {+ 6.19 +}    | Dev-Ready         | Dev-Ready      | Additional fixes in v7.3 |
+| GP PWM            | {+ 6.16 +}    | Dev-Ready         | Dev-Ready      | Additional driver fixes not upstream |
+| Keypad            |               |                   |                |               |
+| Regulator         | {+ 6.19 +}    | Dev-Ready         | Dev-Ready      | [Patch MT8196 v12](https://lore.kernel.org/all/20260511101355.122478-1-angelogioacchino.delregno@collabora.com/) |
+| RNG               |               |                   |                |               |
+| RTC               |               | Dev-Ready         | Dev-Ready      |               |
+| SATA              | `N/A`         |                   |                |               |
+| Soc Info          | TODO          |                   |                |               |
+| Thermal           | {+ 7.0 +}     | Dev-Ready         | Dev-Ready      | Additional fixes in v7.3 |
+| Timers            | {+ OK +}      |                   |                |               |
+| UART              | {+ OK +}      | Dev-Ready         | Dev-Ready      |               |
+| USB Host          |  Sent         | Dev-Ready         | Dev-Ready      | [Patch v3 MT8196](https://lore.kernel.org/all/20250215100615.808-1-chunfeng.yun@mediatek.com/) |
+| USB Gadget (MTU3) | {+ 7.3 +}     | Dev-Ready         | Dev-Ready      |               |
+| Watchdog          | {+ OK +}      | Dev-Ready         | Dev-Ready      |               |
+| eMMC              | {+ 6.13 +}    |                   | `N/A`          |               |
+| SDcard            | {+ 6.13 +}    | Dev-Ready         | Dev-Ready      |               |
+| UFS               | Sent          | Dev-Ready         | Dev-Ready      | [Patch MT8196 v14](https://lore.kernel.org/all/20261016-mt8196-ufs-v14-0-e8d565e0cd45@collabora.com/) |
+| Wifi              | `N/A`         | Dev-Ready         | Dev-Ready      |               |
+

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navi daily-driver readiness matrix</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    line-height: 1.45;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    color: #1f2328;
+    background: #ffffff;
+  }
+  h1 { font-size: 1.9rem; margin-top: 0; border-bottom: 2px solid #d0d7de; padding-bottom: .35rem; }
+  h2 { font-size: 1.35rem; margin-top: 2rem; border-bottom: 1px solid #d8dee4; padding-bottom: .25rem; }
+  h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+  p, li { font-size: 0.95rem; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.08em 0.3em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0 1.5rem;
+    font-size: 0.9rem;
+    display: table;
+  }
+  th, td {
+    border: 1px solid #d0d7de;
+    padding: 0.42rem 0.55rem;
+    vertical-align: top;
+    text-align: left;
+  }
+  th { background: #f6f8fa; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  tbody tr:hover { background: #f0f7ff; }
+  ul, ol { padding-left: 1.5rem; }
+
+  .status-cell { white-space: nowrap; }
+  .status-badge {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    border: 1px solid transparent;
+  }
+  .status-working .status-badge,
+  .status-badge.status-working {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+  .status-warn .status-badge,
+  .status-badge.status-warn {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+  }
+  .status-bad .status-badge,
+  .status-badge.status-bad {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+  .status-muted .status-badge,
+  .status-badge.status-muted {
+    background: #e5e7eb;
+    color: #374151;
+    border-color: #cbd5e1;
+  }
+  .status-cell.status-working { background: #f0fdf4; }
+  .status-cell.status-warn { background: #fffbeb; }
+  .status-cell.status-bad { background: #fef2f2; }
+  .status-cell.status-muted { background: #f3f4f6; }
+
+  @media (max-width: 700px) {
+    body { padding: 1rem; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 0.3rem; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6edf3; background: #0d1117; }
+    h1, h2 { border-color: #30363d; }
+    code { background: #161b22; border-color: #30363d; }
+    th, td { border-color: #30363d; }
+    th { background: #161b22; }
+    tbody tr:nth-child(even) { background: #11161d; }
+    tbody tr:hover { background: #1b2430; }
+    .status-cell.status-working { background: #0f2a1b; }
+    .status-cell.status-warn { background: #2b2410; }
+    .status-cell.status-bad { background: #2d1416; }
+    .status-cell.status-muted { background: #1b2027; }
+    .status-badge.status-working { background: #14532d; color: #bbf7d0; border-color: #166534; }
+    .status-badge.status-warn { background: #78350f; color: #fde68a; border-color: #92400e; }
+    .status-badge.status-bad { background: #7f1d1d; color: #fecaca; border-color: #991b1b; }
+    .status-badge.status-muted { background: #374151; color: #e5e7eb; border-color: #4b5563; }
+  }
+</style>
+</head>
+<body>
+<h1>Navi daily-driver readiness matrix</h1>
+<p>Scope: practical feature checklist for using Navi (Lenovo Chromebook 14 Plus, MT8196) as a normal Linux laptop. Status reflects the current <strong>audio_bringup</strong> kernel (27 commits; base <code>navi-wip80</code>) / <strong>Debian wip95</strong> full-flash-validated baseline (2026-12-26: boot/VPD cache/battery 78/82/media tools/VCP rootfs firmware/greetd+Sway+foot+Xwayland/camera/media/FP/EC/s2idle), plus <strong>Arch Linux ARM + KDE Plasma</strong> image built/offline-verified 2026-12-27 (hardware boot pending); wip88 previously validated safe-default/VPD audio boot service + speaker/DMIC; audio playback/login gate deferred) unless a note says otherwise; historical details are in <code>NAVI_BRINGUP.md</code>, <code>SUSPEND_RESEARCH.md</code>, <code>DISPLAY_BRINGUP.md</code>, <code>REMAINING_WORK.md</code>, and <code>work/archive/</code>. A colour-coded HTML preview is generated as <code>daily_driver_readiness.html</code>; whenever this Markdown changes, regenerate it with <code>work/render-daily-driver-readiness.py</code>.</p>
+<p><strong>Status legend</strong></p>
+<ul>
+<li><strong>Working</strong> — validated on current/close baseline.</li>
+<li><strong>Partial</strong> — works with a known caveat, limited validation, or only low-level/CLI testing.</li>
+<li><strong>Untested</strong> — plausible/implemented at some layer but not validated.</li>
+<li><strong>Not implemented</strong> — missing driver, userspace, or integration.</li>
+<li><strong>Deferred / Disabled</strong> — intentionally disabled for now.</li>
+<li><strong>N/A</strong> — hardware absent or hardware-blocked.</li>
+</ul>
+<h2>Boot, storage, and system</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Boot to Linux (USB rootfs)</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Depthcharge 30 s developer warning (<code>Ctrl+U</code> skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image built/offline-verified (hardware boot pending).</td></tr>
+<tr><td>Full from-scratch image flash validation</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td><strong>wip95</strong> fresh cold flash validated 2026-12-26: 0 failed units, first boot VPD <code>chromeos-vpd</code> + cache, second boot <code>source=cache</code>, battery service 78/82 holding ~80%/0 uA, greetd+tuigreet login → Sway+foot+Xwayland (user confirmed, locale fixed), media tools/VCP rootfs present without apt, camera/media/FP/EC, s2idle <code>success=1 fail=0</code> (<code>work/logs-wip95-fullflash-validation/notes.md</code>). <strong>wip93</strong> previous fresh cold flash validated 2026-12-26: first boot VPD <code>source=chromeos-vpd</code> + cache, second boot <code>source=cache</code>, 28.1G rootfs auto-grow, 0 failed units, WiFi/BT/eDP clean, camera MJPG/YUYV, JPEG/H.264/H.265 media, raw FP MCU, EC ALS, s2idle <code>success=1 fail=0</code> (<code>work/logs-wip93-fresh-validation/</code>). Audio playback/login gate not re-run (deferred). Prior wip88 full-flash validated VPD service + speaker/DMIC audio (<code>work/logs-wip88-fullflash-test/</code>).</td></tr>
+<tr><td>Internal UFS detection</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>256G UFS enumerated (<code>ufshci 16810000</code>).</td></tr>
+<tr><td>Rootfs on internal UFS / UFS boot</td><td class="status-cell status-bad"><span class="status-badge status-bad">Not implemented</span></td><td>Rootfs still on USB btrfs; UFS migration is a major remaining milestone.</td></tr>
+<tr><td>Rootfs capacity</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Compact 3.9G image auto-grows post-flash; live USB rootfs is 29G with ~27G free (512MB swapfile removed). Internal UFS rootfs still not done.</td></tr>
+<tr><td>Rootfs provisioning reproducibility</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Debian: <code>work/rootfs-provision/</code> + wip95 base snapshot (<code>work/navi-debian-provisioned-base.img</code> sha256 <code>e75ac1ab...</code>, rootfs sha <code>c6534c9d...</code>; excludes per-unit audio cache/user WirePlumber state/caches; includes Mesa/Sway/auto-grow + TAS firmware + <code>navi-audio-init.service</code> + PipeWire/WirePlumber + UCM2 + Sway <code>wpctl</code> keys + VCP firmware + media test tools + battery charge-limit service 78/82); old base archived <code>work/archive/navi-debian-provisioned-base-wip94.img</code>; wip95 image built/validated. Arch: canonical <code>arch-navi/overlay/</code>, <code>build-arch-image.sh</code>, <code>bootstrap-arch-rootfs.sh</code>, manifest/preflight; live SSH edits not in image unless applied via overlay/rebuild.</td></tr>
+<tr><td>Recovery path</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>ChromeOS recovery USB / external USB boot; do not modify firmware/SPI/GBB.</td></tr>
+<tr><td>Reboot / poweroff</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Self-poweroff delay fixed via PMIC always-on rails; earlier ~43 s self-poweroff issue resolved.</td></tr>
+<tr><td>Standalone boot flow (no ChromeOS/dev warning)</td><td class="status-cell status-bad"><span class="status-badge status-bad">Not implemented</span></td><td>Still relies on ChromeOS/depthcharge developer mode and external recovery; boot flow redesign pending.</td></tr>
+<tr><td>Updates / rollback / reinstall flow</td><td class="status-cell status-bad"><span class="status-badge status-bad">Not implemented</span></td><td>No established OS upgrade/rollback or clean install workflow beyond image flashing.</td></tr>
+<tr><td>Disk encryption / secure boot / attestation</td><td class="status-cell status-bad"><span class="status-badge status-bad">Not implemented</span></td><td>No daily-driver disk encryption/lockdown story established; ChromeOS dev-mode setup remains.</td></tr>
+<tr><td>Date/time / RTC</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td><code>rtc0</code> present; RTC alarm wake validated (wip84 full-flash 2/2 cycles, <code>fail=0</code>); cold boots still initially read RTC 2086 until NTP corrects it, then RTC/alarm are correct.</td></tr>
+</tbody></table>
+<h2>Desktop and userspace</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Console login / SSH / passwordless sudo</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Debian multi-user target; user <code>linux</code>, SSH key, sudoers drop-in.</td></tr>
+<tr><td>Desktop environment / Wayland compositor</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Sway 1.10.1 on eDP-1 (1920x1200) with foot, Xwayland, greetd/tuigreet login, keyboard/mouse/touchpad validated live; Sway/seatd/foot/grim/wayland-utils baked into wip84 base/provisioning. Arch image adds full KDE Plasma 6.8.4 + KDE Gear + plasmalogin login manager (built/offline-verified, hardware boot pending).</td></tr>
+<tr><td>Mesa / Panthor userspace (EGL/GLES/Vulkan)</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Mesa 26.1.6 from <code>trixie-backports</code> renders on <code>Mali-G725 MC11 (Panfrost)</code>, glmark2 ~6k FPS; baked into wip83/wip84 base + provisioning. Trixie&#x27;s Mesa 25.0.5 falls back to llvmpipe; panvk non-conformant; <code>glmark2 --validate</code> failures are scene/validation-specific (custom GLES/FBO/readback exact, full benchmark no faults, kmscube works; Mesa 26.3.3 trial unchanged/reverted).</td></tr>
+<tr><td>Browser GPU acceleration</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>Depends on desktop/compositor + Mesa userspace; not tested.</td></tr>
+<tr><td>Hardware video / JPEG acceleration</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Navi DT enables MT8196 JPEG encoder/decoder + VCP video codec nodes; VCP firmware <code>mediatek/mt8196/vcp.img</code> in initrd/provisioning. Live wip91/93: JPEG HW enc/dec (matches SW decode mean diff 0.091), H.264 HW enc (SW <code>avdec_h264</code> decodes) + dec, H.265 HW dec (SW x265 stream to raw) validated; VCP idle feature release fixes s2idle (<code>success=2 fail=0</code>, post-resume codecs pass); cached capability query stops repeated 1 s timeouts. <strong>Open:</strong> HEVC HW encode fails (<code>invalid firmware buffer counts: cores=0 dpb=0</code>; earlier attempt triggered VCP watchdog — do not use); VCP suspend still logs a non-fatal handshake timeout; GStreamer MM21/NV12_16L32S conversion caveat; Debian wip93/wip95 full-flash validated. Logs <code>work/logs-wip90-media/</code>.</td></tr>
+<tr><td>Desktop login manager / user session</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (user confirmed; locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: KDE plasmalogin + Plasma Wayland/KWin image built/offline-verified, <strong>hardware boot pending</strong>. Logs <code>work/logs-wip93-fresh-validation/login-*</code>, <code>work/logs-wip95-fullflash-validation/</code>.</td></tr>
+<tr><td>Desktop settings / onboarding / installer</td><td class="status-cell status-bad"><span class="status-badge status-bad">Not implemented</span></td><td>No desktop control panels, installer, or user onboarding.</td></tr>
+<tr><td>Brightness / media-key desktop integration</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Kernel backlight works; Debian Sway used <code>navi-input-actions</code>/wpctl keys; Arch KDE Plasma expected to handle brightness/backlight/media keys natively, not yet hardware-validated.</td></tr>
+<tr><td>Screen lock / idle policy</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>systemd logind lid/suspend config installed (incl. Arch overlay); KDE Plasma lock/idle UX in Arch image built, hardware validation pending.</td></tr>
+<tr><td>Multi-monitor / scaling / rotation UX</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>External DP only validated with test bars; Arch KDE built, no multi-monitor UX testing yet.</td></tr>
+</tbody></table>
+<h2>Display and video</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Internal eDP panel</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td><code>samsung,atna33xc20</code>; console/SSH and suspend resume work.</td></tr>
+<tr><td>Backlight control</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Panel backlight via eDP AUX; kernel/helper control works; desktop integration pending.</td></tr>
+<tr><td>External left USB-C0 DP via DSI0 -&gt; ANX7625</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>RGB/white test bars validated; desktop UI, hotplug, and suspend/resume/replug not yet validated.</td></tr>
+<tr><td>External DP resume/replug with dock</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>Needs dock+monitor; earlier wip41 failure predated MCUPM suspend fix.</td></tr>
+<tr><td>Right USB-C1 native DisplayPort</td><td class="status-cell status-muted"><span class="status-badge status-muted">Deferred / Disabled</span></td><td>Intentionally disabled; left USB-C0 via ANX7625 is the supported external path.</td></tr>
+<tr><td>Onboard HDMI</td><td class="status-cell status-muted"><span class="status-badge status-muted">N/A</span></td><td>No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode.</td></tr>
+<tr><td>GPU kernel driver (panthor)</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Mali-G925-Immortalis bound, arch13.8 firmware, devfreq active.</td></tr>
+<tr><td>GPU userspace acceleration</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Headless EGL/GLES + glmark2 full benchmark + custom GLES/FBO/texture/readback test pass; <code>glmark2 --validate</code> failures remain scene-specific; no panthor faults. See <code>work/logs-wip82-headless-gpu/</code>.</td></tr>
+<tr><td>Display suspend/resume</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Internal eDP resumes cleanly; external DP retest pending dock.</td></tr>
+</tbody></table>
+<h2>Input</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Internal keyboard</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Keyboard input works; desktop layout/function-key behavior not configured yet.</td></tr>
+<tr><td>Keyboard backlight</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Kernel/helper control works (<code>navi-input-actions</code>).</td></tr>
+<tr><td>Elan trackpad (i2c0 <code>0x15</code>)</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Works awake; 150 ms power-up delay workaround; no touchpad wake.</td></tr>
+<tr><td>Touchpad gestures / desktop tuning</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>No desktop/libinput tuning validated.</td></tr>
+<tr><td>Touchpad physical wake</td><td class="status-cell status-muted"><span class="status-badge status-muted">Deferred / Disabled</span></td><td>Removed <code>wakeup-source</code> in wip80 because lid-closed touch reports aborted suspend.</td></tr>
+<tr><td>Goodix touchscreen (i2c2 <code>0x14</code>)</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Works; powers down in suspend via i2c-hid; no wakeup-source.</td></tr>
+<tr><td>Lid switch</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Lid close suspends, lid open wakes via EC; wip80 validated.</td></tr>
+<tr><td>USB HID keyboard/mouse</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>USB host works, but external HID/wake behavior not explicitly validated.</td></tr>
+<tr><td>Brightness/media keys</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Brightness helper exists; Sway config binds XF86AudioRaise/Lower/Mute/MicMute to <code>wpctl</code> (validated config + CLI semantics, cap 100%); physical keypress and media play/pause/next keys not tested.</td></tr>
+</tbody></table>
+<h2>Audio</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Speakers</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Quad TAS2563 on i2c3 works; TI firmware from ChromeOS ROOT-A + <strong>factory per-unit calibration read from ChromeOS VPD</strong> (<code>/sys/firmware/vpd/ro/dsm_calib_*</code>) via <code>navi-audio-init.service</code>; normal DSP config/program/profile 0 selected, calibration applied/readback verified for all 4 amps. Boot defaults muted; <code>navi-audio-status</code> reports <code>per-unit-vpd</code> (cache/<code>chromeos-vpd</code>) or <code>safe-defaults</code> fallback. wip88 full-flash speaker+DMIC verified. wip89 adds PipeWire/WirePlumber + UCM2 Speaker 4ch path with fixed hardware ceiling Speaker Digital Volume=160 (software volume default 0.40, Sway keys cap 1.0); live <code>pw-play</code> 660 Hz/4 kHz (incl. left/right-only) produced clear DMIC capture, <code>aplay</code>/<code>paplay</code> rc=0; headphone/headset unplugged. Logs <code>work/logs-wip87-audio/</code>, <code>.../chromeos-parity/</code>, <code>work/logs-wip88-fullflash-test/</code>, <code>work/logs-wip89-audio-userspace/</code>.</td></tr>
+<tr><td>Headphone jack</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>RT5682S on i2c3 with supplies/AIF1; jack detection works; previously audible at low DAC gains (40–90), post-s2idle playback confirmed. wip89 UCM adds Headphones path <code>hw:0,4</code> with fixed hardware ceiling DAC1=60 and <code>JackControl &quot;Headphone Jack&quot;</code>; physical plugged playback through PipeWire still to retest.</td></tr>
+<tr><td>Internal microphone</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>On-board DMIC via <code>hw:0,5</code>; captured 660 Hz beep and post-s2idle capture validated. wip89 UCM Mic path + PipeWire default source validated: <code>parec</code> captured clear 660 Hz and 4 kHz beeps from <code>pw-play</code> through PipeWire (both DMIC channels), including after s2idle.</td></tr>
+<tr><td>Headset microphone</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>RT5682S headset mic via <code>hw:0,6</code> (RECMIX1L/R CBJ, ADC1 mux/mix, STO1 ADC, UL1/I2SIN6); user speech/tap captured strongly, incl. after s2idle. <code>Headset Mic Jack</code> detection works. wip89 UCM Headset source added (PipeWire); physical capture with headset plugged still to retest.</td></tr>
+<tr><td>Bluetooth audio</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>BT controller works; PipeWire <code>libspa-0.2-bluetooth</code> installed but no BT headset/profile validation; RFCOMM HFP profiles not configured/tested.</td></tr>
+<tr><td>Audio mixer / volume controls / PipeWire</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>PipeWire 1.4.2 + WirePlumber 0.5.8 + pipewire-alsa/pipewire-pulse installed (PulseAudio removed/masked); legacy boot service sets safe muted defaults + VPD calibration; PipeWire user services auto-start at login. Navi UCM2 profile exposes Speaker/Headphones/Mic/Headset, fixed hardware ceilings (Speaker 160, DAC1 60) and software default sink volume 0.40; <code>wpctl</code> volume/mute semantics/cap tested; <code>sway --validate</code> passes; <code>pw-play</code>/<code>parec</code>/<code>aplay</code>/<code>paplay</code> validated; s2idle resume preserves PipeWire state and post-resume playback/capture. Headphone/headset physical + BT audio retest pending.</td></tr>
+<tr><td>Volume/media keys</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Sway <code>XF86AudioRaiseVolume</code>/<code>LowerVolume</code>/<code>Mute</code>/<code>MicMute</code> bind via <code>wpctl</code>; +5%/-5%, mute toggle, and 1.0 cap verified at CLI/config level. Physical keypress and media play/pause/next keys not tested/configured.</td></tr>
+</tbody></table>
+<h2>Networking and connectivity</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>WiFi (MT7925)</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td><code>mt7925e</code> firmware loaded; <code>wlp1s0</code>; DHCP/SSH works.</td></tr>
+<tr><td>WiFi long-run stability / regulatory</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>20/20 pings, no mt7925 errors, suspend cycles reconnect; cfg80211 regdomain <code>00</code> (world/unset); multi-hour soak not done.</td></tr>
+<tr><td>Bluetooth controller</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>MT7925 BT firmware; <code>hci0</code> up errors=0; firmware synced (wip81+); clean across suspend cycles and wip84/wip88 full-flash tests. RFCOMM Headset/HFP profiles unsupported until audio configured.</td></tr>
+<tr><td>Onboard Ethernet</td><td class="status-cell status-muted"><span class="status-badge status-muted">N/A</span></td><td>No onboard Ethernet.</td></tr>
+<tr><td>Dock Ethernet</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>RTL8153 <code>0bda:8153</code>, 1000 Mb/s + DHCP validated on wip39; post-suspend retest pending.</td></tr>
+<tr><td>USB host</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>xHCI buses 1/2/3; hub, camera, BT, USB storage enumerated.</td></tr>
+<tr><td>USB Gadget (MTU3)</td><td class="status-cell status-muted"><span class="status-badge status-muted">N/A (hardware-blocked)</span></td><td>External ports behind onboard Parade PS5511 hub on <code>ssusb0</code>; <code>ssusb1</code> is internal camera; no direct DRD port.</td></tr>
+<tr><td>USB-C PD / charging / dock</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Dock PD ~20 V / ~4.24 A validated on wip39; resume/replug behavior still needs retest.</td></tr>
+<tr><td>Battery reporting</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Energy/charge reporting used in soaks; values consistent. <code>sbs-17-000b</code> battery and USB-PD charger supplies present on fresh wip93.</td></tr>
+<tr><td>Battery charge limit (~80%)</td><td>Working (userspace)</td><td>EC <code>EC_CMD_CHARGE_CONTROL</code> v2+v3, features CHARGER/BATTERY/SMART_BATTERY set; ChromeOS sustainer persisted through flash/reboots as <code>lower=80 upper=80</code>. <strong>Userspace boot service implemented/tested</strong> (<code>/usr/local/lib/navi-battery/ec_charge.py</code>, <code>/etc/navi/battery-charge-limit.conf</code>, <code>navi-battery-charge-limit.service</code>; provisioning re-run live, reboot auto-start verified, active/exited, 0 failed units). **Default config <code>LOWER=78</code> / <code>UPPER=82</code>** (~80% center with hysteresis; service applied and resumed charging at 78% in test); at upper threshold EC holds <code>mode=IDLE</code>, battery <code>Not charging</code> 0 uA on AC (tested 80/80 at displayed 78% due gauge 3% margin). Persists off/reboot; <code>disable</code> restores normal charging. Raw tests: 58/58 -&gt; Discharging on AC, restore 80/80 -&gt; Charging; <code>IDLE</code> mode -&gt; battery 0 uA on AC (run-on-AC charge bypass). No standard <code>charge_control_end_threshold</code> sysfs (mainline driver ACPI-only); now included in refreshed base/wip95 and full-flash validated (fresh wip95 holds 78/82 at 80% / 0 uA on AC). Docs <code>BATTERY_CHARGE_LIMIT.md</code>; future requirement: easy user-changeable desktop/CLI control; logs <code>work/logs-wip93-fresh-validation/</code>.</td></tr>
+<tr><td>microSD card</td><td class="status-cell status-muted"><span class="status-badge status-muted">N/A</span></td><td>No microSD slot; <code>&amp;mmc1</code> not enabled.</td></tr>
+<tr><td>USB hotplug / dock after suspend</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>Needs hardware retest with dock.</td></tr>
+</tbody></table>
+<h2>Power, suspend, and thermal</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>s2idle suspend</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Production <code>systemctl suspend</code>; only <code>s2idle</code> supported.</td></tr>
+<tr><td>Deep / S3 / hibernate</td><td class="status-cell status-muted"><span class="status-badge status-muted">N/A</span></td><td>Firmware exposes s2idle only.</td></tr>
+<tr><td>Lid-close suspend / lid-open wake</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>wip80: <code>success=1</code>, <code>fail=0</code>, no double suspend.</td></tr>
+<tr><td>Wake sources</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>EC lid-open, keyboard, RTC alarm, PMIC keys; touchpad wake intentionally disabled.</td></tr>
+<tr><td>Suspend soak / repeated cycles</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>30-min production soak clean (0.72 Wh / ~1.43 W); multi-hour/overnight/multi-day not done.</td></tr>
+<tr><td>Idle power / battery life</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>~1.43 W average in 30-min soak; ChromeOS likely &lt;1 W. Real workload battery life unmeasured.</td></tr>
+<tr><td>Suspend prep latency</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>NetworkManager 5 s inhibitor + ~6 s USB-btrfs sync before display-off; UFS migration is the real fix.</td></tr>
+<tr><td>Thermal sensors / thermal zones</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>25 thermal zones/trips/cooling devices; LVTS active.</td></tr>
+<tr><td>CPUFreq / DVFS</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>CPU/GPU/UFS devfreq and regulators active.</td></tr>
+<tr><td>Sustained load / thermal throttling</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>30s 8-core stress: ~82.6°C peak, expected cpufreq throttling, no errors; longer sustained load not tested.</td></tr>
+<tr><td>Power optimization cleanup</td><td class="status-cell status-muted"><span class="status-badge status-muted">Deferred</span></td><td>Replace MFG <code>GENPD_FLAG_ALWAYS_ON</code> workaround with proper non-noirq GPUEB suspend/resume; then remeasure.</td></tr>
+</tbody></table>
+<h2>Other hardware</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Internal camera</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>USB UVC Luxvisions/SunplusIT <code>30c9:00fa</code> (<code>uvcvideo</code> built-in): <code>/dev/video5</code> capture + <code>/dev/video6</code> metadata; MJPG up to 2592x1944@30, YUYV up to 640x480. Fresh wip93 flash validated: 1280x720 MJPG 114,115 B valid JPEG (<code>work/logs-wip93-fresh-validation/camera-1280x720.jpg</code>), 640x480 YUYV 614,400 B, post-s2idle 110,609 B, second-boot 117,851 B; privacy cover must be open. Desktop-app capture not yet tested.</td></tr>
+<tr><td>Fingerprint reader</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>SKU5 DT enables <code>spi5</code>/<code>cros_ec_fp</code> with 40 ns CS delay (commit <code>2536fc4603c5</code>); mainline detects <code>CrOS Fingerprint MCU detected</code> and creates <code>/dev/cros_fp</code> raw EC chardev. <code>GET_VERSION</code>: <code>buccaneer_v2.0...</code> (Nuvoton NPCX99FP); <code>FP_INFO</code> v2 returns 180 B ELAN descriptor. No mainline <code>cros_fp</code> input/biometric driver or enrolment/verification userspace yet — <strong>left raw-only for now</strong> (future port). Logs <code>fingerprint-probe*.txt</code>, <code>wip93-boot-fingerprint.txt</code>.</td></tr>
+<tr><td>EC sensors</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>EC motion inventory: only sensor 0 <code>MOTIONSENSE_TYPE_LIGHT</code> (clear ALS) and sensor 1 <code>MOTIONSENSE_TYPE_LIGHT_RGB</code>; no accel/gyro/prox. <strong>Clear ALS works with no kernel patch</strong> via mainline <code>cros-ec-light</code> IIO illuminance (78–86 lux sampled, raw clear=78). RGB raw values (63/78/41) readable via <code>/dev/cros_ec</code> (<code>CROS_EC_CHARDEV=y</code> build config); mainline logs <code>unknown type 8</code> and lacks RGB IIO support — <strong>left unexposed as IIO for now</strong> (future vendor <code>cros_ec_light_prox</code>/sensorhub backport optional). Logs <code>ec-sensor-probe.txt</code>, <code>ec-light-probe.txt</code>.</td></tr>
+<tr><td>Dock external monitor</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Left USB-C0 DP test path works with ANX7625; resume/replug + desktop UI pending.</td></tr>
+<tr><td>Dock xHCI stability</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>Earlier enumeration worked; post-suspend stability needs retest.</td></tr>
+</tbody></table>
+<h2>Reliability, maintenance, and known debt</h2>
+<table>
+<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Long-term stability / heavy workloads</td><td class="status-cell status-warn"><span class="status-badge status-warn">Untested</span></td><td>Only bring-up and suspend soak validation so far.</td></tr>
+<tr><td>Repeated suspend/wake reliability</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>30-min soak + 3/3 RTC cycles + wip84 full-flash 2/2 + wip88 full-flash s2idle <code>success=1 fail=0</code> preserving audio state/calibration + wip89 PipeWire s2idle <code>success=1 fail=0</code> preserving PipeWire sink/source/caps and post-resume playback/capture + wip91 media s2idle <code>success=2 fail=0</code> with post-resume H.264/JPEG codecs passing; VCP logs non-fatal suspend handshake timeout; long-term multi-day cycling not yet characterized.</td></tr>
+<tr><td>Kernel workaround cleanup</td><td class="status-cell status-warn"><span class="status-badge status-warn">Partial</span></td><td>Temporary/deferred items: MFG always-on, OUTPROC FME underflow IRQ, Elan 150 ms delay, touchpad wake disabled.</td></tr>
+<tr><td>Full-image from-scratch install</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td><strong>wip95</strong> full-flash validated 2026-12-26 (battery service/media tools/VCP rootfs firmware + desktop login; logs <code>work/logs-wip95-fullflash-validation/</code>). <strong>wip93</strong> validated 2026-12-26: cold boot, first-boot VPD cache, second boot <code>source=cache</code>, auto-grow, 0 failed units, WiFi/BT, camera, media codecs, FP/EC, s2idle (<code>work/logs-wip93-fresh-validation/</code>). Prior wip88 full-flash validated speaker/DMIC audio and s2idle (<code>work/logs-wip88-fullflash-test/</code>).</td></tr>
+<tr><td>Patch history / reproducibility</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>27 logical commits on <code>audio_bringup</code> (21 <code>navi-wip80</code> + 2 audio + 3 media + 1 fingerprint DT); standalone git copy <code>arch-navi/kernel/linux-mtk-wip</code>; patch series in <code>work/</code> and <code>arch-navi/</code>; <code>UPSTREAM_STATUS.md</code>; <code>check-kernel.sh</code> validates tree/config/patch sync; <code>check-navi-config.sh</code> asserts 97 Navi built-ins; Debian wip95 validated; Arch build reproducible via <code>build-arch-image.sh</code>/<code>bootstrap-arch-rootfs.sh</code> with manifest/preflight. Build config also enables UVC/<code>CROS_EC_CHARDEV</code> (no git commit).</td></tr>
+<tr><td>Documentation accuracy</td><td class="status-cell status-working"><span class="status-badge status-working">Working</span></td><td>Active docs audited/refreshed 2026-12-27; old snapshot <code>work/archive/docs-arch-audit-20261226/</code>; <code>arch-navi/tools/check-docs.sh</code> checks stale terms/sync.</td></tr>
+</tbody></table>
+<h2>Audio production-release gates (deferred — do not start now)</h2>
+<p>Explicitly deferred by the user on 2026-12-26; canonical checklist in <code>REMAINING_WORK.md</code>. No audio follow-up work is active or to be started now. The core stack is working/live-tested, but these remain open before a full production release:</p>
+<ul>
+<li>[ ] Full-flash validate the audio-specific login/playback stack on the final</li>
+<p>image (wip93 core flash/VPD cache/s2idle already validated) and re-check final-image missing/invalid VPD <code>safe-defaults</code> fallback.</p>
+<li>[ ] Wired headphone/headset-mic physical validation under PipeWire/UCM</li>
+<p>(jack switching, <code>hw:0,4</code>/<code>hw:0,6</code>, DAC1 ceiling, post-s2idle).</p>
+<li>[ ] Bluetooth audio (A2DP playback, HFP/HSP capture, profile switch,</li>
+<p>reconnect, post-s2idle); RFCOMM/HFP profiles previously unconfigured.</p>
+<li>[ ] HDMI/DP audio with dock/external monitor (ANX7625) and replug/s2idle.</li>
+<li>[ ] Sustained/full-scale speaker stress: DSP limiting, distortion, thermal;</li>
+<p>protection limits not yet stress-tested. Speaker ceiling 160 interim.</p>
+<li>[ ] Headphone no-DSP safety policy: keep DAC1 ceiling 60 permanently unless</li>
+<p>separately validated protection exists; document/test production limit.</p>
+<li>[ ] Volume-safety hardening/release decision: global software cap for &gt;100%</li>
+<p>clients; raw ALSA mixer bypass around UCM ceilings (direct writes can raise hardware gain); final status of interim hardware ceilings.</p>
+<li>[ ] Physical media keys: volume/mute/mic-mute keypresses, plus map/test</li>
+<p>play/pause/next/previous if desired.</p>
+<li>[ ] Real desktop app/music/browser playback, codecs, sample rates/channel</li>
+<p>layouts, device switching, suspend/resume pause (only CLI WAV tones tested).</p>
+<li>[ ] Repeated suspend/resume + sustained playback/capture soak, and final</li>
+<p>production audio sign-off.</p>
+</ul>
+<h2>Bottom line</h2>
+<p>Navi is <strong>not yet a normal daily-driver laptop</strong>. The low-level platform foundation is largely working (display, input, storage, USB, networking, GPU kernel driver + Mesa/Panthor userspace + minimal Sway compositor baked into wip88, audio hardware paths — speakers/headphones/DMIC/headset mic — with per-unit ChromeOS VPD calibration + safe muted boot defaults via <code>navi-audio-init.service</code>, plus PipeWire/WirePlumber + Navi UCM2 + fixed hardware ceilings + Sway volume/mute keys live-tested in wip89 base, and MT8196 JPEG/H.264/H.265 media acceleration validated on fresh wip93 with VCP idle-release/s2idle fixes; USB UVC camera, raw fingerprint MCU detection, EC light sensor and raw EC 80% charge sustainer validated on wip92/wip93; wip93 full-flash validated for boot/VPD/camera/media/EC/FP/s2idle; wip88 previously validated full-flash audio service/speaker/DMIC). The main gaps to daily-driver status include the <strong>deferred audio production-release gates</strong> above (do not start now): full-flash audio login/playback validation, headphone/ headset physical and BT/HDMI-DP audio validation, speaker stress and headphone safety policy, volume-safety hardening, media keys/desktop audio coverage, and audio soak. Non-audio gaps: HEVC hardware encode (firmware/driver mismatch; do not use), VCP suspend handshake warning, media VP9/AV1/GStreamer conversion coverage, EC RGB IIO backport, fingerprint enrolment/verification stack, desktop camera app test, easy user-changeable battery charge-limit control + optional standard sysfs (userspace boot service already works), full Arch+KDE first-boot hardware validation, internal UFS rootfs/boot, dock/external-DP resume testing, and long-term power/stability validation.</p>
+</body>
+</html>

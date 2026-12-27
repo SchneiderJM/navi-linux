@@ -1,0 +1,96 @@
+#!/bin/bash
+# Safe on-device smoke check for the Navi Arch + KDE image.
+# Read-only checks by default; never changes audio volume and never plays audio.
+# Usage: navi-smoke [--suspend]
+set -u
+FAIL=0
+WARN=0
+ok()   { printf 'OK   %s\n' "$*"; }
+warn() { printf 'WARN %s\n' "$*"; WARN=$((WARN+1)); }
+fail() { printf 'FAIL %s\n' "$*"; FAIL=$((FAIL+1)); }
+
+check_unit_active() {
+  local u="$1"
+  if systemctl is-active --quiet "$u"; then ok "service active: $u"; else fail "service not active: $u"; fi
+}
+check_unit_enabled() {
+  local u="$1"
+  if systemctl is-enabled --quiet "$u" 2>/dev/null; then ok "service enabled: $u"; else fail "service not enabled: $u"; fi
+}
+check_path() {
+  local p="$1"
+  if [ -e "$p" ]; then ok "present: $p"; else fail "missing: $p"; fi
+}
+read_mixer_value() {
+  local ctl="$1"
+  amixer -c 0 cget name="$ctl" 2>/dev/null | sed -n 's/.*: values=\([0-9]*\).*/\1/p' | head -1
+}
+
+echo "=== systemd ==="
+systemctl --failed --no-legend --plain 2>/dev/null | while read -r line; do [ -n "$line" ] && echo "FAILED UNIT $line"; done
+failed_count=$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)
+[ "$failed_count" -eq 0 ] || { echo "FAIL $failed_count failed systemd units"; FAIL=$((FAIL+1)); }
+for u in NetworkManager sshd navi-audio-init navi-battery-charge-limit; do check_unit_enabled "$u"; done
+for u in NetworkManager sshd navi-audio-init navi-battery-charge-limit; do check_unit_active "$u"; done
+check_unit_enabled navi-grow-rootfs.service
+
+echo "=== storage ==="
+root_src=$(findmnt -n -o SOURCE / 2>/dev/null || true)
+root_fstype=$(findmnt -n -o FSTYPE / 2>/dev/null || true)
+root_size=$(findmnt -n -o SIZE / 2>/dev/null || true)
+[ "$root_fstype" = "btrfs" ] && ok "root is btrfs ($root_src, $root_size)" || fail "root is not btrfs: $root_fstype"
+check_path /usr/bin/btrfs
+check_path /usr/local/bin/navi-grow-rootfs
+
+echo "=== firmware / devices ==="
+for f in \
+  /usr/lib/firmware/mediatek/mt8196/vcp.img \
+  /usr/lib/firmware/mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin \
+  /usr/lib/firmware/mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin \
+  /usr/lib/firmware/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin \
+  /usr/lib/firmware/arm/mali/arch13.8/mali_csffw.bin \
+  /usr/lib/firmware/tas2563_coef.bin /usr/lib/firmware/tas2563RCA4.bin; do check_path "$f"; done
+check_path /dev/cros_ec
+check_path /dev/cros_fp
+for p in /sys/class/remoteproc/remoteproc0/state; do
+  if [ -r "$p" ]; then ok "VCP remoteproc state: $(cat "$p")"; else warn "VCP remoteproc state not readable"; fi
+done
+[ -e /dev/video0 ] || [ -e /dev/video5 ] && ok "camera/video device node present" || warn "no /dev/video* camera node found"
+
+echo "=== audio safety guardrails ==="
+if [ -e /proc/asound/card0 ]; then
+  spk=$(read_mixer_value 'Speaker Digital Volume')
+  dac=$(read_mixer_value 'DAC1 Playback Volume')
+  if [ -n "$spk" ]; then
+    if [ "$spk" -le 160 ]; then ok "Speaker Digital Volume=$spk (ceiling 160)"; else fail "Speaker Digital Volume=$spk exceeds 160"; fi
+  else warn "Speaker Digital Volume control not readable"; fi
+  if [ -n "$dac" ]; then
+    if [ "$dac" -le 60 ]; then ok "DAC1 Playback Volume=$dac (ceiling 60)"; else fail "DAC1 Playback Volume=$dac exceeds 60"; fi
+  else warn "DAC1 Playback Volume control not readable"; fi
+else
+  warn "sound card 0 not present"
+fi
+if [ -x /usr/local/bin/navi-audio-status ]; then navi-audio-status 2>&1 | sed 's/^/audio: /' | head -20; fi
+
+echo "=== battery / EC ==="
+if [ -x /usr/local/bin/navi-battery-status ]; then navi-battery-status 2>&1 | sed 's/^/battery: /' | head -20; fi
+check_path /etc/navi/battery-charge-limit.conf
+
+echo "=== desktop ==="
+systemctl is-enabled plasmalogin.service >/dev/null 2>&1 && ok "plasmalogin enabled" || fail "plasmalogin not enabled"
+[ "$(systemctl get-default 2>/dev/null)" = "graphical.target" ] && ok "default target graphical" || fail "default target is not graphical"
+check_path /usr/bin/startplasma-wayland
+check_path /usr/bin/kwin_wayland
+check_path /usr/bin/plasmalogin
+
+if [ "${1:-}" = "--suspend" ]; then
+  echo "=== s2idle smoke ==="
+  before=$(cat /sys/power/suspend_stats/success 2>/dev/null || echo 0)
+  systemctl suspend || warn "systemctl suspend returned non-zero"
+  sleep 5
+  after=$(cat /sys/power/suspend_stats/success 2>/dev/null || echo 0)
+  [ "$after" -gt "$before" ] && ok "s2idle success count $before -> $after" || fail "s2idle success count did not increase ($before -> $after)"
+fi
+
+echo "=== summary === FAIL=$FAIL WARN=$WARN"
+[ "$FAIL" -eq 0 ]

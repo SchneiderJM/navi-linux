@@ -1,0 +1,361 @@
+From 4979ca11438ff784fdea02064635412faaa84bfa Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 21/27] arm64: dts: mediatek: add Navi board support
+
+---
+ .../boot/dts/mediatek/mt8196-rauru-navi.dtsi  | 332 +++++++++++++++++-
+ 1 file changed, 324 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+index f8fc24df4b47..c7335c27622e 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+@@ -7,15 +7,331 @@
+ /dts-v1/;
+ #include "mt8196-rauru.dtsi"
+ 
++/ {
++	pp3300_edp_x: regulator-pp3300-edp-x {
++		compatible = "regulator-fixed";
++		regulator-name = "pp3300_edp_x";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		enable-active-high;
++		gpio = <&pio 172 GPIO_ACTIVE_HIGH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&pp3300_edp_pin>;
++		vin-supply = <&pp3300_z1>;
++	};
++
++	pp1000_dpbrdg: regulator-pp1000-dpbrdg {
++		compatible = "regulator-fixed";
++		regulator-name = "pp1000_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp1000_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 82 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&pp3300_z1>;
++	};
++
++	pp1800_dpbrdg: regulator-pp1800-dpbrdg {
++		compatible = "regulator-fixed";
++		regulator-name = "pp1800_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp1800_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 84 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&mt6363_vio18>;
++	};
++
++	pp3300_dpbrdg: regulator-pp3300-dp {
++		compatible = "regulator-fixed";
++		regulator-name = "pp3300_dpbrdg";
++		pinctrl-names = "default";
++		pinctrl-0 = <&en_pp3300_dpbrdg_pin>;
++		enable-active-high;
++		gpio = <&pio 83 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&pp3300_z1>;
++	};
++};
++
++&backlight {
++	status = "disabled";
++};
++
++/*
++ * Audio is intentionally not enabled yet on Navi: this board uses
++ * RT5682S + 4x TAS2563, not the base Rauru/Hylia NAU8825 path.
++ */
++&sound {
++	status = "disabled";
++};
++
++&afe {
++	status = "disabled";
++};
++
++&nau8825 {
++	status = "disabled";
++};
++
++&dmic_codec {
++	status = "disabled";
++};
++
++
++&mt6373_vcn33_3 {
++	status = "disabled";
++};
++
++&panel {
++	compatible = "samsung,atna33xc20";
++	enable-gpios = <&pio 216 GPIO_ACTIVE_HIGH>;
++	power-supply = <&pp3300_edp_x>;
++	/delete-property/ backlight;
++};
++
++&edp_tx {
++	swing-level = <3>;
++};
++
++&cros_ec {
++	keyboard-backlight {
++		compatible = "google,cros-kbd-led-backlight";
++	};
++};
++
++&gpu {
++	status = "okay";
++};
++
++&gpueb_mbox {
++	status = "okay";
++};
++
++&gpufreq {
++	core-supply = <&mt6373_vbuck7>;
++	stack-supply = <&mt6316dp_vbuck0>;
++	sram-supply = <&mt6316kp_vbuck1>;
++	status = "okay";
++};
++
++&mt6373_vbuck7 {
++	regulator-name = "dvdd_gpu";
++	regulator-min-microvolt = <490000>;
++	regulator-max-microvolt = <935000>;
++	regulator-always-on;
++};
++
++/*
++ * Rails left enabled by coreboot/bootloader that have no consumer in the
++ * current DT: keep them always-on, otherwise the regulator core's late
++ * cleanup disables them 30 s after late_initcall and the AP resets.
++ */
++&mt6363_vbuck3 {
++	regulator-always-on;
++};
++
++&mt6363_vbuck5 {
++	regulator-always-on;
++};
++
++&mt6363_vbuck7 {
++	regulator-always-on;
++};
++
++&mt6363_vsram_cpum {
++	regulator-always-on;
++};
++
++&mt6363_vsram_digrf {
++	regulator-always-on;
++};
++
++&mt6363_vsram_mdfe {
++	regulator-always-on;
++};
++
++&mt6373_vbuck0 {
++	regulator-always-on;
++};
++
++&mt6373_vbuck3 {
++	regulator-always-on;
++};
++
++&mt6373_vaux18 {
++	regulator-always-on;
++};
++
++&spmi1 {
++	pmic@7 {
++		compatible = "mediatek,mt6316d-regulator";
++		reg = <0x7 SPMI_USID>;
++		#address-cells = <0>;
++
++		mt6316dp_vbuck0: vbuck1234 {
++			regulator-name = "dvdd_gpustack";
++			regulator-min-microvolt = <490000>;
++			regulator-max-microvolt = <935000>;
++			regulator-enable-ramp-delay = <256>;
++		};
++	};
++};
++
++&ufsphy {
++	status = "okay";
++
++	/delete-property/ resets;
++};
++
++&ufshci {
++	status = "okay";
++	avdd09-supply = <&mt6363_vsram_modem>;
++	avdd09-1-supply = <&mt6363_vsram_modem>;
++	avdd12-supply = <&mt6363_va12_2>;
++	vcc-supply = <&mt6363_vemc>;
++	vccq-supply = <&mt6363_vufs12>;
++	vccq2-supply = <&mt6363_vufs18>;
++};
++
++&pio {
++	pp3300_edp_pin: pp3300-edp-pins {
++		pins-en {
++			pinmux = <PINMUX_GPIO172__FUNC_GPIO172>;
++			output-high;
++		};
++	};
++
++	anx7625_pins: anx7625-pins {
++		enable-reset-pins {
++			pinmux = <PINMUX_GPIO81__FUNC_GPIO81>,
++				 <PINMUX_GPIO86__FUNC_GPIO86>;
++			output-low;
++		};
++
++		int-pins {
++			pinmux = <PINMUX_GPIO14__FUNC_GPIO14>;
++			input-enable;
++			bias-pull-up;
++		};
++	};
++
++	en_pp1000_dpbrdg_pin: en-pp1000-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO82__FUNC_GPIO82>;
++			output-low;
++		};
++	};
++
++	en_pp1800_dpbrdg_pin: en-pp1800-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO84__FUNC_GPIO84>;
++			output-low;
++		};
++	};
++
++	en_pp3300_dpbrdg_pin: en-pp3300-dpbrdg-pins {
++		pins-enable {
++			pinmux = <PINMUX_GPIO83__FUNC_GPIO83>;
++			output-low;
++		};
++	};
++};
++
++&pwm {
++	status = "okay";
++};
++
++
++&dl_in_relay1_5 {
++	remote-endpoint = <&dsi0_in>;
++};
++
++&dsi0 {
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			#address-cells = <1>;
++			#size-cells = <0>;
++			reg = <0>;
++
++			dsi0_in: endpoint@2 {
++				reg = <2>;
++				remote-endpoint = <&dl_in_relay1_5>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++			dsi0_out: endpoint {
++				remote-endpoint = <&anx7625_dp_in>;
++			};
++		};
++	};
++};
++
++&mipi_tx_config0 {
++	status = "okay";
++};
++
++&i2c4 {
++	anx_bridge: anx7625@58 {
++		compatible = "analogix,anx7625";
++		reg = <0x58>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&anx7625_pins>;
++		enable-gpios = <&pio 81 GPIO_ACTIVE_HIGH>;
++		reset-gpios = <&pio 86 GPIO_ACTIVE_HIGH>;
++		interrupts-extended = <&pio 14 IRQ_TYPE_EDGE_FALLING>;
++		vdd10-supply = <&pp1000_dpbrdg>;
++		vdd18-supply = <&pp1800_dpbrdg>;
++		vdd33-supply = <&pp3300_dpbrdg>;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				anx7625_dp_in: endpoint {
++					remote-endpoint = <&dsi0_out>;
++				};
++			};
++		};
++	};
++};
++
++&usb_c0 {
++	data-role = "dual";
++};
++
++&mt6373_vfp {
++	regulator-name = "pp1800_vfp";
++	regulator-min-microvolt = <1800000>;
++	regulator-max-microvolt = <1800000>;
++	regulator-always-on;
++};
++
++
+ &i2c0 {
+-	/* focal trackpad */
+-	trackpad@38 {
+-		compatible = "hid-over-i2c";
+-		reg = <0x38>;
+-		hid-descr-addr = <0x0020>;
++	clock-frequency = <100000>;
++
++	/* elan trackpad */
++	trackpad@15 {
++		compatible = "elan,ekth3000";
++		reg = <0x15>;
+ 		interrupts-extended = <&pio 8 IRQ_TYPE_LEVEL_LOW>;
+-		vdd-supply = <&mt6373_vcn33_2>;
+-		wakeup-source;
++		pinctrl-names = "default";
++		pinctrl-0 = <&trackpad_pins>;
++		vcc-supply = <&mt6373_vcn33_2>;
++		/*
++		 * wakeup-source is intentionally omitted: the Elan touchpad
++		 * generates touch events while the lid is closed, which abort
++		 * suspend via pm_wakeup_event() and break lid-close suspend.
++		 * Lid-open/keyboard/RTC/PMIC wake sources remain enabled.
++		 */
+ 	};
+ };
+ 
+@@ -32,7 +348,7 @@ touchscreen: touchscreen@14 {
+ 		pinctrl-0 = <&touchscreen_pins>;
+ 		reset-gpios = <&pio 31 GPIO_ACTIVE_LOW>;
+ 		vdd-supply = <&mt6373_vtp>;
+-		status = "disabled";
++		status = "okay";
+ 	};
+ };
+ 

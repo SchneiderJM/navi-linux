@@ -1,0 +1,92 @@
+# Navi handoff — next session
+
+Date: 2026-12-27 (docs/audit/Arch refresh).
+
+## Current truth
+
+- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, **27 logical commits**
+  clean on baseline `origin/wip/mtk/mtk-staging` `f767ef494187`; kernel
+  `7.3.0-rc5-next-20260928+`; diff sha256
+  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
+  Standalone self-contained git copy at `arch-navi/kernel/linux-mtk-wip/`
+  (verified synced). Config assertion: all 97 Navi-required symbols are built-in
+  (`arch-navi/tools/check-navi-config.sh`); no module tree is shipped.
+  Patch inventory/upstream table: `KERNEL_PATCHES.md`,
+  `arch-navi/kernel/UPSTREAM_STATUS.md`.
+- **Known-good Debian fallback (full-flash validated 2026-12-26): wip95**
+  - image `work/navi-debian-wip95.img` sha256
+    `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`
+  - bootpart `627c3e36ad7a4610a74904eb9e7153be93cffcf483f25520e21a516f26ab65f8`
+  - kpart `a4afb65fe6bcb9594db4990887b54c0f431ba30b3aee7678a966fef4752d845d`
+  - Image `292e879764910efcf44e75c4254ef9210df3cb904e6d417c943f4f2b48478096`
+  - manifest `work/builds/wip95/`; logs
+    `work/logs-wip95-fullflash-validation/notes.md`; base
+    `work/navi-debian-provisioned-base.img`; snapshot
+    `work/rootfs-snapshot-wip95.btrfs`.
+  - Validated: 0 failed units, first-boot VPD `chromeos-vpd` + cache,
+    second-boot `source=cache`, battery service 78/82 holding ~80%/0 uA on AC,
+    greetd/tuigreet → Sway+foot+Xwayland, camera/media/FP/EC tests, s2idle
+    `success=1 fail=0`.
+- **Arch Linux ARM + KDE Plasma image (built 2026-12-26, fixed/refreshed
+  2026-12-27; NOT YET HARDWARE-BOOTED):**
+  - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+    `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`
+    (5,555,355,136 B)
+  - manifest `arch-navi/arch-rootfs/navi-arch-manifest.env` (all hashes/sizes)
+  - flash/verify/preflight: `arch-navi/tools/flash-navi-arch-image.sh`,
+    `verify-navi-arch-usb.sh`, `preflight-arch.sh`
+  - details/credentials: `arch-navi/ARCH_KDE.md`
+  - includes: KDE Plasma 6.8.4 / Gear 26.08 + Firefox; KDE `plasmalogin`
+    display manager; NetworkManager + sshd + Bluetooth + PipeWire; canonical
+    overlay (`arch-navi/overlay/`); `btrfs-progs` + first-boot
+    `navi-grow-rootfs.service`; systemd-networkd disabled; logind lid/suspend +
+    journald 100M/no-watchdog configs; safe `navi-smoke` script; audio VPD
+    service + UCM; battery charge-limit service 78/82; firmware; personal
+    WiFi/SSH key in `overlay/private` (do not distribute).
+  - Build: `arch-navi/arch-rootfs/build-arch-image.sh` rebuilds rootfs/boot
+    assets/full image from this workspace; `bootstrap-arch-rootfs.sh` can
+    recreate rootfs from cached ALARM tarball + overlay. Both scripts and
+    manifests are self-contained. Offline preflight passed (see
+    `arch-navi/ARCH_KDE.md`).
+- Current device: still on the latest wip95 USB flash; no device changes were
+  made during this audit. Docs/Arch build artifacts are on the host.
+
+## Immediate next steps
+
+1. **Flash and hardware-test the fixed Arch + KDE image** (optional, uses USB
+   stick; Debian wip95 fallback stays in `work/`):
+   - follow `arch-navi/ARCH_KDE.md` flash/verify commands;
+   - first boot: check `navi-grow-rootfs.service` grew btrfs to fill partition,
+     0 failed units, `plasmalogin` login screen, login `linux`/`changeme` →
+     Plasma Wayland/KWin, WiFi/SSH, PipeWire audio `navi-audio-status` safety
+     ceilings, `navi-battery-status` 78/82, `navi-smoke` (and optionally
+     `navi-smoke --suspend`), camera/media/VCP.
+2. **Internal UFS rootfs/boot migration** (major structural item): plan
+   partitions/boot before writing internal storage; keep ChromeOS recovery USB;
+   avoid firmware/SPI/GBB/GBB flags/VPD changes.
+3. **Remaining hardware/dock checks** when hardware available: external left
+   USB-C0 DP resume/replug, dock xHCI/Ethernet/PD, USB/xHCI wake DT.
+4. **Optional follow-ups:** HEVC hardware encode (broken, do not use), VCP
+   suspend warning, VP9/AV1/GStreamer caveat, fingerprint enrolment stack
+   (currently raw-only by decision), EC RGB IIO backport (unexposed by
+   decision), desktop camera app test, user-changeable battery-limit UI,
+   lower-power s2idle/GPUEB, long soak, WiFi regdomain.
+5. **Deferred — do not start:** all audio production-release gates in
+   `REMAINING_WORK.md`.
+
+## Cautions / constraints
+
+- Audio protection is not fully confirmed: keep conservative UCM hardware
+  ceilings (Speaker Digital Volume 160, DAC1 60), software default 0.40,
+  never raise volume without approval; audio gates deferred.
+- Never write internal ChromeOS storage (`/dev/sda*`) without a plan; never
+  modify firmware/SPI/GBB/VPD; keep recovery USB.
+- Live SSH edits are not reproducible; put rootfs changes in
+  `arch-navi/overlay/` (Arch) or `work/rootfs-provision/` (Debian reference)
+  and rebuild with the scripts.
+- Host secrets: Arch personal image contains WiFi PSK/SSH key/default password;
+  use `NAVI_GENERIC=1` build option or strip `arch-navi/overlay/private/`
+  before sharing/distributing images.
+- Docs: top-level markdown is canonical; sync `arch-navi/docs/` with
+  `arch-navi/tools/check-docs.sh`; archive before rewriting (previous snapshot
+  `work/archive/docs-arch-audit-20261226/`).

@@ -1,0 +1,140 @@
+From 83eef9dbd29f09ec15fcf469cecaa16ada8dae53 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Fri, 25 Dec 2026 12:06:56 -0500
+Subject: [PATCH 22/27] arm64: dts: mediatek: enable audio on Navi
+
+Wire up the Navi audio hardware: RT5682S headset codec on i2c3 with its AIF1 links, quad TAS2563 speaker amplifiers, AFE ETDM4, DMIC, and ANX7625 DP audio routing. Add the required RT5682S supplies and keep the AFE path local (no ADSP/SOF) for initial bring-up.
+---
+ .../boot/dts/mediatek/mt8196-rauru-navi.dtsi  | 105 +++++++++++++++---
+ 1 file changed, 92 insertions(+), 13 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+index c7335c27622e..5d1c42b393a6 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru-navi.dtsi
+@@ -55,26 +55,103 @@ &backlight {
+ 	status = "disabled";
+ };
+ 
+-/*
+- * Audio is intentionally not enabled yet on Navi: this board uses
+- * RT5682S + 4x TAS2563, not the base Rauru/Hylia NAU8825 path.
+- */
+-&sound {
+-	status = "disabled";
++&i2c3 {
++	/delete-node/ codec@1a;
++
++	rt5682s: audio-codec@1a {
++		compatible = "realtek,rt5682s";
++		reg = <0x1a>;
++		interrupt-parent = <&pio>;
++		interrupts = <10 IRQ_TYPE_EDGE_BOTH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&nau8825_pins>;
++		AVDD-supply = <&mt6363_vio18>;
++		DBVDD-supply = <&mt6363_vio18>;
++		LDO1-IN-supply = <&mt6363_vio18>;
++		MICVDD-supply = <&pp3300_z1>;
++		realtek,jd-src = <1>;
++		#sound-dai-cells = <1>;
++	};
++
++	quad_tas2563: speaker-codec@4d {
++		compatible = "ti,tas2563";
++		reg = <0x4d>, /* Woofer Left */
++		      <0x4f>, /* Tweeter Left */
++		      <0x4c>, /* Woofer Right */
++		      <0x4e>; /* Tweeter Right */
++		#sound-dai-cells = <0>;
++		reset-gpios = <&pio 174 GPIO_ACTIVE_HIGH>;
++		interrupts-extended = <&pio 9 IRQ_TYPE_LEVEL_LOW>;
++	};
+ };
+ 
+ &afe {
+-	status = "disabled";
++	/* Only for ETDM in/out 4 */
++	etdm-out-ch = <2>;
++	etdm-in-ch = <2>;
++	etdm-out-sync = <0>; /* 0: disable; 1: enable */
++	etdm-in-sync = <0>; /* 0: disable; 1: enable */
++	etdm-ip-mode = <0>; /* 0: One IP multi-channel 1: Multi-IP 2-channel */
++	status = "okay";
+ };
+ 
+-&nau8825 {
+-	status = "disabled";
+-};
++&sound {
++	compatible = "mediatek,mt8196-rt5682s-sound";
++	model = "mt8196_tas2563_5682";
++	/delete-property/ mediatek,adsp;
++	audio-routing =
++		"Headphone Jack", "HPOL",
++		"Headphone Jack", "HPOR";
++	status = "okay";
+ 
+-&dmic_codec {
+-	status = "disabled";
+-};
++	dai-link-0 {
++		link-name = "I2SOUT6_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&rt5682s 0>;
++		};
++	};
+ 
++	dai-link-1 {
++		link-name = "I2SIN6_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&rt5682s 0>;
++		};
++	};
++
++	dai-link-2 {
++		link-name = "I2SOUT4_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&quad_tas2563>;
++		};
++	};
++
++	dai-link-3 {
++		link-name = "TDM_DPTX_BE";
++	};
++
++	dai-link-4 {
++		link-name = "I2SOUT3_BE";
++		mediatek,clk-provider = "cpu";
++
++		codec {
++			sound-dai = <&anx_bridge>;
++		};
++	};
++
++	dai-link-5 {
++		link-name = "AP_DMIC_BE";
++
++		codec {
++			sound-dai = <&dmic_codec>;
++		};
++	};
++};
+ 
+ &mt6373_vcn33_3 {
+ 	status = "disabled";
+@@ -287,6 +364,8 @@ anx_bridge: anx7625@58 {
+ 		vdd10-supply = <&pp1000_dpbrdg>;
+ 		vdd18-supply = <&pp1800_dpbrdg>;
+ 		vdd33-supply = <&pp3300_dpbrdg>;
++		analogix,audio-enable;
++		#sound-dai-cells = <0>;
+ 
+ 		ports {
+ 			#address-cells = <1>;

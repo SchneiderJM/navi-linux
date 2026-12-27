@@ -1,0 +1,60 @@
+From 247975fb91f4714eabf29394cf0f47eeb9ced37c Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 11/27] drm/mediatek: backport CRTC route and destroy fixes
+
+---
+ drivers/gpu/drm/mediatek/mtk_crtc.c | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
+index d70656333889..beb533906e21 100644
+--- a/drivers/gpu/drm/mediatek/mtk_crtc.c
++++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
+@@ -95,6 +95,7 @@ struct mtk_crtc {
+ #endif
+ 
+ 	struct device			*mmsys_dev;
++	struct mtk_drm_private		*mmsys_priv;
+ 	struct device			*dma_dev;
+ 	struct mtk_mutex		**mutex;
+ 	s8				vblank_comp_idx;
+@@ -181,6 +182,10 @@ static void mtk_crtc_destroy(struct drm_crtc *crtc)
+ 		struct mtk_ddp_comp *comp;
+ 
+ 		comp = mtk_crtc->ddp_comp[i];
++		/* The connector route slot is empty until the first enable */
++		if (!comp)
++			continue;
++
+ 		mtk_ddp_comp_unregister_vblank_cb(comp);
+ 	}
+ 
+@@ -896,18 +901,12 @@ static void mtk_crtc_update_output(struct drm_crtc *crtc,
+ 	struct mtk_drm_private *priv;
+ 	unsigned int encoder_mask = crtc_state->encoder_mask;
+ 
+-	if (!crtc_state->connectors_changed)
+-		return;
+-
+ 	if (!mtk_crtc->num_conn_routes)
+ 		return;
+ 
+-	priv = ((struct mtk_drm_private *)crtc->dev->dev_private)->all_drm_private[crtc_index];
++	priv = mtk_crtc->mmsys_priv;
+ 	dev = priv->dev;
+ 
+-	dev_dbg(dev, "connector change:%d, encoder mask:0x%x for crtc:%d\n",
+-		crtc_state->connectors_changed, encoder_mask, crtc_index);
+-
+ 	for (i = 0; i < mtk_crtc->num_conn_routes; i++) {
+ 		const struct mtk_drm_route *conn_route = &mtk_crtc->conn_routes[i];
+ 		struct mtk_ddp_comp *comp;
+@@ -1556,6 +1555,7 @@ int mtk_crtc_create(struct drm_device *drm_dev,
+ 
+ 	mtk_crtc->ddp_comp_nr = output_path_len;
+ 	mtk_crtc->mmsys_dev = priv->mmsys_dev;
++	mtk_crtc->mmsys_priv = priv;
+ 
+ 	/*
+ 	 * Reusing path_len to initialize the structure in the next loop to

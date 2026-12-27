@@ -1,0 +1,12 @@
+#!/bin/bash
+# Grow the btrfs root filesystem to use the full size of its (possibly
+# post-flash grown) partition. Safe/idempotent: btrfs resize max is a no-op
+# when the filesystem already fills the partition.
+set -euo pipefail
+
+if [ "$(/usr/bin/stat -f -c %T /)" != "btrfs" ]; then
+    echo "navi-grow-rootfs: root filesystem is not btrfs, skipping"
+    exit 0
+fi
+
+exec /usr/bin/btrfs filesystem resize max /

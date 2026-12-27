@@ -1,0 +1,4 @@
+## Arch Linux ARM mirrors used for this build
+Server = http://ca.us.mirror.archlinuxarm.org/$arch/$repo
+Server = http://fl.us.mirror.archlinuxarm.org/$arch/$repo
+Server = http://mirror.archlinuxarm.org/$arch/$repo

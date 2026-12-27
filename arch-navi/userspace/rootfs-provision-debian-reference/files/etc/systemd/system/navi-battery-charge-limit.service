@@ -1,0 +1,13 @@
+[Unit]
+Description=Navi EC battery charge limit (userspace)
+Documentation=file:/usr/local/lib/navi-battery/ec_charge.py
+After=local-fs.target systemd-udevd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/navi-battery/ec_charge.py apply --config /etc/navi/battery-charge-limit.conf --wait 30
+TimeoutStartSec=45
+
+[Install]
+WantedBy=multi-user.target

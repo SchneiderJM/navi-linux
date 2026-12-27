@@ -1,0 +1,62 @@
+From 8059d09eaa672fb2ce693356bb3bf0b07836a7ea Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 16/27] mfd: mtk-spmi-pmic: propagate child wakeup to SPMI
+ parent
+
+---
+ drivers/mfd/mtk-spmi-pmic.c | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/mfd/mtk-spmi-pmic.c b/drivers/mfd/mtk-spmi-pmic.c
+index 17c6dd571c2a..d4339d9fa24c 100644
+--- a/drivers/mfd/mtk-spmi-pmic.c
++++ b/drivers/mfd/mtk-spmi-pmic.c
+@@ -13,6 +13,7 @@
+ #include <linux/errno.h>
+ #include <linux/gfp.h>
+ #include <linux/irq.h>
++#include <linux/interrupt.h>
+ #include <linux/irqchip/chained_irq.h>
+ #include <linux/irqdomain.h>
+ #include <linux/kernel.h>
+@@ -126,11 +127,23 @@ static void mtk_spmi_pmic_irq_unmask(struct irq_data *d)
+ 	mtk_spmi_pmic_irq_set_unmasking(d, true);
+ }
+ 
++static int mtk_spmi_pmic_irq_set_wake(struct irq_data *d, unsigned int on)
++{
++	struct mtk_spmi_pmic *pmic = irq_data_get_irq_chip_data(d);
++
++	/*
++	 * The PMIC top-level IRQ is a child of the SPMI RCS IRQ domain; forward
++	 * child wake requests so the SPMI/PMIC wake chain is armed only for
++	 * wake-enabled child interrupts (RTC alarm, PMIC keys, etc.).
++	 */
++	return irq_set_irq_wake(pmic->irq, on);
++}
++
+ static struct irq_chip mtk_spmi_pmic_irq_chip = {
+ 	.name = "mtk-spmi-pmic",
+ 	.irq_mask = mtk_spmi_pmic_irq_mask,
+ 	.irq_unmask = mtk_spmi_pmic_irq_unmask,
+-	.flags = IRQCHIP_SKIP_SET_WAKE,
++	.irq_set_wake = mtk_spmi_pmic_irq_set_wake,
+ };
+ 
+ static struct lock_class_key mtk_spmi_pmic_irq_lock_class, mtk_spmi_pmic_irq_request_class;
+@@ -459,7 +472,13 @@ static int mtk_spmi_pmic_probe(struct spmi_device *sdev)
+ 			return ret;
+ 	}
+ 
+-	return devm_of_platform_populate(dev);
++	ret = devm_of_platform_populate(dev);
++	if (ret)
++		return ret;
++
++	device_init_wakeup(dev, true);
++
++	return 0;
+ }
+ 
+ static const struct of_device_id mtk_pmic_spmi_id_table[] = {

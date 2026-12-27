@@ -1,0 +1,32 @@
+From 7822a292b29018cccbf2259a47b884b1148ee8cf Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 08/27] drm/mediatek: enable temporary OUTPROC FME underflow
+ interrupt
+
+---
+ drivers/gpu/drm/mediatek/mtk_disp_outproc.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_outproc.c b/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
+index b81c6806cb35..dde637b468ca 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_outproc.c
+@@ -27,6 +27,7 @@
+ #define DISP_REG_OVL_OUTPROC_INTEN			0x004
+ #define DISP_REG_OVL_OUTPROC_INTSTA			0x008
+ #  define OVL_OUTPROC_FME_CPL_INTEN			BIT(1)
++#  define OVL_OUTPROC_FME_UND_INTEN			BIT(2) /* TEMP bring-up: underflow irq workaround */
+ 
+ #define DISP_REG_OVL_OUTPROC_DATAPATH_CON		0x010
+ #  define OVL_OUTPROC_DATAPATH_CON_OUTPUT_CLAMP		BIT(26)
+@@ -80,7 +81,8 @@ void mtk_outproc_enable_vblank(struct device *dev)
+ 	struct mtk_disp_outproc *priv = dev_get_drvdata(dev);
+ 
+ 	writel(0x0, priv->regs + DISP_REG_OVL_OUTPROC_INTSTA);
+-	writel(OVL_OUTPROC_FME_CPL_INTEN, priv->regs + DISP_REG_OVL_OUTPROC_INTEN);
++	writel(OVL_OUTPROC_FME_CPL_INTEN | OVL_OUTPROC_FME_UND_INTEN,
++	       priv->regs + DISP_REG_OVL_OUTPROC_INTEN);
+ }
+ 
+ void mtk_outproc_disable_vblank(struct device *dev)

@@ -1,0 +1,14 @@
+[Unit]
+Description=Navi USB Ethernet DHCP helper
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/navi-net.sh
+Restart=always
+RestartSec=5
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

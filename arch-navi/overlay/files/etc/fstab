@@ -1,0 +1,2 @@
+LABEL=rootpart / btrfs rw,noatime,nodiratime,compress-force=zstd:3,ssd,noacl 0 0
+LABEL=bootpart /boot ext4 defaults,noatime,nodiratime 0 2

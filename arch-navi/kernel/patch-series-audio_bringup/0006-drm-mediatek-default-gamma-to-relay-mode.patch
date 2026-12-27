@@ -1,0 +1,40 @@
+From 8ca0e50c01e5518ddbbbeed2a4f6e9c82eb2a0b9 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 06/27] drm/mediatek: default gamma to relay mode
+
+---
+ drivers/gpu/drm/mediatek/mtk_disp_gamma.c | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+index a30a032e6c35..b4afeec02870 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+@@ -124,9 +124,14 @@ void mtk_gamma_set(struct device *dev, struct drm_crtc_state *state)
+ 	struct drm_color_lut *lut;
+ 	unsigned int i;
+ 
+-	/* If there's no gamma lut there's nothing to do here. */
+-	if (!state->gamma_lut)
++	/* If there's no gamma lut, relay gamma to pass the input through */
++	if (!state->gamma_lut) {
++		u32 cfg_val = readl(gamma->regs + DISP_GAMMA_CFG);
++
++		cfg_val |= GAMMA_RELAY_MODE;
++		writel(cfg_val, gamma->regs + DISP_GAMMA_CFG);
+ 		return;
++	}
+ 
+ 	num_lut_banks = gamma->data->lut_size / gamma->data->lut_bank_size;
+ 	lut = (struct drm_color_lut *)state->gamma_lut->data;
+@@ -220,6 +225,9 @@ void mtk_gamma_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 	if (gamma->data && gamma->data->has_dither)
+ 		mtk_dither_set_common(gamma->regs, &gamma->cmdq_reg, bpc,
+ 				      DISP_GAMMA_CFG, GAMMA_DITHERING, cmdq_pkt);
++	/* Default to bypass/relay until an actual gamma LUT is applied */
++	mtk_ddp_write_mask(cmdq_pkt, GAMMA_RELAY_MODE, &gamma->cmdq_reg,
++			   gamma->regs, DISP_GAMMA_CFG, GAMMA_RELAY_MODE);
+ }
+ 
+ void mtk_gamma_start(struct device *dev)

@@ -1,0 +1,28 @@
+From 9662726422631bf6e8185119353052bc55ca23d1 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 18/27] Input: elan_i2c: wait 150 ms for controller power-up
+ before probe
+
+---
+ drivers/input/mouse/elan_i2c_core.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/input/mouse/elan_i2c_core.c b/drivers/input/mouse/elan_i2c_core.c
+index f5e505edbc33..6dda9151e729 100644
+--- a/drivers/input/mouse/elan_i2c_core.c
++++ b/drivers/input/mouse/elan_i2c_core.c
+@@ -1273,6 +1273,13 @@ static int elan_probe(struct i2c_client *client)
+ 		return error;
+ 	}
+ 
++	/*
++	 * The Elan controller needs time to boot after VCC is enabled before it
++	 * answers on I2C; a probe right after regulator_enable() sees an early
++	 * NACK. Wait for the controller power-up before probing the address.
++	 */
++	msleep(150);
++
+ 	/* Make sure there is something at this address */
+ 	error = i2c_smbus_read_byte(client);
+ 	if (error < 0) {

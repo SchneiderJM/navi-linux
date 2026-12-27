@@ -1,0 +1,66 @@
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE build (2026-12-27)
+
+This project directory holds the known-good **Debian wip95** Navi bring-up
+checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
+under `arch-navi/`.
+
+## Current status
+
+- Device: wip95 Debian USB full-flash image validated 2026-12-26 (see below);
+  no hardware changes during the 2026-12-27 audit/Arch refresh.
+- Kernel: `linux-mtk-wip` branch `audio_bringup`, 27 logical commits, clean at
+  `2536fc4603c5` on baseline `f767ef494187`, kernel
+  `7.3.0-rc5-next-20260928+`; diff sha256
+  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
+  Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/` (now a
+  standalone clone, no parent worktree dependency). Config assertion
+  `arch-navi/tools/check-navi-config.sh` passes (97 Navi-required built-ins).
+- Debian fallback image: `work/navi-debian-wip95.img` sha256
+  `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
+  bootpart `627c3e36ad7a4610a74904eb9e7153be93cffcf483f25520e21a516f26ab65f8`;
+  kpart `a4afb65fe6bcb9594db4990887b54c0f431ba30b3aee7678a966fef4752d845d`;
+  Image `292e879764910efcf44e75c4254ef9210df3cb904e6d417c943f4f2b48478096`;
+  manifest `work/builds/wip95/`; logs
+  `work/logs-wip95-fullflash-validation/notes.md`.
+  Validated: 0 failed units, VPD `chromeos-vpd` + cache/first/second boot,
+  battery 78/82 hold, greetd/tuigreet → Sway+foot+Xwayland, media/camera/FP/EC,
+  s2idle `success=1 fail=0`.
+- Arch Linux ARM + KDE Plasma image: `arch-navi/arch-rootfs/navi-arch-kde.img`
+  sha256 `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`
+  (5,555,355,136 B); manifest
+  `arch-navi/arch-rootfs/navi-arch-manifest.env`; full build/flash/preflight
+  commands in `arch-navi/ARCH_KDE.md`; **hardware boot pending**.
+  Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
+  btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
+  services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.
+- Arch build is reproducible via `arch-navi/arch-rootfs/build-arch-image.sh`
+  (and optional fresh `bootstrap-arch-rootfs.sh` from cached ALARM tarball);
+  offline preflight `arch-navi/tools/preflight-arch.sh` checks artifacts,
+  rootfs services/configs, firmware/kernel sync and docs.
+
+## Preserved Debian checkpoint artifacts
+
+- `work/navi-debian-wip95.img`, `work/bootpart-wip95.img`,
+  `work/fit-wip95/navi-debug.kpart`
+- `work/navi-debian-provisioned-base.img` sha256
+  `e75ac1ab205c43643a93b277ad28e3ab2e3d037f8364c1fabf3618f2ca1bbfbd`,
+  `work/rootfs-snapshot-wip95.btrfs` sha256
+  `c6534c9de01e9da42cb2b547cd1e0ea58b87cc6d3a9afc059a45ad414ffefe09`
+- Build/provisioning references retained: `work/rootfs-provision/`,
+  `work/fixed-debug-initrd/`, `work/image-src/`, `work/navi-kbuild-wip/`,
+  `work/builds/` manifests, `work/logs-*`. Debian `sway/greetd` provisioning is
+  reference-only now; canonical shared Navi overlay is `arch-navi/overlay/`.
+- Pruned 2026-12-27: obsolete top-level `navi-debian-linux73.img` /
+  `navi-debug-linux73.img`, old core dump, stale `work/navi-kbuild/` tree
+  (reclaimed ~17 GiB before Arch rebuild). Self-contained cache tarball moved
+  to `arch-navi/arch-rootfs/cache/` with sha256.
+
+## Documentation / archives
+
+- Active docs audited/refreshed 2026-12-27; pre-audit snapshot:
+  `work/archive/docs-arch-audit-20261226/`.
+- Canonical docs are top-level `*.md`; `arch-navi/docs/` is a synced mirror.
+- Docs checks: `arch-navi/tools/check-docs.sh`; full preflight:
+  `arch-navi/tools/preflight-arch.sh`.
+- Quick Debian verify after flashing USB:
+  `sudo work/verify-navi-usb.sh /dev/sdX` (wip95 defaults).

@@ -1,0 +1,25 @@
+From 5b05e2fdc252c8c346f41f927b4c2f2223d97ad4 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 03/27] soc: mediatek: route MT8196 DLI1 to splitter CB9
+
+---
+ drivers/soc/mediatek/mt8196-mmsys.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/mediatek/mt8196-mmsys.h b/drivers/soc/mediatek/mt8196-mmsys.h
+index b56dc591265e..591a468e923f 100644
+--- a/drivers/soc/mediatek/mt8196-mmsys.h
++++ b/drivers/soc/mediatek/mt8196-mmsys.h
+@@ -372,9 +372,9 @@ static const struct mtk_mmsys_routes mmsys_mt8196_disp1_routing_table[] = {
+ 	/* DLI_ASYNC 1 -> SPLITTER 1 -> SPLITTER 9 -> OUTPUT 6 -> MERGE 0 -> (DISP_OUT) */
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+ 		    MT8196_SPLITTER_IN_CB1_MOUT_EN, MT8196_DISP_DLI_RELAY_TO_SPLITTER_MASK,
+-		    MT8196_DISP_DLI_RELAY_TO_SPLITTER_OUT_CB8),
++		    MT8196_DISP_DLI_RELAY_TO_SPLITTER_OUT_CB9),
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+-		    MT8196_SPLITTER_OUT_CB8_MOUT_EN, MT8196_SPLITTER_COMP_OUT_MASK,
++		    MT8196_SPLITTER_OUT_CB9_MOUT_EN, MT8196_SPLITTER_COMP_OUT_MASK,
+ 		    MT8196_DISP_SPLITTER_IN_CB_TO_COMP_OUT_CB6),
+ 	MMSYS_ROUTE(TOP, 0, DIRECT_LINK_IN, 1,
+ 		    MT8196_COMP_OUT_CB6_MOUT_EN, MT8196_COMP_OUT_CB_MOUT_MASK,

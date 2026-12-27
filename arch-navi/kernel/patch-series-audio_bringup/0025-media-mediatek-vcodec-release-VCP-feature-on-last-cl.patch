@@ -1,0 +1,174 @@
+From 2ff35f6b00bb4c0b123323232ceb2c99a75895c9 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Sat, 26 Dec 2026 10:15:24 -0500
+Subject: [PATCH 25/27] media: mediatek: vcodec: release VCP feature on last
+ close
+
+The vcodec driver only called mtk_vcodec_fw_release() from platform remove, so VCP kept VDEC/VENC features registered after userspace opened and closed a codec. That made mtk_vcp_suspend() fail s2idle with 'Feature 1 still active' and genpd_suspend_noirq return -EBUSY.
+
+Add mtk_vcodec_fw_release_idle(), release the VCP firmware session when the last file handle closes (and on encoder open failure), and make VCP release idempotent. Limit idle release to VCP so VPU/SCP firmware lifetimes are unchanged.
+
+Signed-off-by: Jason <jasonmschneider@outlook.com>
+---
+ .../mediatek/vcodec/common/mtk_vcodec_fw.c    | 13 +++++++++++
+ .../mediatek/vcodec/common/mtk_vcodec_fw.h    |  1 +
+ .../vcodec/common/mtk_vcodec_fw_vcp.c         | 22 ++++++-------------
+ .../vcodec/decoder/mtk_vcodec_dec_drv.c       |  4 ++++
+ .../vcodec/encoder/mtk_vcodec_enc_drv.c       |  8 +++++++
+ 5 files changed, 33 insertions(+), 15 deletions(-)
+
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
+index 962fb2a776f9..a8e05d0ebde3 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.c
+@@ -39,6 +39,19 @@ void mtk_vcodec_fw_release(struct mtk_vcodec_fw *fw)
+ }
+ EXPORT_SYMBOL_GPL(mtk_vcodec_fw_release);
+ 
++/*
++ * Release runtime firmware resources after the last user closes the device.
++ * VCP ties its feature votes to an active codec session, so keeping it
++ * registered after close prevents the VCP core from suspending.  VPU and SCP
++ * keep their firmware loaded until the platform device is removed.
++ */
++void mtk_vcodec_fw_release_idle(struct mtk_vcodec_fw *fw)
++{
++	if (fw->type == VCP)
++		mtk_vcodec_fw_release(fw);
++}
++EXPORT_SYMBOL_GPL(mtk_vcodec_fw_release_idle);
++
+ int mtk_vcodec_fw_load_firmware(struct mtk_vcodec_fw *fw)
+ {
+ 	return fw->ops->load_firmware(fw);
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
+index 7428b5d6fe3c..e669e14f7ad3 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw.h
+@@ -32,6 +32,7 @@ typedef void (*mtk_vcodec_ipi_handler) (void *data,
+ struct mtk_vcodec_fw *mtk_vcodec_fw_select(void *priv, enum mtk_vcodec_fw_use fw_use,
+ 					   mtk_vcodec_fw_init_func fw_init);
+ void mtk_vcodec_fw_release(struct mtk_vcodec_fw *fw);
++void mtk_vcodec_fw_release_idle(struct mtk_vcodec_fw *fw);
+ 
+ int mtk_vcodec_fw_load_firmware(struct mtk_vcodec_fw *fw);
+ unsigned int mtk_vcodec_fw_get_vdec_capa(struct mtk_vcodec_fw *fw);
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+index b61be4ede191..9302d2b1bd78 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+@@ -554,10 +554,8 @@ static void mtk_vcodec_vcp_release(struct mtk_vcodec_fw *fw)
+ 	struct device *dev = &fw->pdev->dev;
+ 	int ret;
+ 
+-	if (!fw->vcp->vcp_device) {
+-		dev_err(dev, "vcp device is null\n");
++	if (!fw->vcp->vcp_device)
+ 		return;
+-	}
+ 
+ 	if (fw->vcp->is_ipi_registered) {
+ 		mtk_vcp_mbox_ipc_unregister(vcp_get_ipidev(vcp_device), fw->vcp->mailbox_id);
+@@ -575,21 +573,15 @@ static void mtk_vcodec_vcp_release(struct mtk_vcodec_fw *fw)
+ 		fw->vcp->is_notify_registered = false;
+ 	}
+ 
+-	if (!fw->vcp->is_register_done) {
+-		fw->vcp->is_init_done = false;
+-		goto put_device;
+-	}
+-
+-	ret = vcp_device->ops->deregister_feature(vcp_device, fw->vcp->feature_id);
+-	if (ret < 0) {
+-		dev_err(dev, "deregister feature_id(%d) fail(%d)\n", fw->vcp->feature_id, ret);
+-		return;
++	if (fw->vcp->is_register_done) {
++		ret = vcp_device->ops->deregister_feature(vcp_device, fw->vcp->feature_id);
++		if (ret < 0)
++			dev_err(dev, "deregister feature_id(%d) fail(%d)\n",
++				fw->vcp->feature_id, ret);
++		fw->vcp->is_register_done = false;
+ 	}
+ 
+-	fw->vcp->is_register_done = false;
+ 	fw->vcp->is_init_done = false;
+-
+-put_device:
+ 	mtk_vcodec_vcp_put_device(fw);
+ }
+ 
+diff --git a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+index 4d65c1025c97..576ab9742e3f 100644
+--- a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
++++ b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+@@ -296,9 +296,11 @@ static int fops_vcodec_release(struct file *file)
+ 	struct mtk_vcodec_dec_dev *dev = video_drvdata(file);
+ 	struct mtk_vcodec_dec_ctx *ctx = file_to_dec_ctx(file);
+ 	unsigned long flags;
++	bool last_fh;
+ 
+ 	mtk_v4l2_vdec_dbg(0, ctx, "[%d] decoder", ctx->id);
+ 	mutex_lock(&dev->dev_mutex);
++	last_fh = v4l2_fh_is_singular(&ctx->fh);
+ 
+ 	/*
+ 	 * Call v4l2_m2m_ctx_release before mtk_vcodec_dec_release. First, it
+@@ -318,6 +320,8 @@ static int fops_vcodec_release(struct file *file)
+ 	list_del_init(&ctx->list);
+ 	spin_unlock_irqrestore(&dev->dev_ctx_lock, flags);
+ 	kfree(ctx);
++	if (last_fh)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	mutex_unlock(&dev->dev_mutex);
+ 	return 0;
+ }
+diff --git a/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c b/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
+index 957ed1e5ea1e..2f162058a192 100644
+--- a/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
++++ b/drivers/media/platform/mediatek/vcodec/encoder/mtk_vcodec_enc_drv.c
+@@ -128,6 +128,7 @@ static int fops_vcodec_open(struct file *file)
+ 	int ret = 0;
+ 	struct vb2_queue *src_vq;
+ 	unsigned long flags;
++	bool fw_loaded = false;
+ 
+ 	ctx = kzalloc_obj(*ctx);
+ 	if (!ctx)
+@@ -155,6 +156,7 @@ static int fops_vcodec_open(struct file *file)
+ 			goto err_ctrls_setup;
+ 		}
+ 
++		fw_loaded = true;
+ 		dev->enc_capability =
+ 			mtk_vcodec_fw_get_venc_capa(dev->fw_handler);
+ 		mtk_v4l2_venc_dbg(0, ctx, "encoder capability %x", dev->enc_capability);
+@@ -195,6 +197,8 @@ static int fops_vcodec_open(struct file *file)
+ err_ctrls_setup:
+ 	v4l2_fh_del(&ctx->fh, file);
+ 	v4l2_fh_exit(&ctx->fh);
++	if (fw_loaded)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	kfree(ctx);
+ 	mutex_unlock(&dev->dev_mutex);
+ 
+@@ -206,9 +210,11 @@ static int fops_vcodec_release(struct file *file)
+ 	struct mtk_vcodec_enc_dev *dev = video_drvdata(file);
+ 	struct mtk_vcodec_enc_ctx *ctx = file_to_enc_ctx(file);
+ 	unsigned long flags;
++	bool last_fh;
+ 
+ 	mtk_v4l2_venc_dbg(1, ctx, "[%d] encoder", ctx->id);
+ 	mutex_lock(&dev->dev_mutex);
++	last_fh = v4l2_fh_is_singular(&ctx->fh);
+ 
+ 	v4l2_m2m_ctx_release(ctx->m2m_ctx);
+ 	mtk_vcodec_enc_release(ctx);
+@@ -229,6 +235,8 @@ static int fops_vcodec_release(struct file *file)
+ 	list_del_init(&ctx->list);
+ 	spin_unlock_irqrestore(&dev->dev_ctx_lock, flags);
+ 	kfree(ctx);
++	if (last_fh)
++		mtk_vcodec_fw_release_idle(dev->fw_handler);
+ 	mutex_unlock(&dev->dev_mutex);
+ 	return 0;
+ }

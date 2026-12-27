@@ -1,0 +1,57 @@
+From e16ee51db694f148aa4b23064017d523540af919 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 14/27] platform/chrome: cros_ec: send S0ix host-sleep events
+ for s2idle
+
+---
+ drivers/platform/chrome/cros_ec.c | 24 ++++++++++++++++++------
+ 1 file changed, 18 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/platform/chrome/cros_ec.c b/drivers/platform/chrome/cros_ec.c
+index 5d0f5a9187b1..9aa14915f0e4 100644
+--- a/drivers/platform/chrome/cros_ec.c
++++ b/drivers/platform/chrome/cros_ec.c
+@@ -356,14 +356,27 @@ void cros_ec_unregister(struct cros_ec_device *ec_dev)
+ EXPORT_SYMBOL(cros_ec_unregister);
+ 
+ #ifdef CONFIG_PM_SLEEP
++static u8 cros_ec_sleep_event_type(u8 s3_event, u8 s0ix_event)
++{
++	/*
++	 * s2idle never asserts the platform sleep signal the EC expects for
++	 * an S3 transition, so always use the S0ix host-sleep events for it
++	 * even when ACPI is disabled. Otherwise the EC reports a sleep
++	 * transition timeout and wakes the host after its timeout.
++	 */
++	if (pm_suspend_target_state == PM_SUSPEND_TO_IDLE ||
++	    (IS_ENABLED(CONFIG_ACPI) && !pm_suspend_via_firmware()))
++		return s0ix_event;
++	return s3_event;
++}
++
+ static void cros_ec_send_suspend_event(struct cros_ec_device *ec_dev)
+ {
+ 	int ret;
+ 	u8 sleep_event;
+ 
+-	sleep_event = (!IS_ENABLED(CONFIG_ACPI) || pm_suspend_via_firmware()) ?
+-		      HOST_SLEEP_EVENT_S3_SUSPEND :
+-		      HOST_SLEEP_EVENT_S0IX_SUSPEND;
++	sleep_event = cros_ec_sleep_event_type(HOST_SLEEP_EVENT_S3_SUSPEND,
++					       HOST_SLEEP_EVENT_S0IX_SUSPEND);
+ 
+ 	ret = cros_ec_sleep_event(ec_dev, sleep_event);
+ 	if (ret < 0)
+@@ -448,9 +461,8 @@ static void cros_ec_send_resume_event(struct cros_ec_device *ec_dev)
+ 	int ret;
+ 	u8 sleep_event;
+ 
+-	sleep_event = (!IS_ENABLED(CONFIG_ACPI) || pm_suspend_via_firmware()) ?
+-		      HOST_SLEEP_EVENT_S3_RESUME :
+-		      HOST_SLEEP_EVENT_S0IX_RESUME;
++	sleep_event = cros_ec_sleep_event_type(HOST_SLEEP_EVENT_S3_RESUME,
++					       HOST_SLEEP_EVENT_S0IX_RESUME);
+ 
+ 	ret = cros_ec_sleep_event(ec_dev, sleep_event);
+ 	if (ret < 0)

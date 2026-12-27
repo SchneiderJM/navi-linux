@@ -1,0 +1,283 @@
+From 65cc9998f81be03719ab8f0f6ef48d621b14c331 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:52 -0500
+Subject: [PATCH 19/27] soc: mediatek: add MCUPM handshake driver and MT8196
+ node
+
+---
+ arch/arm64/boot/dts/mediatek/mt8196.dtsi |  12 ++
+ drivers/soc/mediatek/Kconfig             |  10 ++
+ drivers/soc/mediatek/Makefile            |   1 +
+ drivers/soc/mediatek/mtk-mcupm-init.c    | 212 +++++++++++++++++++++++
+ 4 files changed, 235 insertions(+)
+ create mode 100644 drivers/soc/mediatek/mtk-mcupm-init.c
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196.dtsi b/arch/arm64/boot/dts/mediatek/mt8196.dtsi
+index b55c325e3460..5824b7ea65d5 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196.dtsi
+@@ -561,6 +561,18 @@ performance: performance-controller@c220400 {
+ 			#performance-domain-cells = <1>;
+ 		};
+ 
++		mcupm: mcupm@c240000 {
++			compatible = "mediatek,mt8196-mcupm";
++			reg = <0 0x0c2cf000 0 0x1000>,
++			      <0 0x0c242004 0 0x4>,
++			      <0 0x0c242018 0 0x4>,
++			      <0 0x0c242010 0 0x4>;
++			reg-names = "tcm_base",
++				    "mbox0_set",
++				    "mbox0_clr",
++				    "mbox0_recv";
++		};
++
+ 		lvts_mcu: thermal-sensor@c230000 {
+ 			compatible = "mediatek,mt8196-lvts-mcu";
+ 			reg = <0 0x0c230000 0 0x1000>;
+diff --git a/drivers/soc/mediatek/Kconfig b/drivers/soc/mediatek/Kconfig
+index 429ba22ceef1..3fd271064701 100644
+--- a/drivers/soc/mediatek/Kconfig
++++ b/drivers/soc/mediatek/Kconfig
+@@ -97,4 +97,14 @@ config MTK_SOCINFO
+ 	  information about the SoC to the userspace including the
+ 	  manufacturer name, marketing name and soc name.
+ 
++
++config MTK_MCUPM
++	tristate "MediaTek MCUPM handshake support"
++	depends on ARCH_MEDIATEK || COMPILE_TEST
++	default ARCH_MEDIATEK
++	help
++	  Say yes here to add support for the AP-side MCUPM firmware handshake
++	  (alive ping and timesync mailbox setup) used by MediaTek MT8196 SoCs.
++	  This is required for TF-A CPU_SUSPEND validation.
++
+ endmenu
+diff --git a/drivers/soc/mediatek/Makefile b/drivers/soc/mediatek/Makefile
+index dd980b7111b5..b6416be87598 100644
+--- a/drivers/soc/mediatek/Makefile
++++ b/drivers/soc/mediatek/Makefile
+@@ -10,3 +10,4 @@ obj-$(CONFIG_MTK_MMSYS) += mtk-mutex.o
+ obj-$(CONFIG_MTK_SSPM) += mtk-sspm.o
+ obj-$(CONFIG_MTK_SVS) += mtk-svs.o
+ obj-$(CONFIG_MTK_SOCINFO) += mtk-socinfo.o
++obj-$(CONFIG_MTK_MCUPM) += mtk-mcupm-init.o
+diff --git a/drivers/soc/mediatek/mtk-mcupm-init.c b/drivers/soc/mediatek/mtk-mcupm-init.c
+new file mode 100644
+index 000000000000..d124d30b70cf
+--- /dev/null
++++ b/drivers/soc/mediatek/mtk-mcupm-init.c
+@@ -0,0 +1,212 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * MediaTek MT8196 MCUPM initialization helper (bring-up).
++ *
++ * TF-A CPU PM refuses CPU_SUSPEND until the MCUPM firmware task reports
++ * MCUPM_TASK_WAIT/INIT_FINISH through the CPU_EB TCM mailbox.  MCUPM firmware
++ * needs the vendor mcupm driver's alive ping (0xDEAD on mbox0 pin 0) and the
++ * initial timesync base in mbox4 slots 12..15.
++ *
++ * The board's MCUPM firmware is loaded/started by coreboot; this driver only
++ * performs the AP-side handshake that the vendor mcupm driver normally does.
++ */
++#include <linux/delay.h>
++#include <linux/init.h>
++#include <linux/io.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/workqueue.h>
++#include <linux/clocksource.h>
++#include <linux/timecounter.h>
++#include <linux/sched/clock.h>
++#include <linux/string.h>
++#include <asm/arch_timer.h>
++
++#define MCUPM_MBOX0_OFFSET		0x600
++#define MCUPM_TASK_STA_OFFSET		0x800
++#define MCUPM_AP_READY_OFFSET		0x7e0
++#define MCUPM_PWR_CTRL_OFFSET		0x7f0
++#define MCUPM_MBOX4_OFFSET		0x880
++#define MCUPM_TS_TICK_H			12
++#define MCUPM_TS_TICK_L			13
++#define MCUPM_TS_TS_H			14
++#define MCUPM_TS_TS_L			15
++#define MCUPM_MBOX_SLOT_SIZE		4
++
++struct mcupm_ctx {
++	struct device *dev;
++	void __iomem *tcm;
++	void __iomem *mbox0;
++	void __iomem *set_irq;
++	void __iomem *clr_irq;
++	void __iomem *recv_status;
++	struct cyclecounter cc;
++	struct timecounter tc;
++	struct delayed_work state_work;
++	int retries;
++};
++
++static struct mcupm_ctx mc;
++
++static u64 mcupm_tick_read(struct cyclecounter *cc)
++{
++	return arch_timer_read_counter();
++}
++
++static void mcupm_write_ts(u32 slot, u32 val)
++{
++	void __iomem *base = mc.tcm + MCUPM_MBOX4_OFFSET;
++
++	writel(val, base + slot * MCUPM_MBOX_SLOT_SIZE);
++	mb();
++}
++
++static void mcupm_do_alive(void)
++{
++	u32 st = 0;
++	int i;
++
++	dev_info(mc.dev, "alive: TASK_STA=0x%x\n",
++		 readl(mc.tcm + MCUPM_TASK_STA_OFFSET));
++	writel(0x0000dead, mc.mbox0 + 0);
++	writel(0, mc.mbox0 + 4);
++	writel(0, mc.mbox0 + 8);
++	mb();
++	writel(BIT(0), mc.set_irq);
++	mb();
++
++	for (i = 0; i < 500; i++) {
++		st = readl(mc.recv_status);
++		if (st & BIT(0))
++			break;
++		usleep_range(1000, 2000);
++	}
++	if (st & BIT(0)) {
++		dev_info(mc.dev, "alive: ack=0x%x\n",
++			 readl(mc.mbox0 + 0x14 * MCUPM_MBOX_SLOT_SIZE));
++		writel(st, mc.clr_irq);
++		mb();
++	} else {
++		dev_warn(mc.dev, "alive: no ack (recv=0x%x)\n", st);
++	}
++}
++
++static void mcupm_do_timesync(void)
++{
++	u32 mult, shift;
++	u64 ts, tick;
++	u32 header = 1U << 28; /* version 1, not frozen */
++
++	memset(&mc.cc, 0, sizeof(mc.cc));
++	mc.cc.read = mcupm_tick_read;
++	mc.cc.mask = CLOCKSOURCE_MASK(56);
++	clocks_calc_mult_shift(&mult, &shift, arch_timer_get_cntfrq(),
++			       NSEC_PER_SEC, 3600);
++	mc.cc.mult = mult;
++	mc.cc.shift = shift;
++	timecounter_init(&mc.tc, &mc.cc, sched_clock());
++	ts = timecounter_read(&mc.tc);
++	tick = mc.tc.cycle_last;
++
++	/* Vendor layout: TICK_H, TICK_L, TS_H, TS_L (slots 12..15). */
++	mcupm_write_ts(MCUPM_TS_TICK_H, (u32)((tick >> 32) | header));
++	mcupm_write_ts(MCUPM_TS_TICK_L, lower_32_bits(tick));
++	mcupm_write_ts(MCUPM_TS_TS_L, lower_32_bits(ts));
++	mcupm_write_ts(MCUPM_TS_TS_H, (u32)((ts >> 32) | header));
++	dev_info(mc.dev, "timesync written: tick=0x%llx ts=0x%llx\n",
++		 tick, ts);
++}
++
++static void mcupm_state_work(struct work_struct *work)
++{
++	u32 sta = readl(mc.tcm + MCUPM_TASK_STA_OFFSET);
++
++	if (sta == 1 && mc.retries < 20) {
++		/*
++		 * If our probe ran before TF-A's first CPU_SUSPEND handshake,
++		 * the firmware may need its timesync refreshed after AP_READY
++		 * is set.  Try again once AP_READY is visible.
++		 */
++		if (readl(mc.tcm + MCUPM_AP_READY_OFFSET))
++			mcupm_do_timesync();
++		mc.retries++;
++		schedule_delayed_work(&mc.state_work, msecs_to_jiffies(500));
++		return;
++	}
++	dev_info(mc.dev, "MCUPM ready: TASK_STA=0x%x AP_READY=%u PWR_CTRL_EN=0x%x\n",
++		 sta, readl(mc.tcm + MCUPM_AP_READY_OFFSET),
++		 readl(mc.tcm + MCUPM_PWR_CTRL_OFFSET));
++}
++
++static int mcupm_init_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct resource *res;
++
++	mc.dev = dev;
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "tcm_base");
++	if (!res)
++		return -ENODEV;
++	mc.tcm = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.tcm))
++		return PTR_ERR(mc.tcm);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_set");
++	if (!res)
++		return -ENODEV;
++	mc.set_irq = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.set_irq))
++		return PTR_ERR(mc.set_irq);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_clr");
++	if (!res)
++		return -ENODEV;
++	mc.clr_irq = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.clr_irq))
++		return PTR_ERR(mc.clr_irq);
++
++	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mbox0_recv");
++	if (!res)
++		return -ENODEV;
++	mc.recv_status = devm_ioremap_resource(dev, res);
++	if (IS_ERR(mc.recv_status))
++		return PTR_ERR(mc.recv_status);
++
++	mc.mbox0 = mc.tcm + MCUPM_MBOX0_OFFSET;
++
++	dev_info(dev, "probe: TASK_STA=0x%x AP_READY=%u PWR_CTRL_EN=0x%x\n",
++		 readl(mc.tcm + MCUPM_TASK_STA_OFFSET),
++		 readl(mc.tcm + MCUPM_AP_READY_OFFSET),
++		 readl(mc.tcm + MCUPM_PWR_CTRL_OFFSET));
++
++	mcupm_do_alive();
++	mcupm_do_timesync();
++	INIT_DELAYED_WORK(&mc.state_work, mcupm_state_work);
++	schedule_delayed_work(&mc.state_work, msecs_to_jiffies(500));
++	return 0;
++}
++
++static void mcupm_init_remove(struct platform_device *pdev)
++{
++	cancel_delayed_work_sync(&mc.state_work);
++	mc.dev = NULL;
++}
++
++static const struct of_device_id mcupm_of_match[] = {
++	{ .compatible = "mediatek,mt8196-mcupm" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, mcupm_of_match);
++
++static struct platform_driver mcupm_driver = {
++	.probe = mcupm_init_probe,
++	.remove = mcupm_init_remove,
++	.driver = {
++		.name = "mtk-mcupm-init",
++		.of_match_table = mcupm_of_match,
++	},
++};
++module_platform_driver(mcupm_driver);
++
++MODULE_LICENSE("GPL");

@@ -1,0 +1,48 @@
+From 222a659ba16cd64995368125bcea848c7eea28eb Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 05/27] drm/mediatek: bypass CCORR until CTM is programmed
+
+---
+ drivers/gpu/drm/mediatek/mtk_disp_ccorr.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+index 81ce82ba6a9f..44dc2be94f63 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+@@ -62,8 +62,9 @@ void mtk_ccorr_config(struct mtk_ddp_comp *comp, unsigned int w,
+ 
+ 	mtk_ddp_write(cmdq_pkt, w << 16 | h, &ccorr->cmdq_reg, ccorr->regs,
+ 		      DISP_CCORR_SIZE);
+-	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN, &ccorr->cmdq_reg, ccorr->regs,
+-		      DISP_CCORR_CFG);
++	/* Match vendor: bypass CCORR until a CTM is explicitly programmed */
++	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN | CCORR_RELAY_MODE | CCORR_GAMMA_OFF,
++		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ }
+ 
+ void mtk_ccorr_start(struct device *dev)
+@@ -91,8 +92,11 @@ void mtk_ccorr_ctm_set(struct device *dev, struct drm_crtc_state *state)
+ 	struct cmdq_pkt *cmdq_pkt = NULL;
+ 	u32 matrix_bits = ccorr->data->matrix_bits;
+ 
+-	if (!blob)
++	if (!blob) {
++		mtk_ddp_write(NULL, CCORR_ENGINE_EN | CCORR_RELAY_MODE | CCORR_GAMMA_OFF,
++			      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ 		return;
++	}
+ 
+ 	ctm = (struct drm_color_ctm *)blob->data;
+ 	input = ctm->matrix;
+@@ -110,6 +114,9 @@ void mtk_ccorr_ctm_set(struct device *dev, struct drm_crtc_state *state)
+ 		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_COEF_3);
+ 	mtk_ddp_write(cmdq_pkt, coeffs[8] << 16,
+ 		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_COEF_4);
++	/* Disable RELAY mode to pass the processed image */
++	mtk_ddp_write(cmdq_pkt, CCORR_ENGINE_EN | CCORR_GAMMA_OFF,
++		      &ccorr->cmdq_reg, ccorr->regs, DISP_CCORR_CFG);
+ }
+ 
+ static int mtk_disp_ccorr_bind(struct device *dev, struct device *master,

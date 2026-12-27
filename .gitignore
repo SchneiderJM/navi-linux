@@ -1,0 +1,32 @@
+# Large / generated / regenerable artifacts (kept out of source history)
+/work/
+/external_artifacts/
+/kernel-navi/
+/Linux-mtk/
+/linux-mtk/
+/linux-mtk-wip/
+/arch-navi/kernel/linux-mtk-wip/
+/arch-navi/arch-rootfs/rootfs/
+/arch-navi/arch-rootfs/rootfs.bootstrap/
+/arch-navi/arch-rootfs/cache/
+/arch-navi/arch-rootfs/.build-tmp.*/
+/arch-navi/arch-rootfs/*.img
+/arch-navi/arch-rootfs/*.btrfs
+/arch-navi/boot/Image-*
+/arch-navi/boot/dtb-sku*.dtb
+/arch-navi/boot/navi-arch.kpart
+/arch-navi/boot/bootpart-*.img
+/arch-navi/boot/initrd/bin/
+/arch-navi/boot/initrd/lib/
+/arch-navi/logs/
+/arch-navi/docs/
+# Never commit secrets (per-unit WiFi PSK / SSH key)
+/arch-navi/overlay/private/
+*.nmconnection
+# Local temporary files
+*.core
+*.pyc
+__pycache__/
+*.img
+*.btrfs
+*.tar.gz

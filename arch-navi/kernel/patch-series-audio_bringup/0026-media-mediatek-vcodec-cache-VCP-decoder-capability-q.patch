@@ -1,0 +1,51 @@
+From 4933338d602ab96d4f47b599bf5667e3f937a743 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Sat, 26 Dec 2026 10:15:41 -0500
+Subject: [PATCH 26/27] media: mediatek: vcodec: cache VCP decoder capability
+ query
+
+The MT8196 VCP firmware does not answer AP_IPIMSG_DEC_QUERY_CAP, so the first decoder open blocks for the 1s IPI timeout and logs a warning; repeated probing by WirePlumber made this occur repeatedly. The query only contributes the optional 8K bit and the driver already falls back to the static format capabilities.
+
+Query once per VCP device and cache the 8K result (zero on timeout), keeping later opens fast and quiet while still honoring firmware that replies.
+
+Signed-off-by: Jason <jasonmschneider@outlook.com>
+---
+ .../mediatek/vcodec/common/mtk_vcodec_fw_vcp.c       | 12 +++++++++---
+ .../mediatek/vcodec/common/mtk_vcodec_fw_vcp.h       |  1 +
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+index 9302d2b1bd78..477bf2685ede 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.c
+@@ -499,9 +499,15 @@ static unsigned int mtk_vcodec_vcp_get_vdec_capa(struct mtk_vcodec_fw *fw)
+ 			 MTK_VDEC_FORMAT_HEVC_FRAME | MTK_VDEC_IS_SUPPORT_10BIT |
+ 			 MTK_VDEC_IS_SUPPORT_EXT;
+ 
+-	if (!mtk_vcodec_vcp_msg_ipi_send(fw, VCP_IPI_LAT_DECODER, &msg,
+-					 sizeof(msg), 0) &&
+-	    (fw->vcp->dec_capability & MTK_VDEC_IS_SUPPORT_8K))
++	if (!fw->vcp->dec_capa_queried) {
++		fw->vcp->dec_capa_queried = true;
++		fw->vcp->dec_capability = 0;
++		if (!mtk_vcodec_vcp_msg_ipi_send(fw, VCP_IPI_LAT_DECODER, &msg,
++						 sizeof(msg), 0))
++			fw->vcp->dec_capability &= MTK_VDEC_IS_SUPPORT_8K;
++	}
++
++	if (fw->vcp->dec_capability & MTK_VDEC_IS_SUPPORT_8K)
+ 		dec_capability |= MTK_VDEC_IS_SUPPORT_8K;
+ 
+ 	return dec_capability;
+diff --git a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
+index e1370cba369f..6c6bed1425cf 100644
+--- a/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
++++ b/drivers/media/platform/mediatek/vcodec/common/mtk_vcodec_fw_vcp.h
+@@ -140,6 +140,7 @@ struct mtk_vcp {
+ 	bool msg_signaled[VCP_IPI_MAX];
+ 	wait_queue_head_t msg_wq[VCP_IPI_MAX];
+ 	u32 dec_capability;
++	bool dec_capa_queried;
+ 
+ 	struct mtk_vcp_ipi_desc ipi_desc[VCP_IPI_MAX];
+ 	int ipi_id_ack[VCP_IPI_MAX];

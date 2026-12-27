@@ -1,0 +1,61 @@
+From d7dc2868396fd45a663a62d1bd5c7e2f5f2059c0 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 02/27] drm/mediatek: fix OVLSYS crossbar mask and route EXDMA
+ to DVO0
+
+---
+ drivers/gpu/drm/mediatek/mtk_drm_systop.c | 26 ++++++++++++++++++++++-
+ 1 file changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_systop.c b/drivers/gpu/drm/mediatek/mtk_drm_systop.c
+index 1ba493279f9a..1843425d8bed 100644
+--- a/drivers/gpu/drm/mediatek/mtk_drm_systop.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_systop.c
+@@ -39,7 +39,14 @@
+ /* CB_CON and BYPASS_MUX_SHADOW */
+ #define TOP_BYPASS_MUX_SHADOW			BIT(0)
+ #define DISP_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(23, 16)
+-#define OVL_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(24, 17)
++/* Vendor default table uses 0xff << 16 for OVLSYS CB_CON as well */
++#define OVL_CROSSBAR_BYPASS_MUX_SHADOW		GENMASK(23, 16)
++
++/* OVL EXDMA output FIFO selection (vendor mtk_mmsys_ddp_fifo_sel) */
++#define MT8196_OVL_EXDMA_ULTRA_SEL0		0x040
++#define MT8196_OVL_EXDMA_PRE_ULTRA_SEL0		0x048
++#define MT8196_OVL_EXDMA_SEL_DVO0		6
++#define MT8196_OVL_EXDMA_SEL_MASK		GENMASK(2, 0)
+ 
+ /**
+  * enum mtk_drm_sys_top_regidx - Register index for DispSYS/OVLSYS Top
+@@ -95,6 +102,7 @@ struct mtk_drm_sys_top {
+ };
+ 
+ static const struct of_device_id mtk_drm_sys_top_of_ids[];
++static const u16 mtk_drm_ovlsys_top_regs_mt8196[SYS_CFG_REG_MAX];
+ 
+ static void mtk_sys_top_update_bits(struct mtk_drm_sys_top *priv, u16 offset,
+ 				    u32 mask, u32 val)
+@@ -153,6 +161,22 @@ static void mtk_sys_top_config(struct device *dev)
+ 			writel(pdata->frame_done_sel[i], priv->base + reg_off);
+ 		}
+ 	}
++
++	/* OVLSYS: route EXDMA output FIFOs to this board's DVO0 output */
++	if (regs == mtk_drm_ovlsys_top_regs_mt8196) {
++		for (unsigned int idx = 2; idx <= 9; idx++) {
++			unsigned int shift = (idx * 4) % 32;
++			u16 word = (idx * 4) / 32 * 4;
++			u32 mask = MT8196_OVL_EXDMA_SEL_MASK << shift;
++
++			mtk_sys_top_update_bits(priv,
++				MT8196_OVL_EXDMA_ULTRA_SEL0 + word, mask,
++				MT8196_OVL_EXDMA_SEL_DVO0 << shift);
++			mtk_sys_top_update_bits(priv,
++				MT8196_OVL_EXDMA_PRE_ULTRA_SEL0 + word, mask,
++				MT8196_OVL_EXDMA_SEL_DVO0 << shift);
++		}
++	}
+ }
+ 
+ int mtk_sys_top_clk_enable(struct mtk_ddp_comp *comp)

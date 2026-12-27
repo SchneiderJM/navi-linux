@@ -1,0 +1,23 @@
+name=wip95
+date_utc=2026-12-26T17:45:07Z
+kernel_release=7.3.0-rc5-next-20260928+
+git_head=2536fc4603c55f69e61f3e967380afa4a843b0fe
+git_base_ref=f767ef494187f094c484e73756e1e54b49d86a6d
+git_diff_sha256=5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854
+base_image=/path/to/navi_linux/work/navi-debian-provisioned-base.img
+base_image_sha256=e75ac1ab205c43643a93b277ad28e3ab2e3d037f8364c1fabf3618f2ca1bbfbd
+bootpart_base=/path/to/navi_linux/work/bootpart-display17.img
+bootpart_base_sha256=799069e6d44fca158d5e4bc6c729ae2d257c2936720abfd7d072ac7651a258d5
+--- artifacts ---
+292e879764910efcf44e75c4254ef9210df3cb904e6d417c943f4f2b48478096  /path/to/navi_linux/work/fit-wip95/Image
+3e6a591995f42652c0500ef6ccbd0deb734b424b6c1b7a348e95c95ae54ff6ee  /path/to/navi_linux/work/fit-wip95/Image.lzma
+74be4946955b100dee6e65f60b9ae049cb9d69a8f7e2e4efbd7cc6b9dde2463c  /path/to/navi_linux/work/fit-wip95/dtb-sku0.dtb
+f8e10483fe0ab6b668e859983c3d19fa9b63c58d87eed53d5ffc1288ecb7ad42  /path/to/navi_linux/work/fit-wip95/dtb-sku1.dtb
+5107f351452511e0425273712bf85a85d8d503040fcdf1a79866560bea95d375  /path/to/navi_linux/work/fit-wip95/dtb-sku2.dtb
+28bbf25e7acf738eae43d3ad000786e46409a432102737cf1e9934cf71bf11a2  /path/to/navi_linux/work/fit-wip95/dtb-sku5.dtb
+c86083be140f8fff978861ba500d7c8e6aff76052b9efe65b39f7fb43a05816e  /path/to/navi_linux/work/fit-wip95/navi-debug-initrd.img.xz
+a4afb65fe6bcb9594db4990887b54c0f431ba30b3aee7678a966fef4752d845d  /path/to/navi_linux/work/fit-wip95/navi-debug.kpart
+627c3e36ad7a4610a74904eb9e7153be93cffcf483f25520e21a516f26ab65f8  /path/to/navi_linux/work/bootpart-wip95.img
+5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5  /path/to/navi_linux/work/navi-debian-wip95.img
+--- kernel Image md5 ---
+835d4c959257bcbb66d812d9c62ee00f  /path/to/navi_linux/work/fit-wip95/Image

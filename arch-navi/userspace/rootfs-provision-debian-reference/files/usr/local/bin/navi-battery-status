@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 /usr/local/lib/navi-battery/ec_charge.py status "$@"

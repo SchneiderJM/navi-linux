@@ -1,0 +1,33 @@
+From b7e61022ce591bbab2303ead3ef410e47393e174 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Thu, 24 Dec 2026 10:45:51 -0500
+Subject: [PATCH 09/27] irqchip: mtk-vdisp: enable AO module interrupt merge
+
+---
+ drivers/irqchip/irq-mtk-vdisp.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/irqchip/irq-mtk-vdisp.c b/drivers/irqchip/irq-mtk-vdisp.c
+index 7c375b29bd22..f83106c5be20 100644
+--- a/drivers/irqchip/irq-mtk-vdisp.c
++++ b/drivers/irqchip/irq-mtk-vdisp.c
+@@ -274,7 +274,8 @@ static void irq_mtk_vdisp_resume(void *data)
+ 	}
+ 
+ 	/* Enable dispatching interrupts to the CPU */
+-	writel(VDISP_AO_CPU_INT_EN, mtk_vdisp->base + REG_VDISP_AO_INT_EN);
++	writel(VDISP_AO_CPU_INT_EN | VDISP_AO_MODULE_INT_MERGE,
++	       mtk_vdisp->base + REG_VDISP_AO_INT_EN);
+ }
+ 
+ static const struct syscore_ops irq_mtk_vdisp_syscore_ops = {
+@@ -362,7 +363,8 @@ static int irq_mtk_vdisp_probe_common(struct platform_device *pdev, struct devic
+ 		return ret;
+ 
+ 	/* All done - start the crossbar now! */
+-	writel(VDISP_AO_CPU_INT_EN, vdisp->base + REG_VDISP_AO_INT_EN);
++	writel(VDISP_AO_CPU_INT_EN | VDISP_AO_MODULE_INT_MERGE,
++	       vdisp->base + REG_VDISP_AO_INT_EN);
+ 
+ 	register_syscore(&irq_mtk_vdisp_syscore);
+ 

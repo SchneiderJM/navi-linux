@@ -1,0 +1,134 @@
+# Collabora Dev-Ready audit for Navi (MT8196)
+
+Scope: per-row audit of the upstream Collabora status table
+(`collabora_status.md`) against actual Navi hardware/software state. Historical
+audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
+
+## Current status (branch audio_bringup; wip95 validated; Arch+KDE built; 2026-12-27)
+
+- **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 31 files
+  (27 C/header/Makefile/Kconfig + 4 DTS) = **27 logical commits** on local
+  branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 fingerprint
+  DT); full diff sha256 `5f815cb94ec94876...`; see `KERNEL_PATCHES.md`.
+- **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
+  battery service 78/82/media tools/VCP rootfs firmware + desktop login; logs
+  `work/logs-wip95-fullflash-validation/`; manifest `work/builds/wip95/`).
+  **wip93 previous full-flash-validated 2026-12-26** (fresh cold flash:
+  boot/VPD cache/media/camera/FP raw/EC ALS/charge sustainer/s2idle; logs
+  `work/logs-wip93-fresh-validation/`; manifest `work/builds/wip93/`); wip88
+  previous full-flash-validated (VPD calibration/safe boot + speaker+DMIC
+  audio; `work/logs-wip88-fullflash-test/`); wip84 earlier full-flash validated
+  (Sway/Mesa base). wip89 PipeWire/WirePlumber + UCM + Sway volume keys
+  live-tested. Rootfs base `work/navi-debian-provisioned-base.img`
+  sha256 `81c353c2...`; snapshot `work/rootfs-snapshot-wip89.btrfs`; minimal
+  ~3.3 MB initrd (+ TAS2563/VCP firmware).
+- **Result (31 rows): 27 working, 3 hardware N/A, 1 hardware-blocked/N/A.**
+  - **Working (27):** Basic boot, Bluetooth, Clocks, CPUFreq, Disp DSI Video
+    (DSI0 -> ANX7625 left external DP path), Disp eDP/DP (internal eDP + left
+    USB-C0 test bars; external DP resume retest pending dock), Disp PWM, DVFS,
+    UART DMA, GPU, I2C, SPI, IOMMU, PCI-Express, XSPHY, Pinctrl, SPMI Bus,
+    Power Domains, GP PWM, Regulator, RTC, Thermal, UART, USB Host, Watchdog,
+    UFS, Wifi.
+  - **Hardware N/A (3):** Disp HDMI (no onboard HDMI; dock HDMI/DP via USB-C
+    DP-altmode), Ethernet (no onboard Ethernet; dock USB Ethernet worked
+    wip39), SDcard (no microSD slot; `&mmc1` not enabled).
+  - **Hardware-blocked/N/A (1):** USB Gadget (MTU3) — driver mainlined in 7.3
+    and Collabora marks Rauru/Navi family Dev-Ready, but Navi external USB
+    ports (USB-C0/C1/USB-A0/BT) are downstream of onboard Parade PS5511 hub
+    (`1da0:5511/55a1`, "NAVI_V1.1.7.3") on `ssusb0`; `ssusb1` is the internal
+    camera. Vendor/ChromeOS DT and live topology confirm; ChromeOS FDT has no
+    `usb-role-switch`/gadget graph; `/sys/class/udc` empty. No exposed direct
+    DRD/role-switch port without hardware change; forcing `ssusb1` peripheral
+    would only test the driver on the internal camera port.
+- **Beyond Collabora table:** Elan ekth3000 trackpad (i2c0 `0x15`, 150 ms
+  power-up delay) and Goodix GT7986U touchscreen (i2c2 `0x14`, MT6373 OCP IRQ
+  fix) work; internal keyboard/backlight work; dock RTL8153 Ethernet/DHCP and
+  PD worked wip39; minimal Sway compositor works on eDP-1. Audio hardware
+  paths work on `audio_bringup`: speakers (quad TAS2563), headphones (RT5682S),
+  DMIC and headset mic capture, jack detection, and playback/capture after
+  s2idle, validated with manual low-gain ALSA mixer setup + TAS2563 firmware;
+  factory per-unit calibration from read-only ChromeOS VPD (`dsm_calib_*`) is
+  applied by `navi-audio-init.service` together with safe muted boot defaults,
+  with `navi-audio-status` reporting `per-unit-vpd` vs `safe-defaults`
+  (no new codec/AFE driver code; only a machine-driver cleanup commit).
+  wip89 adds PipeWire/WirePlumber + Navi UCM2 profile (Speaker 4ch, Headphones,
+  DMIC, headset mic) with fixed conservative hardware ceilings (Speaker 160,
+  DAC1 60), software volume default 0.40, Sway `wpctl` volume/mute keys capped
+  at 100%; live-tested 660 Hz/4 kHz speaker+DMIC, `aplay`/`paplay`, s2idle,
+  reboot auto-start. Headphone/headset physical retest with PipeWire and BT
+  audio profiles still open (unplugged). wip90–wip91 add MT8196 JPEG/video
+  codec hardware: live-validated JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP
+  idle release fixes s2idle and cached query stops repeat timeouts. Open:
+  HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend logs a
+  non-fatal handshake timeout. Camera UVC capture works (wip92/93), fingerprint
+  MCU detected with raw `/dev/cros_fp` (no enrolment driver), EC ALS IIO works
+  (RGB sensor needs backport), EC `EC_CMD_CHARGE_CONTROL` v3 sustainer
+  verified (ChromeOS 80/80 persisted; SET 58/58 -> Discharging on AC, restore
+  80/80 -> Charging) and **userspace boot service implemented/tested**
+  (`navi-battery-charge-limit.service`, default 78/82 hysteresis, at-threshold
+  IDLE 0 uA on AC; no standard Linux sysfs; docs `BATTERY_CHARGE_LIMIT.md`). wip93 fresh
+  full-flash validated; Debian Sway+Xwayland login validated; Arch KDE
+  Plasma image built/offline-verified (hardware boot pending).
+- **Audio note (not a Collabora row):** no Collabora audio column; hardware
+  bring-up was done as DT + firmware + VPD per-unit calibration + safe
+  defaults + PipeWire/UCM userspace on branch `audio_bringup` / wip87–wip89;
+  see `NAVI_BRINGUP.md`, `work/logs-wip87-audio/notes.md`,
+  `work/logs-wip87-audio/chromeos-parity/notes.md`,
+  `work/logs-wip89-audio-userspace/notes.md`.
+- **Media note (not a Collabora row):** Collabora lists JPEG/Video
+  encoder/decoder as "Sent" upstream; our tree already has the GENIO/FROMLIST
+  driver stack and MT8196 DT nodes. Navi enablement + validation: commits
+  #24–#26, logs `work/logs-wip90-media/notes.md`; HEVC encode open. Camera UVC,
+  fingerprint MCU DT (#27) and EC light sensor validation are also in
+  `work/logs-wip90-media/` (fingerprint enrolment and EC RGB IIO remain open).
+- **Suspend note (not a Collabora row):** s2idle-only; production
+  `systemctl suspend` works, lid-close/wake validated wip80; 30-min soak
+  0.72 Wh / ~1.43 W average. See `SUSPEND_RESEARCH.md`.
+- **Intentional limitation:** right USB-C1 native DisplayPort disabled; left
+  USB-C0 via DSI0 -> ANX7625 is the supported external display path.
+
+## Per-item evidence
+
+| Feature | Claim | Navi result | Evidence / notes |
+|---|---|---|---|
+| Basic boot | Dev-Ready | Working | Debian multi-user console reached; SSH/WiFi/input active |
+| Bluetooth | Dev-Ready | Working | MT7925 BT firmware loaded, hci0 up errors=0; firmware synced (wip81+); clean across suspend cycles |
+| Clocks | Dev-Ready | Working | clk_summary populated; all subsystems clocked |
+| CPUFreq | Dev-Ready | Working | mtk-cpufreq-hw; policies 0/4/7, ~339 MHz–3.626 GHz |
+| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; right native DP disabled |
+| Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars; external DP resume pending dock retest |
+| Disp - HDMI | Dev-Ready | N/A (hardware) | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode |
+| Disp - PWM | Dev-Ready | Working | GP PWM controllers registered; panel backlight via eDP AUX |
+| DVFS | Dev-Ready | Working | cpufreq + UFS devfreq + GPU devfreq + regulators |
+| UART DMA | Dev-Ready | Working | mt8196-uart ttyS0/ttyS1 with APDMA; serial console active |
+| Ethernet | Dev-Ready | N/A onboard; dock working | No onboard GMAC; dock RTL8153 (`0bda:8153`) link 1000 Mb/s + DHCP on wip39 |
+| GPU | Dev-Ready | Working | panthor bound Mali-G925-Immortalis, arch13.8 firmware, devfreq; Mesa 26.1.6 backports in wip83/wip84 base render headlessly (Mesa 26.1.6 reports Mali-G725 MC11/Panfrost; Mesa 26.3.3 trial reported corrected Mali-G925-Immortalis MC11; glmark2 full benchmark + custom GLES/FBO/readback pass, kmscube works; glmark2 validation failures scene-specific); minimal Sway compositor baked into wip84 and tested on eDP-1 |
+| I2C | Dev-Ready | Working | i2c-mt65xx active; Elan trackpad i2c0 0x15 and Goodix i2c2 0x14 work |
+| SPI | Dev-Ready | Working | spi0 cros_ec + spi1 NOR; stability boot clean; historical wip14 cros-ec timeout plus one transient boot timeout in wip84 full-flash test (no recurrence) |
+| IOMMU | Dev-Ready | Working | arm-smmu-v3 active; display/GCE/vcp/MDP groups |
+| PCI-Express | Dev-Ready | Working | pcie0 host bridge + WiFi endpoint 14c3:7925 bound to mt7925e |
+| XSPHY | Dev-Ready | Working | USB2/3 PHYs active; USB host/camera/hub/BT/mass storage enumerated |
+| Pinctrl | Dev-Ready | Working | pinmux active; panel/keyboard/UFS/WiFi/input functional |
+| SPMI Bus | Dev-Ready | Working | SPMI arbiter + MT6363/MT6373/MT6685/MT6316 PMICs, regulators/RTC |
+| Power Domains | Dev-Ready | Working | genpd domains for display/mm/gpu/ufs/audio/camera |
+| GP PWM | Dev-Ready | Working | both GP PWM controllers registered |
+| Regulator | Dev-Ready | Working | ~80 regulators; rails enabled/disabled as expected |
+| RTC | Dev-Ready | Working | rtc-mt6685 rtc0; RTC alarm wake validated |
+| Thermal | Dev-Ready | Working | 25 thermal zones/trips/cooling devices; LVTS sensors active |
+| UART | Dev-Ready | Working | ttyS0/ttyS1 probe; serial console active |
+| USB Host | Dev-Ready | Working | xhci-mtk buses 1/2/3; hub/camera/BT/rootfs USB enumerated |
+| USB Gadget (MTU3) | 7.3 | Hardware-blocked/N/A | External ports behind PS5511 hub on ssusb0; ssusb1 internal camera; no direct DRD port |
+| Watchdog | Dev-Ready | Working | watchdog0 mtk-wdt + watchdog1 softdog; /dev/watchdog* present |
+| SDcard | Dev-Ready | N/A (hardware) | No microSD slot; `&mmc1` disabled |
+| UFS | Dev-Ready | Working | ufshci 16810000; internal 256G UFS enumerated |
+| Wifi | Dev-Ready | Working | mt7925e firmware loaded; wlp1s0; DHCP/SSH working |
+
+## Notes
+
+- The upstream Collabora table is preserved in `collabora_status.md`; this file
+  is the Navi-specific audit. Collabora's status table has no suspend/resume
+  row; do not claim suspend is Collabora-validated.
+- Right USB-C1 native DisplayPort is intentionally disabled; left USB-C0 via
+  DSI0 -> ANX7625 is the supported path. ANX7625 `analogix,audio-enable` and
+  `I2SOUT3_BE` link are now in the Navi audio DT, but dock DP audio is not yet
+  tested.

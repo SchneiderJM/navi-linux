@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Show whether Navi audio booted with per-unit VPD calibration or safe defaults."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+STATUS_DEFAULT = "/run/navi-audio/status.json"
+
+
+def main() -> int:
+    path = Path(os.environ.get("NAVI_AUDIO_STATUS_PATH", STATUS_DEFAULT))
+    try:
+        status = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"navi-audio-status: no status file at {path}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"navi-audio-status: cannot read {path}: {e}", file=sys.stderr)
+        return 1
+
+    if "--json" in sys.argv[1:]:
+        print(json.dumps(status, indent=2, sort_keys=True))
+    elif "--short" in sys.argv[1:]:
+        print(status.get("mode", "error"))
+    else:
+        print(f"mode: {status.get('mode', 'error')}")
+        print(f"source: {status.get('source', 'none')}")
+        print(f"reason: {status.get('reason', '')}")
+        print(f"vpd_present: {status.get('vpd_present')}")
+        print(f"vpd_read_this_boot: {status.get('vpd_read_this_boot')}")
+        print(f"cache_path: {status.get('cache_path')}")
+        print(f"cache_valid: {status.get('cache_valid')}")
+        print(f"package_sha256: {status.get('package_sha256')}")
+        print(f"control_written: {status.get('control_written')}")
+        print(f"control_verified: {status.get('control_verified')}")
+        print(
+            "selected: program={program} profile={profile} config={config}".format(
+                **{k: status.get(k) for k in ("program", "profile", "config")}
+            )
+        )
+        print(f"outputs: {status.get('outputs')}")
+        print(f"timestamp: {status.get('timestamp')}")
+
+    mode = status.get("mode")
+    if mode == "per-unit-vpd":
+        return 0
+    if mode == "safe-defaults":
+        return 10
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
