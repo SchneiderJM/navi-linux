@@ -29,7 +29,7 @@ appears.
    build Arch images with `arch-navi/arch-rootfs/build-arch-image.sh`.**
    Debian manifests record the full source diff relative to `git_base_ref` in
    `work/builds/<tag>/kernel-source.patch` plus hashes/`git_head`. Arch builds
-   assert all 97 Navi-required config symbols are built-in `=y` via
+   assert all 100 Navi-required config symbols are built-in `=y` via
    `arch-navi/tools/check-navi-config.sh` (no module tree is shipped) and write
    `arch-navi/arch-rootfs/navi-arch-manifest.env`.
 5. **On a kernel update, unwind logical commits one by one.** Check whether an

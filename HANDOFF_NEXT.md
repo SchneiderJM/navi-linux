@@ -9,7 +9,7 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
   `7.3.0-rc5-next-20260928+`; diff sha256
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
   Standalone self-contained git copy at `arch-navi/kernel/linux-mtk-wip/`
-  (verified synced). Config assertion: all 97 Navi-required symbols are built-in
+  (verified synced). Config assertion: all 100 Navi-required symbols are built-in
   (`arch-navi/tools/check-navi-config.sh`); no module tree is shipped.
   Patch inventory/upstream table: `KERNEL_PATCHES.md`,
   `arch-navi/kernel/UPSTREAM_STATUS.md`.

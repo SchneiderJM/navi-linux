@@ -67,11 +67,13 @@ manifest/checksums. Preflight/verify now assert these attributes too (without
 them depthcharge reports "no valid image found").
 
 **Kernel modules policy:** `kernel.config-wip95` has `CONFIG_MODULES=y` with
-~1,083 `=m` symbols, but the Arch image ships no module tree. All
+~1,080 `=m` symbols, but the Arch image ships no module tree. All
 Navi-required drivers are asserted `=y` by
-`arch-navi/tools/check-navi-config.sh` (97 symbols). If any required driver
-becomes modular or an out-of-tree module is needed, build/install modules and
-extend the initramfs before use; do not silently rely on `modprobe`.
+`arch-navi/tools/check-navi-config.sh` (**100 symbols**, including the cleanup
+`CONFIG_FUSE_FS=y`, `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y`). If any required
+driver becomes modular or an out-of-tree module is needed, build/install
+modules and extend the initramfs before use; do not silently rely on
+`modprobe`.
 
 ## What is installed
 

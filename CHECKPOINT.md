@@ -14,7 +14,7 @@ under `arch-navi/`.
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/` (now a
   standalone clone, no parent worktree dependency). Config assertion
-  `arch-navi/tools/check-navi-config.sh` passes (97 Navi-required built-ins).
+  `arch-navi/tools/check-navi-config.sh` passes (100 Navi-required built-ins).
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36ad7a4610a74904eb9e7153be93cffcf483f25520e21a516f26ab65f8`;
@@ -61,7 +61,7 @@ under `arch-navi/`.
   reference-only now; canonical shared Navi overlay is `arch-navi/overlay/`.
 - Pruned 2026-12-27: obsolete top-level `navi-debian-linux73.img` /
   `navi-debug-linux73.img`, old core dump, stale 9.5 GiB build tree
-  (`work/navi-kbuild/`, removed; reclaimed ~17 GiB before Arch rebuild).
+  (removed; reclaimed ~17 GiB before Arch rebuild).
   Self-contained cache tarball moved to `arch-navi/arch-rootfs/cache/` with
   sha256.
 

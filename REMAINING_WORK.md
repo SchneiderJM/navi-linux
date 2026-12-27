@@ -344,7 +344,7 @@ in this section is considered complete or signed off.
   Validated live: first boot source `chromeos-vpd`, reboot source `cache`,
   post-reboot silent 4-channel playback readback matched VPD for all 4 amps; no
   TAS errors; conservative state restored. Generic base refreshed
-  (`work/rootfs-snapshot-wip88.btrfs`, excludes `/var/lib/navi-audio`); **wip88
+  (then-wip88 snapshot, pruned per `CHECKPOINT.md`; excludes `/var/lib/navi-audio`); **wip88
   full-flash validated**: first boot source `chromeos-vpd`, cache generated;
   second boot source `cache`; 29G/26G free, 0 failed units; speaker+DMIC beep
   capture clear on both boots; RTC s2idle `success=1 fail=0` with audio state
@@ -384,7 +384,7 @@ in this section is considered complete or signed off.
   headset physical tests skipped (not plugged). Logs
   `work/logs-wip88-fullflash-test/`.
 - [x] **Full from-scratch flash validation of wip83**
-  (`work/navi-debian-wip83.img`): flashed to USB, cold boot + auto-grow to
+  (then-wip83 image, binary pruned per `CHECKPOINT.md`): flashed to USB, cold boot + auto-grow to
   29G/26G free + clean Bluetooth + Mesa 26.1.6 renderer/glmark2 + RTC s2idle
   wake validated; logs `work/logs-wip83-fullflash-test/`.
 - [x] **MT7925 firmware sync** between initrd and rootfs: provisioning payload

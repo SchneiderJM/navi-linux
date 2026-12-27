@@ -2,8 +2,8 @@
 
 Scope: current-state reference for the Navi (Google Navi SKU5, MediaTek
 MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; the active
-next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (image
-built, offline-verified, and hardware-booted/validated 2026-12-27). Historical journals
+next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (validated
+build hardware-booted 2026-12-27; cleanup rebuild pending reflash validation). Historical journals
 are archived under `work/archive/`; Debian checkpoint/pruning summary is
 `CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
 
@@ -17,7 +17,7 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   Patch series: `work/patch-series-audio_bringup/` and
   `arch-navi/kernel/patch-series-audio_bringup/` (27 patches); upstream
   classification/tracking: `arch-navi/kernel/UPSTREAM_STATUS.md`.
-  Config assertion: `arch-navi/tools/check-navi-config.sh` (97 Navi-required
+  Config assertion: `arch-navi/tools/check-navi-config.sh` (100 Navi-required
   symbols built-in `=y`; no module tree is shipped).
 - **Latest full-flash-validated Debian image: wip95** (2026-12-26;
   `work/navi-debian-wip95.img` sha256
@@ -36,7 +36,7 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   `CHECKPOINT.md` (manifests/logs retained).
 - **Arch Linux ARM + KDE Plasma image (built 2026-12-27, offline preflight
   passed, hardware-booted/validated 2026-12-27):** `arch-navi/arch-rootfs/navi-arch-kde.img`
-  sha256 `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`,
+  sha256 `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`,
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`, details/credentials
   `arch-navi/ARCH_KDE.md`. Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
   plasmalogin, NetworkManager only (networkd disabled), PipeWire, canonical

@@ -1,10 +1,12 @@
 # Arch Navi workspace (self-contained)
 
 Active workspace for the Arch Linux ARM + KDE Plasma phase, while the parent
-project keeps the validated Debian wip95 checkpoint/fallback. Arch image is
-**built, offline-verified, and hardware-booted/validated 2026-12-27** (Plasma
+project keeps the validated Debian wip95 checkpoint/fallback. The prior Arch
+image (`3a4ba671...`) was **hardware-booted/validated 2026-12-27** (Plasma
 Wayland login + Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety
-defaults, battery service, automatic idle s2idle `success=1 fail=0`).
+defaults, battery service, automatic idle s2idle `success=1 fail=0`). Current
+cleanup rebuild (`c8381f47...`) adds built-in FUSE/CUSE/overlayfs + modules-load
+masks and is **pending reflash validation**.
 
 ## Layout
 
@@ -47,7 +49,7 @@ defaults, battery service, automatic idle s2idle `success=1 fail=0`).
 - `userspace/` — Debian provisioning reference (all reusable configs) and
   portable `media-tests/` Python probes; keep as reference/archive.
 - `tools/`:
-  - `check-navi-config.sh` — assert 97 Navi-required kernel symbols are `=y`
+  - `check-navi-config.sh` — assert 100 Navi-required kernel symbols are `=y`
   - `check-kernel.sh` — kernel tree/branch/diff/config/patch-series/upstream
     table sync check
   - `check-docs.sh` — top-level docs ↔ `arch-navi/docs` sync + stale-term checks

@@ -37,9 +37,10 @@ Never silently discard history. Before large rewrites:
 
 ```sh
 mkdir -p work/archive/docs-<tag>
-cp -a NAVI_BRINGUP.md REMAINING_WORK.md SUSPEND_RESEARCH.md \
-      DISPLAY_BRINGUP.md COLLABORA_STATUS_AUDIT.md KERNEL_PATCHES.md \
-      collabora_status.md work/archive/docs-<tag>/
+mkdir -p work/archive/docs-<tag>/arch-navi work/archive/docs-<tag>/overlay
+cp -a *.md daily_driver_readiness.html work/archive/docs-<tag>/
+cp -a arch-navi/ARCH_KDE.md arch-navi/README.md work/archive/docs-<tag>/arch-navi/
+cp -a arch-navi/overlay/README.md work/archive/docs-<tag>/overlay/
 ```
 
 Also archive superseded patch splits/initrd scripts in `work/archive/`.
@@ -63,7 +64,12 @@ Collect the authoritative state before writing:
 - Device/current behavior: use existing logs (`work/logs-*`) and only run
   hardware checks if needed. Do not infer current behavior from old wip logs.
 - Check build/provisioning scripts (`work/build-navi-image.sh`,
-  `work/rootfs-provision/`) for changed defaults/workflow.
+  `work/rootfs-provision/`, `arch-navi/arch-rootfs/build-arch-image.sh`,
+  `arch-navi/overlay/`) for changed defaults/workflow.
+- Check current image/config hashes and required-builtins count against
+  `arch-navi/arch-rootfs/navi-arch-manifest.env`,
+  `arch-navi/kernel/kernel.config-wip95` and
+  `arch-navi/tools/check-navi-config.sh`.
 
 Record a short current-truth list: branch/commits/diff sha, latest image
 hashes, rootfs base, working features, hardware N/A/blocked items, suspend

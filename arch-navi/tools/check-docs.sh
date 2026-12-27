@@ -39,6 +39,7 @@ STALE=(
   'work/navi-debian-wip84.img' 'work/navi-debian-wip88.img'
   'work/navi-debian-wip93.img' 'work/navi-debian-wip80.img'
   'hardware boot pending' 'NOT YET HARDWARE-BOOTED' 'not yet hardware-booted'
+  '97 Navi-required' '97 symbols' '~1,083' '1,083 `=m`'
 )
 for term in "${STALE[@]}"; do
   if grep -nF -- "$term" "$PROJECT"/*.md >/tmp/navi-doc-stale-hit 2>/dev/null; then
@@ -66,5 +67,6 @@ if [ -f "$ROOT/arch-rootfs/navi-arch-manifest.env" ]; then
   grep -qF "$actual" "$ROOT/ARCH_KDE.md" || { echo "FAIL ARCH_KDE.md missing current image sha256"; FAIL=1; }
   grep -qF "$actual" "$PROJECT/CHECKPOINT.md" || { echo "FAIL CHECKPOINT.md missing current image sha256"; FAIL=1; }
   grep -qF "$actual" "$PROJECT/HANDOFF_NEXT.md" || { echo "FAIL HANDOFF_NEXT.md missing current image sha256"; FAIL=1; }
+  grep -qF "$actual" "$PROJECT/NAVI_BRINGUP.md" || { echo "FAIL NAVI_BRINGUP.md missing current image sha256"; FAIL=1; }
 fi
 if [ "$FAIL" -eq 0 ]; then echo "OK: docs mirror synced, no stale terms, current artifact refs/hashes valid."; else exit 1; fi

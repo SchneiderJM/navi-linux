@@ -5,7 +5,8 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
 > caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 27
 > commits; **Debian wip95 full-flash validated 2026-12-26**; **Arch ARM + KDE
-> Plasma image built/offline-verified and hardware-validated 2026-12-27**):
+> Plasma image built/offline-verified and hardware-validated 2026-12-27;
+> cleanup rebuild `c8381f47...` pending reflash validation**):
 > 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
