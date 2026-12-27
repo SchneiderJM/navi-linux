@@ -11,8 +11,8 @@ policy, and validation. Historical failure trails are archived in
   Real s2idle resume re-enables eDP (wip73/wip74/wip75/wip78/wip80).
 - **Left USB-C0 external DP works** via DSI0 -> ANX7625 bridge -> DP
   (validated with RGB/white test bars; Debian wip95 Sway+foot+Xwayland login
-  validated; Arch KDE Plasma image built/offline-verified, hardware boot
-  pending). ANX7625 `analogix,audio-enable` and
+  validated; Arch KDE Plasma image hardware-validated 2026-12-27 (eDP-1
+  1920x1200, scale 1.3, Xwayland verified).) ANX7625 `analogix,audio-enable` and
   `I2SOUT3_BE`/`TDM_DPTX_BE` are now present in the Navi audio DT; external DP
   audio is not yet validated and **external DP resume/replug after real s2idle
   is pending retest** with dock+monitor (dock unavailable; earlier wip41

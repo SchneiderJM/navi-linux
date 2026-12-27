@@ -4,7 +4,7 @@ Scope: current suspend implementation, required patches, validation, lid
 behavior, and remaining issues. Historical investigation journals are archived
 in `work/archive/docs-wip80/SUSPEND_RESEARCH.md`.
 
-## Current status (branch audio_bringup; suspend validated through wip95, 2026-12-26; Arch+KDE image built offline, not yet hardware-booted)
+## Current status (branch audio_bringup; suspend validated through wip95 and Arch+KDE, 2026-12-27)
 
 - **s2idle suspend/resume works on mainline**; production `systemctl suspend`
   is enabled (no `systemd.mask=suspend.target`).
@@ -157,8 +157,12 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   boot `source=cache` validated.
 - wip95 fresh full-flash (2026-12-26): s2idle `success=1 fail=0` alongside
   desktop login/battery/media/camera/EC checks; logs
-  `work/logs-wip95-fullflash-validation/notes.md`. Arch+KDE image uses the
-  same kernel/initrd; hardware s2idle validation pending.
+  `work/logs-wip95-fullflash-validation/notes.md`. Arch+KDE hardware validation
+  2026-12-27: automatic idle s2idle suspend at 18:16 UTC, resume 19:50 UTC
+  (~1 h 33 min), `suspend_stats success=1 fail=0`, post-resume navi-smoke
+  FAIL=0/WARN=0, devices/WiFi/audio/VCP preserved; logs
+  `arch-navi/logs/arch-first-boot-validation/`. Non-fatal VCP suspend timeout
+  warning still logged; post-resume lockscreen behavior needs confirmation.
 - wip93 camera/fingerprint/EC (live kernel swap earlier): RTC s2idle after UVC camera + fingerprint MCU +
   EC sensor boot succeeded (`success=1 fail=0`), camera `/dev/video5`,
   `/dev/cros_fp`, VCP and EC light survived; post-resume UVC capture returned

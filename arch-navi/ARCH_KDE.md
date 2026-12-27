@@ -1,7 +1,10 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **built and offline-verified 2026-12-27; NOT YET HARDWARE-BOOTED.**
-Debian wip95 remains the known-good fallback in the parent `work/` tree.
+Status: **built, offline-verified, and hardware-booted/validated 2026-12-27.**
+First boot, KDE Plasma Wayland login, Xwayland, camera/JPEG/VCP, network, audio
+safety defaults, grow-rootfs, and an automatic idle s2idle suspend/resume cycle
+all passed. Debian wip95 remains the known-good Debian fallback in the parent
+`work/` tree.
 
 ## Artifacts (current build)
 
@@ -145,26 +148,46 @@ image, verifies full readback, moves backup GPT, and grows partition 4 to the
 device end. First boot mounts `rootpart`/`bootpart` by label and
 `navi-grow-rootfs.service` expands the btrfs filesystem.
 
-## Validation status / first-boot checklist
+## Validation status / hardware validation 2026-12-27
 
 Offline preflight passes: artifact hashes/sizes, btrfs check, kpart vboot
-verify, bootpart e2fsck, image embedded payload hashes, firmware sync across
-canonical/initrd/rootfs, kernel config assertions and 27-commit tree/patch
-sync, rootfs chroot service/config checks, docs checks.
+verify, bootpart e2fsck, image embedded payload hashes, ChromeOS GPT vboot
+attributes, firmware sync across canonical/initrd/rootfs, kernel config
+assertions and 27-commit tree/patch sync, rootfs chroot service/config checks,
+docs checks.
 
-**Hardware boot not yet validated.** First boot should verify:
-- 0 failed systemd units; `navi-grow-rootfs` expanded `/` to full partition;
-  `systemd-networkd` inactive; NetworkManager active
-- `plasmalogin` login screen on eDP; login `linux`/`changeme` → Plasma Wayland
-  + KWin (and Xwayland apps)
-- WiFi via NetworkManager profile; SSH; Bluetooth
-- `navi-smoke` (safe, read-only); optionally `navi-smoke --suspend`
-- audio: `navi-audio-status`, PipeWire sinks/sources, UCM ceilings preserved
-  (never raise volume without explicit approval; audio production gates remain
-  deferred)
-- battery: `navi-battery-status` shows 78/82 history/EC state
-- camera `/dev/video*`, media codecs/VCP, raw `/dev/cros_fp`, EC ALS
-- first-boot VPD cache created, second boot uses cache.
+**Hardware validation passed 2026-12-27** (logs in
+`arch-navi/logs/arch-first-boot-validation/`):
+- SSH reachable at `<device-ip>`; Arch Linux ARM, kernel
+  `7.3.0-rc5-next-20260928+`; 0 failed system units.
+- `navi-grow-rootfs` succeeded: btrfs grew to 28.14 GiB (~24.7 GiB free);
+  `/boot` ext4 mounted.
+- NetworkManager active; systemd-networkd disabled; WiFi `T` connected.
+- `plasmalogin` active; user login `linux`/`changeme` → native Plasma Wayland
+  session (`Desktop=KDE`, `Type=wayland`), plasmashell/KWin/ksmserver/kded6/
+  polkit/powerdevil/portals running; eDP-1 1920×1200@60, scale 1.3.
+- Xwayland verified (`DISPLAY=:0 xdpyinfo` → X.Org 26.1, 1920×1200).
+- Audio: `navi-audio-init` `mode=per-unit-vpd`, `source=chromeos-vpd`, cache
+  created; PipeWire default sink internal speakers at software volume 0.40,
+  default source internal mic; hardware guardrails Speaker Digital Volume 160
+  / DAC1 0 (no playback performed; audio gates remain deferred).
+- Battery service active: EC `mode=0 lower=78 upper=82`, battery reporting
+  works; camera UVC 1280×720 MJPEG capture works (87 KB valid JPEG); VCP
+  running; JPEG hardware encode GStreamer smoke passed; `/dev/cros_fp` and
+  `/dev/cros_ec` present; EC light sensor works; Bluetooth `hci0` powered.
+- **Automatic idle s2idle:** screen locked ~18:11 UTC, powerdevil suspended at
+  18:16:36 UTC, resumed 19:50:01 UTC (~1 h 33 min); `suspend_stats success=1,
+  fail=0`, all failure counters 0. Post-resume `navi-smoke` FAIL=0/WARN=0,
+  WiFi/audio/battery/VCP/camera devices preserved; battery went 79% → 69% on
+  battery (AC offline).
+- Minor caveats: `kscreenlocker_greet` logged "Worker did not terminate in time, killing it" on resume and
+  `LockedHint=no` afterwards; confirm whether manual unlock was required (if
+  desktop unlocked unattended, investigate lockscreen/PAM resume behavior).
+  User `xdg-document-portal.service` failed (Flatpak portal, non-fatal);
+  plasma-discover has no backend (PackageKit absent); `systemd-modules-load`
+  warnings for `crypto_user`/`i2c_dev` because no module tree is shipped;
+  known benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank
+  timeout warning during pre-suspend display blank.
 
 If invalid VPD/audio cache appears, check `navi-audio-status` reports
 `safe-defaults` and muted/off defaults; do not raise gain.

@@ -29,7 +29,14 @@ under `arch-navi/`.
   sha256 `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
   (5,555,355,136 B); manifest
   `arch-navi/arch-rootfs/navi-arch-manifest.env`; full build/flash/preflight
-  commands in `arch-navi/ARCH_KDE.md`; **hardware boot pending**.
+  commands in `arch-navi/ARCH_KDE.md`; **hardware-booted/validated
+  2026-12-27**: Plasma Wayland login + Xwayland, grow-rootfs, WiFi/SSH,
+  camera/JPEG/VCP, audio safety defaults, battery service, automatic idle
+  s2idle `success=1 fail=0`; logs
+  `arch-navi/logs/arch-first-boot-validation/`. Minor caveats: post-resume
+  lockscreen worker warning (`LockedHint=no`; confirm unlock behavior),
+  xdg-document-portal failed, modules-load noise, no audio playback (deferred
+  gates remain).
   Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
   btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
   services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.

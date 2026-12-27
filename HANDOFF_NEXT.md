@@ -28,7 +28,7 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     greetd/tuigreet → Sway+foot+Xwayland, camera/media/FP/EC tests, s2idle
     `success=1 fail=0`.
 - **Arch Linux ARM + KDE Plasma image (built 2026-12-26, fixed/refreshed
-  2026-12-27; NOT YET HARDWARE-BOOTED):**
+  2026-12-27; hardware-booted/validated 2026-12-27):**
   - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
     `3a4ba671071b3f38e276a00863f1c75a53d7e95257dfcd9e21e745eb3f963cfa`
     (5,555,355,136 B)
@@ -48,20 +48,27 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     recreate rootfs from cached ALARM tarball + overlay. Both scripts and
     manifests are self-contained. Offline preflight passed (see
     `arch-navi/ARCH_KDE.md`).
+  - Hardware validation 2026-12-27: SSH <device-ip>; 0 failed system units;
+    grow-rootfs 28.14 GiB; Plasma Wayland login + Xwayland verified; WiFi/BT;
+    camera 1280x720 MJPEG capture + JPEG HW encode; VCP running; audio VPD/
+    PipeWire default speaker vol 0.40 / Speaker Digital Volume 160 / DAC1 0
+    (no playback); battery 78/82 service active; idle auto-s2idle
+    suspend/resume `success=1 fail=0`. Logs
+    `arch-navi/logs/arch-first-boot-validation/`. Minor caveats:
+    post-resume lockscreen worker warning (`LockedHint=no`; confirm unlock
+    behavior), xdg-document-portal failed, modules-load noise, one DRM vblank
+    timeout warning before suspend.
 - Current device: still on the latest wip95 USB flash; no device changes were
   made during this audit. Docs/Arch build artifacts are on the host.
 
 ## Immediate next steps
 
-1. **Flash and hardware-test the fixed Arch + KDE image** (optional, uses USB
-   stick; Debian wip95 fallback stays in `work/`):
-   - follow `arch-navi/ARCH_KDE.md` flash/verify commands;
-   - first boot: check `navi-grow-rootfs.service` grew btrfs to fill partition,
-     0 failed units, `plasmalogin` login screen, login `linux`/`changeme` →
-     Plasma Wayland/KWin, WiFi/SSH, PipeWire audio `navi-audio-status` safety
-     ceilings, `navi-battery-status` 78/82, `navi-smoke` (and optionally
-     `navi-smoke --suspend`), camera/media/VCP.
-2. **Internal UFS rootfs/boot migration** (major structural item): plan
+0. **Arch+KDE hardware validation: DONE 2026-12-27** (see above/ARCH_KDE).
+   Follow-ups: confirm whether post-resume lockscreen required manual unlock
+   (further diagnose if not); optional cleanup of modules-load noise,
+   xdg-document-portal, Discover backend; no audio playback tested because
+   audio production gates remain deferred.
+1. **Internal UFS rootfs/boot migration** (major structural item): plan
    partitions/boot before writing internal storage; keep ChromeOS recovery USB;
    avoid firmware/SPI/GBB/GBB flags/VPD changes.
 3. **Remaining hardware/dock checks** when hardware available: external left

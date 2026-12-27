@@ -22,8 +22,10 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   live-tested. Current Debian base `work/navi-debian-provisioned-base.img`
   sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
   sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
-  **Arch Linux ARM + KDE image built/offline-verified 2026-12-27**
-  (`arch-navi/ARCH_KDE.md`; hardware boot pending).
+  **Arch Linux ARM + KDE image built/offline-verified and hardware-validated
+  2026-12-27** (`arch-navi/ARCH_KDE.md`; Plasma Wayland login + Xwayland,
+  grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety defaults, idle s2idle
+  `success=1 fail=0`).
 - **Result (31 rows): 27 working, 3 hardware N/A, 1 hardware-blocked/N/A.**
   - **Working (27):** Basic boot, Bluetooth, Clocks, CPUFreq, Disp DSI Video
     (DSI0 -> ANX7625 left external DP path), Disp eDP/DP (internal eDP + left
@@ -70,7 +72,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (`navi-battery-charge-limit.service`, default 78/82 hysteresis, at-threshold
   IDLE 0 uA on AC; no standard Linux sysfs; docs `BATTERY_CHARGE_LIMIT.md`). wip93 fresh
   full-flash validated; Debian Sway+Xwayland login validated; Arch KDE
-  Plasma image built/offline-verified (hardware boot pending).
+  Plasma image hardware-booted/validated 2026-12-27 (minor post-resume
+  lockscreen/xdg-document-portal follow-ups noted in ARCH_KDE).
 - **Audio note (not a Collabora row):** no Collabora audio column; hardware
   bring-up was done as DT + firmware + VPD per-unit calibration + safe
   defaults + PipeWire/UCM userspace on branch `audio_bringup` / wip87–wip89;

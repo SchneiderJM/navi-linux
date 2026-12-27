@@ -38,6 +38,7 @@ STALE=(
   'images wip80–wip93' '81c353c2'
   'work/navi-debian-wip84.img' 'work/navi-debian-wip88.img'
   'work/navi-debian-wip93.img' 'work/navi-debian-wip80.img'
+  'hardware boot pending' 'NOT YET HARDWARE-BOOTED' 'not yet hardware-booted'
 )
 for term in "${STALE[@]}"; do
   if grep -nF -- "$term" "$PROJECT"/*.md >/tmp/navi-doc-stale-hit 2>/dev/null; then

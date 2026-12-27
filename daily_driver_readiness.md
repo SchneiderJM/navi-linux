@@ -27,7 +27,7 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Boot to Linux (USB rootfs) | Working | Depthcharge 30 s developer warning (`Ctrl+U` skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image built/offline-verified (hardware boot pending). |
+| Boot to Linux (USB rootfs) | Working | Depthcharge 30 s developer warning (`Ctrl+U` skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image hardware-booted/validated 2026-12-27 (Plasma Wayland login, Xwayland, s2idle). |
 | Full from-scratch image flash validation | Working | **wip95** fresh cold flash validated 2026-12-26: 0 failed units, first boot VPD `chromeos-vpd` + cache, second boot `source=cache`, battery service 78/82 holding ~80%/0 uA, greetd+tuigreet login → Sway+foot+Xwayland (user confirmed, locale fixed), media tools/VCP rootfs present without apt, camera/media/FP/EC, s2idle `success=1 fail=0` (`work/logs-wip95-fullflash-validation/notes.md`). **wip93** previous fresh cold flash validated 2026-12-26: first boot VPD `source=chromeos-vpd` + cache, second boot `source=cache`, 28.1G rootfs auto-grow, 0 failed units, WiFi/BT/eDP clean, camera MJPG/YUYV, JPEG/H.264/H.265 media, raw FP MCU, EC ALS, s2idle `success=1 fail=0` (`work/logs-wip93-fresh-validation/`). Audio playback/login gate not re-run (deferred). Prior wip88 full-flash validated VPD service + speaker/DMIC audio (`work/logs-wip88-fullflash-test/`). |
 | Internal UFS detection | Working | 256G UFS enumerated (`ufshci 16810000`). |
 | Rootfs on internal UFS / UFS boot | Not implemented | Rootfs still on USB btrfs; UFS migration is a major remaining milestone. |
@@ -45,11 +45,11 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Feature | Status | Notes |
 |---|---|---|
 | Console login / SSH / passwordless sudo | Working | Debian multi-user target; user `linux`, SSH key, sudoers drop-in. |
-| Desktop environment / Wayland compositor | Partial | Sway 1.10.1 on eDP-1 (1920x1200) with foot, Xwayland, greetd/tuigreet login, keyboard/mouse/touchpad validated live; Sway/seatd/foot/grim/wayland-utils baked into wip84 base/provisioning. Arch image adds full KDE Plasma 6.8.4 + KDE Gear + plasmalogin login manager (built/offline-verified, hardware boot pending). |
+| Desktop environment / Wayland compositor | Partial | Sway 1.10.1 on eDP-1 (1920x1200) with foot, Xwayland, greetd/tuigreet login, keyboard/mouse/touchpad validated live; Sway/seatd/foot/grim/wayland-utils baked into wip84 base/provisioning. Arch image runs full KDE Plasma 6.8.4 + KDE Gear + plasmalogin Wayland session on eDP-1 1920x1200 scale 1.3 (hardware-validated 2026-12-27); Xwayland verified (`xdpyinfo` X.Org 26.1). |
 | Mesa / Panthor userspace (EGL/GLES/Vulkan) | Partial | Mesa 26.1.6 from `trixie-backports` renders on `Mali-G725 MC11 (Panfrost)`, glmark2 ~6k FPS; baked into wip83/wip84 base + provisioning. Trixie's Mesa 25.0.5 falls back to llvmpipe; panvk non-conformant; `glmark2 --validate` failures are scene/validation-specific (custom GLES/FBO/readback exact, full benchmark no faults, kmscube works; Mesa 26.3.3 trial unchanged/reverted). |
 | Browser GPU acceleration | Untested | Depends on desktop/compositor + Mesa userspace; not tested. |
 | Hardware video / JPEG acceleration | Partial | Navi DT enables MT8196 JPEG encoder/decoder + VCP video codec nodes; VCP firmware `mediatek/mt8196/vcp.img` in initrd/provisioning. Live wip91/93: JPEG HW enc/dec (matches SW decode mean diff 0.091), H.264 HW enc (SW `avdec_h264` decodes) + dec, H.265 HW dec (SW x265 stream to raw) validated; VCP idle feature release fixes s2idle (`success=2 fail=0`, post-resume codecs pass); cached capability query stops repeated 1 s timeouts. **Open:** HEVC HW encode fails (`invalid firmware buffer counts: cores=0 dpb=0`; earlier attempt triggered VCP watchdog — do not use); VCP suspend still logs a non-fatal handshake timeout; GStreamer MM21/NV12_16L32S conversion caveat; Debian wip93/wip95 full-flash validated. Logs `work/logs-wip90-media/`. |
-| Desktop login manager / user session | Partial | Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (user confirmed; locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: KDE plasmalogin + Plasma Wayland/KWin image built/offline-verified, **hardware boot pending**. Logs `work/logs-wip93-fresh-validation/login-*`, `work/logs-wip95-fullflash-validation/`. |
+| Desktop login manager / user session | Partial | Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (user confirmed; locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: KDE plasmalogin + Plasma Wayland/KWin + Xwayland **hardware-validated 2026-12-27** (user login confirmed; minor post-resume lockscreen worker warning under follow-up). Logs `arch-navi/logs/arch-first-boot-validation/`, `work/logs-wip95-fullflash-validation/`. |
 | Desktop settings / onboarding / installer | Not implemented | No desktop control panels, installer, or user onboarding. |
 | Brightness / media-key desktop integration | Partial | Kernel backlight works; Debian Sway used `navi-input-actions`/wpctl keys; Arch KDE Plasma expected to handle brightness/backlight/media keys natively, not yet hardware-validated. |
 | Screen lock / idle policy | Partial | systemd logind lid/suspend config installed (incl. Arch overlay); KDE Plasma lock/idle UX in Arch image built, hardware validation pending. |
@@ -191,7 +191,10 @@ acceleration validated with VCP idle-release/s2idle fixes; USB UVC camera,
 raw fingerprint MCU detection, EC light sensor and raw EC 80% charge sustainer
 validated; **Debian wip95 full-flash validated 2026-12-26** for boot/VPD/
 battery/desktop login/media/camera/FP/EC/s2idle). **Arch Linux ARM + KDE
-Plasma image built/offline-verified 2026-12-27, hardware boot pending.** The main gaps
+Plasma image hardware-booted/validated 2026-12-27** (grow-rootfs 28.1 GiB,
+0 failed system units, Plasma Wayland + Xwayland, WiFi/SSH, camera/JPEG/VCP,
+audio safety defaults, battery service, automatic idle s2idle `success=1
+fail=0`; logs `arch-navi/logs/arch-first-boot-validation/`). The main gaps
 to daily-driver status include the **deferred audio production-release gates**
 above (do not start now): full-flash audio login/playback validation, headphone/
 headset physical and BT/HDMI-DP audio validation, speaker stress and headphone
@@ -200,5 +203,5 @@ audio soak. Non-audio gaps: HEVC hardware encode (firmware/driver mismatch; do n
 VCP suspend handshake warning, media VP9/AV1/GStreamer conversion coverage,
 EC RGB IIO backport, fingerprint enrolment/verification stack, desktop camera
 app test, easy user-changeable battery charge-limit control + optional standard sysfs (userspace boot service already works), full
-Arch+KDE first-boot hardware validation, internal UFS rootfs/boot,
+Arch+KDE minor follow-ups (post-resume lockscreen confirm, xdg-document-portal, modules-load noise), internal UFS rootfs/boot,
 dock/external-DP resume testing, and long-term power/stability validation.

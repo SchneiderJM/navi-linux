@@ -3,7 +3,7 @@
 Scope: current-state reference for the Navi (Google Navi SKU5, MediaTek
 MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; the active
 next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (image
-built/offline-verified 2026-12-27, hardware boot pending). Historical journals
+built, offline-verified, and hardware-booted/validated 2026-12-27). Historical journals
 are archived under `work/archive/`; Debian checkpoint/pruning summary is
 `CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
 
@@ -35,7 +35,7 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
 - **Arch Linux ARM + KDE Plasma image (built 2026-12-27, offline preflight
-  passed, hardware boot pending):** `arch-navi/arch-rootfs/navi-arch-kde.img`
+  passed, hardware-booted/validated 2026-12-27):** `arch-navi/arch-rootfs/navi-arch-kde.img`
   sha256 `b49ca7809f700bf022635fa9d58b3b985b02ea18d85c321280decebb38b1ef79`,
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`, details/credentials
   `arch-navi/ARCH_KDE.md`. Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
@@ -43,7 +43,13 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   overlay (`arch-navi/overlay/`), audio VPD/UCM + battery services, btrfs
   auto-grow (`btrfs-progs` + `navi-grow-rootfs.service`), logind/journald
   configs, safe `navi-smoke`, `build-arch-image.sh` /
-  `bootstrap-arch-rootfs.sh` / `preflight-arch.sh`. First boot not yet tested.
+  `bootstrap-arch-rootfs.sh` / `preflight-arch.sh`. Hardware validation
+  2026-12-27: Plasma Wayland login + Xwayland, grow-rootfs (28.1 GiB), WiFi/SSH,
+  camera/JPEG HW encode/VCP, audio safety defaults (no playback), battery
+  78/82, automatic idle s2idle `success=1 fail=0`; logs
+  `arch-navi/logs/arch-first-boot-validation/`. Minor caveats documented in
+  `arch-navi/ARCH_KDE.md` (post-resume lockscreen worker warning to confirm,
+  xdg-document-portal, modules-load noise).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/

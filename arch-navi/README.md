@@ -2,7 +2,9 @@
 
 Active workspace for the Arch Linux ARM + KDE Plasma phase, while the parent
 project keeps the validated Debian wip95 checkpoint/fallback. Arch image is
-**built and offline-verified (2026-12-27) but not yet hardware-booted**.
+**built, offline-verified, and hardware-booted/validated 2026-12-27** (Plasma
+Wayland login + Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety
+defaults, battery service, automatic idle s2idle `success=1 fail=0`).
 
 ## Layout
 
@@ -80,8 +82,8 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Open items: Arch/KDE hardware boot validation; internal UFS rootfs/boot
-migration; HEVC hardware encode broken (`cores=0 dpb=0`, do not use); VCP
+Open items: internal UFS rootfs/boot migration; Arch follow-ups (post-resume
+lockscreen worker warning confirm, xdg-document-portal, modules-load noise); HEVC hardware encode broken (`cores=0 dpb=0`, do not use); VCP
 suspend warning non-fatal; fingerprint enrolment and EC RGB IIO deferred/raw
 only by decision; dock external-DP/hotplug tests; lower-power s2idle; audio
 production-release gates explicitly deferred (do not start) — see

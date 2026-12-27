@@ -9,8 +9,9 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC; audio playback gates remain deferred).
 Previous validated: wip93/wip88 (logs/archives retained). Current Debian live
-rootfs is fresh wip95 flash. **Arch Linux ARM + KDE Plasma image built and
-offline-verified 2026-12-27** (`arch-navi/ARCH_KDE.md`; hardware boot pending).
+rootfs is fresh wip95 flash. **Arch Linux ARM + KDE Plasma image built,
+offline-verified, and hardware-validated 2026-12-27** (`arch-navi/ARCH_KDE.md`;
+logs `arch-navi/logs/arch-first-boot-validation/`).
 Hashes and artifacts:
 see `NAVI_BRINGUP.md`,
 `work/builds/wip84/`, `work/builds/wip87/`, `work/builds/wip88/`,
@@ -107,10 +108,18 @@ For the full per-feature laptop readiness checklist, see
   overlay, btrfs auto-grow, networkd disabled, logind/journald configs, audio/
   battery services, `navi-smoke`, reproducible build/bootstrap + offline
   preflight (`arch-navi/ARCH_KDE.md`).
-- [ ] **Arch+KDE first-boot hardware validation:** grow-rootfs, 0 failed units,
-  plasmalogin → Plasma Wayland/KWin, WiFi/SSH, audio safety ceilings, battery
-  78/82, camera/media/VCP, s2idle. Then UX/dock checks (external DP resume,
-  scaling/multi-monitor, screen lock/idle, media keys).
+- [x] **Arch+KDE hardware validation (2026-12-27):** grow-rootfs 28.1 GiB,
+  0 failed system units, plasmalogin → Plasma Wayland/KWin, Xwayland verified,
+  WiFi/SSH, PipeWire audio safety defaults (Speaker 160/DAC1 0; no playback),
+  battery 78/82, camera 1280×720 capture, JPEG HW encode, VCP running,
+  automatic idle s2idle suspend/resume `success=1 fail=0`. Logs
+  `arch-navi/logs/arch-first-boot-validation/`.
+- [ ] **Arch+KDE follow-ups:** confirm post-resume lockscreen unlock behavior
+  (`kscreenlocker_greet` logged worker timeout + `LockedHint=no`; if it
+  unlocked unattended, investigate lockscreen/PAM resume); optional cleanup of
+  `systemd-modules-load` (`crypto_user`/`i2c_dev` absent module tree),
+  `xdg-document-portal` failed unit, Discover PackageKit backend; UX/dock checks
+  (external DP resume, scaling/multi-monitor, media keys).
 
 ### 3. Platform features not yet implemented
 - [ ] **Audio userspace follow-ups are deferred — do not start now.**
@@ -438,7 +447,7 @@ in this section is considered complete or signed off.
   fingerprint MCU, EC ALS and raw EC 80% charge sustainer verified on fresh
   wip93 (fingerprint enrolment and EC RGB IIO open; battery control integration
   pending). Debian Sway login via `greetd`/`navi-sway-session` validated; Arch
-  KDE Plasma + plasmalogin image built pending hardware boot; no full
+  KDE Plasma + plasmalogin image hardware-validated 2026-12-27; no full
   desktop/login manager/Xwayland yet. Keep ChromeOS recovery USB; do not modify
   firmware/SPI/GBB/VPD.
 - Historical logs and superseded image hashes are retained in `work/logs-*`
