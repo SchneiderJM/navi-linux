@@ -76,9 +76,8 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
 0. **Arch+KDE hardware validation + cleanup reflash: DONE 2026-12-27**
    (see above/ARCH_KDE). Remaining optional follow-ups: verify Discover UI
    (Flatpak backend plugin present; PackageKit intentionally not installed);
-   recheck camera capture with privacy shutter open; DRM vblank warning and
-   `pam_lastlog2` SQLite lock tracked separately. No audio playback tested
-   because audio production gates remain deferred.
+   DRM vblank warning and `pam_lastlog2` SQLite lock tracked separately. No
+   audio playback tested because audio production gates remain deferred.
 1. **Internal UFS rootfs/boot migration** (major structural item): plan
    partitions/boot before writing internal storage; keep ChromeOS recovery USB;
    avoid firmware/SPI/GBB/GBB flags/VPD changes.
