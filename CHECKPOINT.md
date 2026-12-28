@@ -104,9 +104,15 @@ under `arch-navi/`.
   `linux`/audio ACL) can set Speaker Digital Volume to raw 255 (+6 dB, 12 dB
   over ChromeOS max) and higher mic gains/DSP controls. Headphone DAC1 raw max
   equals current ChromeOS max 127 (0 dB). This matches normal desktop Linux
-  trusted-user model. **Still pending:** dock/DP ANX7625 audio (DP
-  disconnected), final production audio sign-off, optional long stress/s2idle
-  soak, bake `vulkan-panfrost` into next image.
+  trusted-user model. **DP/ANX7625 audio path live-validated 2026-12-28**
+  with dock+monitor on current image: UCM HDMI + WirePlumber `S24_32LE`
+  format rule; `HDMI Jack`/sink on, quiet cue rc=0 (`width 24`, no ASoC
+  errors), RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
+  **Still pending:** user audible speaker confirmation + physical
+  unplug/replug jack test, bake overlay changes into next image, final
+  production audio sign-off, optional long stress/s2idle soak, bake
+  `vulkan-panfrost` into next image; pinctrl `I2S3` off-state warning remains.
+  Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36...`; kpart `a4afb65f...`; Image `292e8797...`; manifest

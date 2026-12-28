@@ -33,7 +33,11 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > decision (battery sustainer works via userspace boot service 78/82). Navi is
 > `s2idle`-only; production suspend/lid/RTC soak validated. Volume-safety
 > policy accepted as-is 2026-12-28 (no clamp service; raw ALSA/>100% residual
-> documented). Pending audio gates: dock/DP audio, optional longer soak; bake
+> documented). ANX7625 DP audio path live-validated 2026-12-28 with
+> dock+monitor (UCM HDMI + WirePlumber S24_32LE rule; HDMI Jack/sink on, cue
+> rc=0 width 24 no ASoC errors, RTC s2idle post-resume cue rc=0); pending
+> audible speaker confirmation, physical unplug/replug test, image bake.
+> Pending audio gates: DP audible/unplug confirm, optional longer soak; bake
 > Vulkan package into next image.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |

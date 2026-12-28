@@ -108,8 +108,13 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   rc=0 (package not yet baked into image; current `e33431b0...` has no Vulkan
   ICD). Volume-safety policy accepted as-is
   2026-12-28 (no clamp service; raw ALSA/over-100% residual documented).
-  Pending: DP/dock audio, optional longer soak, bake Vulkan package, final
-  audio sign-off.
+  DP/ANX7625 audio path live-validated 2026-12-28 with dock+monitor: UCM HDMI
+  section + WirePlumber S24_32LE format rule; HDMI sink/Jack on, quiet cue
+  rc=0 (`width 24`, no ASoC errors), RTC s2idle `success=2 fail=0` with
+  post-resume playback rc=0. Pending: user audible speaker confirmation,
+  physical unplug/replug jack test, image bake, optional longer soak, bake
+  Vulkan package, final audio sign-off; pinctrl I2S3 off-state warning remains.
+  Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Logs `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
   `arch-navi/logs/vulkan-test-20261228/`, `work/audio-validation-20261228/`,

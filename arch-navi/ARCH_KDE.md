@@ -314,9 +314,19 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   Volume raw 255 (+6 dB, 12 dB above ChromeOS 231/-6 dB) and higher mic/DSP
   controls; headphone DAC1 raw max 127 equals ChromeOS max 0 dB. Normal
   UI/buttons stay at ChromeOS ceilings.
-- **Pending:** dock/DP ANX7625 audio (DP-1 disconnected), bake
-  `vulkan-panfrost` into next image, optional long stress/s2idle soak,
-  production audio sign-off.
+- **DP/ANX7625 stress path validated 2026-12-28 (dock+monitor connected):**
+  UCM `SectionDevice."HDMI"` + verb-level DL2→I2SOUT3 csets
+  (`PlaybackPCM hw:${CardId},1`, `JackControl "HDMI Jack"`) exposes the HDMI
+  sink (`HDMI Jack` on). `audio.format=S24_32LE` WirePlumber rule
+  (`/etc/wireplumber/wireplumber.conf.d/60-navi-hdmi-format.conf`) is required
+  because ANX7625 rejects S32 width (S24_LE accepted); quiet cue rc=0 with
+  `width 24` and no ASoC errors; RTC s2idle `success=2 fail=0` preserved
+  sink/jack/routes and post-resume cue rc=0. Overlay updated, not yet baked
+  into image. Pending: user audible confirmation, physical unplug/replug jack
+  test, pinctrl `I2S3` off-state warning (`Invalid pull argument`; candidate
+  `bias-pull-down = <MTK_PUPD_SET_R1R0_10>`), bake `vulkan-panfrost` into next
+  image, optional long stress/s2idle soak, production audio sign-off. Logs
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 
 ## Display hardware-cursor / external-monitor validation 2026-12-28 (current image `e33431b0...`)
 

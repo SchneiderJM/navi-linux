@@ -274,8 +274,12 @@ Status: **core stack + main hardware/safety validations complete on reflashed
 `9ca0e2fa...` (same rootfs/audio/BT config carried in current `e33431b0...`,
 which was validated for display hotplug; current image has no live Vulkan ICD
 and no persisted BT pairing); volume-safety policy accepted as-is 2026-12-28
-(no clamp service). Remaining items: DP/dock audio, optional longer soak,
-baking the live-tested Vulkan package, final production sign-off.**
+(no clamp service). DP/ANX7625 audio path live-validated 2026-12-28 with
+dock+monitor (UCM HDMI + WirePlumber `S24_32LE` rule; cue rc=0; width 24 no
+ASoC errors; RTC s2idle `success=2 fail=0` post-resume playback rc=0); pending
+audible confirmation/physical unplug-replug/image bake. Remaining items:
+DP audible/unplug confirmation, optional longer soak, baking the live-tested
+Vulkan package, final production sign-off.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -351,9 +355,23 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   benign gateway disconnect/reconnect-in-progress; one non-fatal `SCO packet
   for unknown connection handle 3584`; HFP mic level is low-moderate (no
   clipping). Logs `arch-navi/logs/audio-stress-20261228/new-image-*.txt`.
-- [ ] **HDMI/DP audio validation (ANX7625):** DP-1 currently disconnected;
-  needs dock/external monitor. Verify playback, hotplug routing, and
-  post-s2idle/replug recovery.
+- [ ] **HDMI/DP audio validation (ANX7625):** live path validated 2026-12-28
+  on image `e33431b0...` with dock+monitor connected: UCM
+  `SectionDevice."HDMI"` + verb-level DL2→I2SOUT3 csets
+  (`PlaybackPCM hw:${CardId},1`, `JackControl "HDMI Jack"`) exposes PipeWire
+  HDMI sink; WirePlumber rule
+  `/etc/wireplumber/wireplumber.conf.d/60-navi-hdmi-format.conf` forces
+  `audio.format = "S24_32LE"` (ANX7625 supports 16/20/24-bit; S32 width gave
+  ASoC -22; S24_LE works). `HDMI Jack` on; quiet 660 Hz cue `pw-play` rc=0
+  (`hdmi_codec_hw_params width 24`, no ASoC errors); RTC s2idle
+  `success=2 fail=0` preserved sink/jack/routes and post-resume cue rc=0.
+  Overlay updated (UCM + WirePlumber rule), not yet baked into image.
+  **Pending:** user audible confirmation on monitor speakers; physical monitor
+  unplug/replug jack/UCM re-enumeration; optional pinctrl off-state DT fix
+  (`aud_gpio_i2s3_off` bare `bias-pull-down` on R1R0 pins 226/227/229 logs
+  `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed: -22`; candidate
+  `bias-pull-down = <MTK_PUPD_SET_R1R0_10>`, does not block playback); image
+  rebuild. Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 - [ ] **Vulkan persistence (non-audio):** live-installed `vulkan-panfrost` +
   `vulkan-mesa-implicit-layers` on previous `9ca0e2fa...`; `vulkaninfo
   --summary` sees panvk/Mali-G925 and `vkcube --c 180` Wayland rc=0

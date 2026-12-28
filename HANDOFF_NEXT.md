@@ -53,11 +53,20 @@ duplicating detail.
 
 ## Next steps (priority order)
 
-1. **Dock/DP audio gate:** DP disconnected; needs dock + monitor. Re-add UCM
-   `SectionDevice."HDMI"` (`PlaybackPCM hw:${CardId},1`,
-   `JackControl "HDMI Jack"`, DL2→I2SOUT3_CH1/2 csets); verify ANX7625
-   playback, hotplug routing, and post-s2idle/replug recovery. External DP
-   post-s2idle resume/replug is also still pending dock/monitor.
+1. **Dock/DP audio gate (automated path validated 2026-12-28):** with
+   dock+monitor connected on image `e33431b0...`, UCM `SectionDevice."HDMI"`
+   (`PlaybackPCM hw:${CardId},1`, `JackControl "HDMI Jack"`, DL2→I2SOUT3_CH1/2
+   csets) + WirePlumber rule `60-navi-hdmi-format.conf` (`audio.format =
+   "S24_32LE"`, because ANX7625 rejects S32 width) gives an HDMI sink with
+   `HDMI Jack` on; quiet cue rc=0 (`width 24`, no ASoC errors); RTC s2idle
+   `success=2 fail=0` preserved sink/jack and post-resume cue rc=0. Overlay
+   updated (UCM + WirePlumber rule), **image not rebuilt yet**. Pending: user
+   audible confirmation on monitor speakers, physical unplug/replug jack test,
+   optional pinctrl `aud_gpio_i2s3_off` DT fix (`bias-pull-down =
+   <MTK_PUPD_SET_R1R0_10>`; bare `bias-pull-down` on R1R0 pins logs `Invalid
+   pull argument`/`POST_PMD: I2S3_PIN event failed: -22` but does not block
+   playback), rebuild image. Logs
+   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 2. **Bake Vulkan package:** add `vulkan-panfrost` +
    `vulkan-mesa-implicit-layers` to Arch rootfs/package manifest, rebuild
    image, update manifest/docs. Live test passed on `9ca0e2fa...`; current

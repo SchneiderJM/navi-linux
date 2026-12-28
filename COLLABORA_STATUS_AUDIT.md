@@ -92,8 +92,12 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0; package not yet baked and
   absent from current `e33431b0...`). Volume-safety policy accepted as-is
   2026-12-28 (no extra clamp service; raw ALSA and >100% software residual
-  documented). Pending: dock/DP audio, production sign-off, bake Vulkan
-  package. wip90–wip91 add MT8196 JPEG/video codec hardware: live-validated
+  documented). DP/ANX7625 audio path live-validated 2026-12-28 with
+  dock+monitor (UCM HDMI + WirePlumber S24_32LE; HDMI Jack/sink on, cue rc=0
+  width 24 no ASoC errors, RTC s2idle post-resume cue rc=0); pending audible
+  speaker confirmation, physical unplug/replug test, and image bake. Pending:
+  DP audible/unplug confirmation, production sign-off, bake Vulkan package.
+  wip90–wip91 add MT8196 JPEG/video codec hardware: live-validated
   JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP idle release fixes s2idle and
   cached query stops repeat timeouts. Open: HEVC hardware encode fails
   (`cores=0 dpb=0`; do not use), VCP suspend timeout fixed by #28 (included in
@@ -141,7 +145,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 | Clocks | Dev-Ready | Working | clk_summary populated; all subsystems clocked |
 | CPUFreq | Dev-Ready | Working | mtk-cpufreq-hw; policies 0/4/7, ~339 MHz–3.626 GHz |
 | Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28 on current image `e33431b0...` (#29 hardware-cursor fix); right native DP disabled |
-| Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28; external DP audio and post-s2idle resume/replug pending dock retest |
+| Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28; ANX7625 DP audio path live-validated 2026-12-28 (UCM HDMI + S24_32LE rule, cue rc=0, post-s2idle playback rc=0; audible/unplug confirm pending); post-s2idle replug pending |
 | Disp - HDMI | Dev-Ready | N/A (hardware) | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode |
 | Disp - PWM | Dev-Ready | Working | GP PWM controllers registered; panel backlight via eDP AUX |
 | DVFS | Dev-Ready | Working | cpufreq + UFS devfreq + GPU devfreq + regulators |
