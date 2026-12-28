@@ -126,6 +126,14 @@ For the full per-feature laptop readiness checklist, see
   fuse.portal mount, modules-load logs clean, 0 failed system units,
   `navi-smoke` FAIL=0/WARN=0, Plasma Wayland + Xwayland active; logs
   `arch-navi/logs/arch-cleanup-validation/`.
+- [x] **SanDisk 3.2Gen1 flash validation + suspend/resume (2026-12-28):** root on
+  SanDisk 3.2Gen1 (113.9 GiB btrfs); I/O pressure fell from ~97% (old
+  DataTraveler) to <1%, 0 D-state tasks, 0 failed units. Manual RTC-wake
+  suspend/resume passed: `suspend_stats success=1 fail=0`, all failure
+  counters 0, `Filesystems sync: 0.549 seconds`, `LockedHint=yes`, WiFi/portal/
+  VCP/audio/VPD-cache intact, post-resume camera capture passed on dynamic UVC
+  node. Logs `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt`,
+  `suspend-sandisk.txt`. Known nonfatal VCP suspend timeout warning remains.
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
