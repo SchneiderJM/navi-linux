@@ -180,6 +180,18 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   manager has 0 failed units; `systemd-modules-load` exited 0 with no
   `Failed to find module` / `crypto_user` failures (masked drop-ins in place);
   `navi-smoke` FAIL=0/WARN=0; Plasma Wayland + Xwayland active; SSH/WiFi work.
+- **SanDisk 3.2Gen1 flash validation (2026-12-28):** booted from SanDisk
+  (113.9 GiB btrfs); I/O pressure fell from ~97% on old DataTraveler to
+  ~0.6% full; 0 D-state processes; load ~0.1. Manual RTC-wake suspend/resume
+  passed: `suspend_stats success=1 fail=0` (all failure counters 0),
+  `Filesystems sync: 0.549 seconds` (vs 61 s under old flash I/O storm),
+  `LockedHint=yes` on resume, 0 failed system/user units, WiFi reconnected,
+  xdg-document-portal still active with fuse.portal mount, VCP running,
+  audio guardrails unchanged (Speaker 160 / DAC1 0), and post-resume camera
+  capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
+  valid 1280×720 JPEG). Known nonfatal VCP suspend timeout warning remains.
+  Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
+  `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG
   JPEG via `v4l2-ctl`). Node numbering changed on this boot due probe order:
   UVC capture `/dev/video4`, metadata `/dev/video5`; mtk-mdp3 `/dev/video6`

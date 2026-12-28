@@ -69,7 +69,13 @@ Date: 2026-12-27 (docs/audit/Arch refresh).
     verification pending). Known remaining: DRM vblank warning, rare
     pam_lastlog2 SQLite lock, portal registration warning noise.
 - Current device: booted from the Arch cleanup image (`c8381f47...`, kernel
-  #53) at <device-ip>; Debian wip95 fallback remains in `work/`.
+  #53) on SanDisk 3.2Gen1 flash (113.9 GiB btrfs) at <device-ip>; Debian
+  wip95 fallback remains in `work/`. SanDisk validation 2026-12-28: I/O
+  pressure <1% (vs ~97% old DataTraveler), 0 D-state tasks, RTC-wake
+  suspend/resume `success=1 fail=0`, `Filesystems sync: 0.549s`,
+  `LockedHint=yes`, post-resume smoke/camera/WiFi/portal/VCP pass; logs
+  `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt` and
+  `suspend-sandisk.txt`.
 
 ## Immediate next steps
 

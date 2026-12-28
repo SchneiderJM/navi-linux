@@ -164,6 +164,13 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   `arch-navi/logs/arch-first-boot-validation/`. Non-fatal VCP suspend timeout
   warning still logged; post-resume lockscreen required user password
   (confirmed).
+- Arch cleanup image on SanDisk 3.2Gen1 flash (2026-12-28): manual RTC-wake
+  s2idle suspend/resume passed (`success=1 fail=0`, all failure counters 0),
+  `Filesystems sync: 0.549 seconds`, `LockedHint=yes` on resume, 0 failed
+  units, WiFi/portal/VCP/audio/camera post-resume pass (logs
+  `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt`). Earlier
+  failures on old DataTraveler flash were caused by I/O stalls, not the
+  kernel suspend path; known nonfatal VCP suspend timeout warning remains.
 - wip93 camera/fingerprint/EC (live kernel swap earlier): RTC s2idle after UVC camera + fingerprint MCU +
   EC sensor boot succeeded (`success=1 fail=0`), camera `/dev/video5`,
   `/dev/cros_fp`, VCP and EC light survived; post-resume UVC capture returned

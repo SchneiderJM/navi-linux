@@ -40,10 +40,13 @@ under `arch-navi/`.
   modules-load masks and is **hardware-validated**: 0 failed system units,
   `/dev/fuse` present, `xdg-document-portal` active with `/run/user/1000/doc`
   `fuse.portal` mount, modules-load clean, `navi-smoke` FAIL=0/WARN=0; logs
-  `arch-navi/logs/arch-cleanup-validation/`. Camera quick recheck timed out
-  (likely privacy shutter; UVC validated on prior build); Discover still logs
-  no-backend at startup (flathub remote exists; verify UI). No audio playback
-  yet (deferred gates remain).
+  `arch-navi/logs/arch-cleanup-validation/`. On SanDisk 3.2Gen1 flash
+  (2026-12-28) I/O pressure dropped from ~97% to <1%, 0 D-state tasks, and a
+  manual RTC-wake suspend/resume passed (`success=1 fail=0`, `Filesystems
+  sync: 0.549s`, `LockedHint=yes`, post-resume smoke/camera/WiFi/portal/VCP
+  all pass; logs `suspend-sandisk.txt`). Camera capture works on dynamic UVC
+  node. Discover still logs no-backend at startup; no audio playback yet
+  (deferred gates remain).
   Includes KDE Plasma 6.8.4/Gear 26.08, plasmalogin, NetworkManager, PipeWire,
   btrfs auto-grow, networkd disabled, logind/journald configs, audio/battery
   services, safe `navi-smoke`, canonical overlay in `arch-navi/overlay/`.
