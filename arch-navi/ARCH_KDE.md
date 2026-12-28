@@ -297,10 +297,16 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel errors. Logs
   `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`. Must add package
   to rootfs/package list + rebuild for persistence across future reflash.
-- **Pending:** dock/DP ANX7625 audio (DP-1 disconnected), volume-safety policy
-  (>100% clients/raw ALSA bypass; user prefers no extra services; document
-  accepted risk if left), bake `vulkan-panfrost` into next image, optional long
-  stress/s2idle soak, production audio sign-off.
+- **Volume-safety policy (accepted 2026-12-28):** leave as-is — fixed
+  ChromeOS-parity UCM ceilings + stock PipeWire curve, no extra service/clamp.
+  Documented residual risk: `>100%` PipeWire software volume unclamped; raw
+  ALSA (`/dev/snd/controlC0` rw for `linux`/audio ACL) can set Speaker Digital
+  Volume raw 255 (+6 dB, 12 dB above ChromeOS 231/-6 dB) and higher mic/DSP
+  controls; headphone DAC1 raw max 127 equals ChromeOS max 0 dB. Normal
+  UI/buttons stay at ChromeOS ceilings.
+- **Pending:** dock/DP ANX7625 audio (DP-1 disconnected), bake
+  `vulkan-panfrost` into next image, optional long stress/s2idle soak,
+  production audio sign-off.
 
 ## Validation status / hardware validation 2026-12-27
 

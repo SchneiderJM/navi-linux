@@ -77,10 +77,18 @@ under `arch-navi/`.
   `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
   `arch-navi/logs/vulkan-test-20261228/`, `work/audio-stress-20261228/`.
-  **Still pending:** dock/DP ANX7625 audio (DP disconnected); final
-  volume-safety clamp policy decision (`>100%` clients/raw ALSA bypass; user
-  prefers no extra service) and production audio sign-off; optional long
-  stress/s2idle soak; bake `vulkan-panfrost` into next image.
+  **Volume-safety policy decided 2026-12-28:** user chose to leave the
+  current setup as-is — fixed ChromeOS-parity UCM ceilings + stock PipeWire
+  cubic curve, **no extra clamp service**. Residual risk explicitly accepted
+  and documented: arbitrary `>100%` PipeWire software volume is not clamped
+  (internal hardware ceiling remains fixed/full-scale clipped; BT can overdrive
+  codec/earbud input) and raw ALSA (`/dev/snd/controlC0` rw for user
+  `linux`/audio ACL) can set Speaker Digital Volume to raw 255 (+6 dB, 12 dB
+  over ChromeOS max) and higher mic gains/DSP controls. Headphone DAC1 raw max
+  equals current ChromeOS max 127 (0 dB). This matches normal desktop Linux
+  trusted-user model. **Still pending:** dock/DP ANX7625 audio (DP
+  disconnected), final production audio sign-off, optional long stress/s2idle
+  soak, bake `vulkan-panfrost` into next image.
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36...`; kpart `a4afb65f...`; Image `292e8797...`; manifest

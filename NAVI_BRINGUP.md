@@ -88,8 +88,10 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   reconnect/playback, s2idle BT/HFP with post-resume HFP switch/capture
   (card defaults to A2DP after resume). Vulkan live-tested: installed
   `vulkan-panfrost`, `vulkaninfo` sees Mali-G925/PanVK and `vkcube` rc=0
-  (package not yet baked into image). Pending: DP/dock audio, final
-  volume-safety clamp/sign-off, optional longer soak, bake Vulkan package.
+  (package not yet baked into image). Volume-safety policy accepted as-is
+  2026-12-28 (no clamp service; raw ALSA/over-100% residual documented).
+  Pending: DP/dock audio, optional longer soak, bake Vulkan package, final
+  audio sign-off.
   Logs `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
   `arch-navi/logs/vulkan-test-20261228/`, `work/audio-validation-20261228/`,

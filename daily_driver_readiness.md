@@ -12,9 +12,12 @@ done). Previous Arch image `cd3816a6...`
 was reflashed and used for 2026-12-28 audio/Bluetooth validation (autonomous
 audio, physical wired headset/media keys, speaker protection stress PASS,
 ChromeOS-parity UCM ceilings, BT A2DP reconnect/s2idle, HFP/HSP with temporary
-rfcomm.ko); archived under `work/archive/navi-arch-cd3816a6/`. Pending:
-final-image HFP/HSP speech + check, headset-mic re-test with new gains, dock/DP
-audio, volume-safety policy/sign-off. Historical details are in
+rfcomm.ko); archived under `work/archive/navi-arch-cd3816a6/`. Reflashed
+`9ca0e2fa` validated 2026-12-28 (built-in RFCOMM/UINPUT, wired headset mic
+clean, HFP/HSP + A2DP reconnect/s2idle, Vulkan live test). Volume-safety policy
+accepted as-is 2026-12-28 (no clamp service; raw ALSA/over-100% residual
+documented). Pending: dock/DP audio, optional longer soak, bake Vulkan package,
+final audio sign-off. Historical details are in
 `NAVI_BRINGUP.md`, `SUSPEND_RESEARCH.md`, `DISPLAY_BRINGUP.md`,
 `REMAINING_WORK.md`, and `work/archive/`. A colour-coded HTML preview is
 generated as `daily_driver_readiness.html`; whenever this Markdown changes,
@@ -98,7 +101,7 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Internal microphone | Working | On-board DMIC via `hw:0,5`; captured 660 Hz beep and post-s2idle capture validated. wip89 UCM Mic path + PipeWire default source validated: `parec` captured clear 660 Hz and 4 kHz beeps from `pw-play` through PipeWire (both DMIC channels), including after s2idle. |
 | Headset microphone | Working | RT5682S headset mic via `hw:0,6` (RECMIX1L/R CBJ, ADC1 mux/mix, STO1 ADC, UL1/I2SIN6); speech capture incl. post-s2idle; `Headset Mic Switch` detection works. ChromeOS UCM gains adopted: `CBJ Boost Volume 28` (+30 dB), `STO1 ADC 24,24`; re-tested 2026-12-28 on new image: normal speech clean (peak 3551, 0 clipped, 10.24 s active); first loud/close sample had brief 0.007% peaks; kept parity gains. |
 | Bluetooth audio | Working | Soundcore Life A3i re-paired on new image. **A2DP AAC PASS:** playback (`pw-play` rc=0), disconnect/reconnect restored A2DP + HFP profiles, RTC s2idle preserved BT/card/PIDs and post-resume playback; browser playback user-confirmed. **HFP/HSP PASS on new image:** `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built-in, no RFCOMM error; mSBC + CVSD profiles; switch works (16 kHz mono sink / 48 kHz float source); cue playback rc=0; HFP mic capture non-silent/no clipping (peak 0.082 pre-suspend, 0.303 post-resume); switch back A2DP rc=0; post-s2idle (`success=1 fail=0`) card reconnects and manual HFP switch/capture works. Caveats: card defaults to A2DP after suspend; bluetoothd logs benign gateway disconnect/reconnect-in-progress; one non-fatal SCO unknown-handle line; HFP mic level low-moderate. Also verified earlier with temporary `rfcomm.ko` on old image. Logs `arch-navi/logs/audio-stress-20261228/`. |
-| Audio mixer / volume controls / PipeWire | Working | Arch image: PipeWire 1.6.12 + WirePlumber 0.5.21 + pipewire-alsa/pipewire-pulse; Debian wip95 older 1.4.2/0.5.8 reference. UCM2 exposes Speaker/Headphones/Mic/Headset; ChromeOS-parity fixed ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24); software default 0.40; stock PipeWire cubic curve with **no extra service** (user tested 25% acceptable; speaker/headphone loudness confirmed by browser); `wpctl`/`pactl` volume/mute and s2idle state preservation verified. Findings: clients can request >100%; raw ALSA bypass exists; `navi-audio-init` mid-session rerun leaves UCM disabled until WirePlumber restart (boot order OK); final clamp policy/sign-off pending. |
+| Audio mixer / volume controls / PipeWire | Working | Arch image: PipeWire 1.6.12 + WirePlumber 0.5.21 + pipewire-alsa/pipewire-pulse; Debian wip95 older 1.4.2/0.5.8 reference. UCM2 exposes Speaker/Headphones/Mic/Headset; ChromeOS-parity fixed ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24); software default 0.40; stock PipeWire cubic curve with **no extra service** (user tested 25% acceptable; speaker/headphone loudness confirmed by browser); `wpctl`/`pactl` volume/mute and s2idle state preservation verified. Findings: clients can request >100%; raw ALSA bypass exists; `navi-audio-init` mid-session rerun leaves UCM disabled until WirePlumber restart (boot order OK); volume-safety policy accepted as-is 2026-12-28: no clamp service, raw ALSA/>100% residual documented; final audio sign-off pending dock/DP only. |
 | Volume/media keys | Partial | Physical media keys verified 2026-12-28 via PipeWire monitor: volume up 0.40→0.45, down→0.40, sink mute/unmute, mic mute/unmute; never >1.00; hardware ceilings unchanged. Sway `wpctl` bindings also configured/capped. On new image `/dev/uinput` exists and AVRCP created an input event device with no bluetoothd uinput error; actual earbud-button media-key behavior/play-pause-next still optional to verify. |
 
 ## Networking and connectivity
@@ -179,8 +182,11 @@ Outputs muted/off at boot; `safe-defaults` fallback preserved.
   post-resume switch/capture; wired headset mic re-test clean with CBJ 28
   (one loud/close sample had brief 0.007% peaks; normal sample 0 clipped).
 - [ ] Dock/DP ANX7625 audio playback/hotplug/post-s2idle (DP disconnected).
-- [ ] Volume-safety hardening/release decision: >100% client clamp and raw ALSA
-  bypass; user prefers no extra service—accept/document residual gap if left.
+- [x] Volume-safety hardening/release decision (accepted 2026-12-28): leave
+  as-is, no extra clamp service; documented residual: >100% PipeWire clients
+  unclamped, raw ALSA user-accessible can exceed speaker ceiling (raw 255/+6 dB
+  vs 231/-6 dB) and mic/DSP controls; headphone DAC1 raw max = ChromeOS max
+  127/0 dB; normal UI/buttons remain at ChromeOS ceilings.
 - [ ] Optional longer full-scale/thermal soak and repeated s2idle audio soak;
   final production audio sign-off.
 - [ ] Bake `vulkan-panfrost` (+ implicit layers) into next Arch image; live

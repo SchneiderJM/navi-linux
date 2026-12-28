@@ -26,8 +26,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
 > EC RGB IIO and standard Linux charge-threshold sysfs are not implemented by
 > decision (battery sustainer works via userspace boot service 78/82). Navi is
-> `s2idle`-only; production suspend/lid/RTC soak validated. Pending audio gates:
-> dock/DP audio, volume-safety policy/sign-off, optional longer soak; bake
+> `s2idle`-only; production suspend/lid/RTC soak validated. Volume-safety
+> policy accepted as-is 2026-12-28 (no clamp service; raw ALSA/>100% residual
+> documented). Pending audio gates: dock/DP audio, optional longer soak; bake
 > Vulkan package into next image.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |

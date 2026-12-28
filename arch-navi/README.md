@@ -106,9 +106,10 @@ defaults to A2DP after suspend). Vulkan live-tested with `vulkan-panfrost`
 (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); package is
 live-only and needs baking into the next image.
 
-Open items: bake `vulkan-panfrost` into image; volume-safety policy (>100%
-clients/raw ALSA bypass; user prefers no extra service) and production audio
-sign-off; dock/DP audio; internal UFS rootfs/boot migration; update/rollback
+Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
+ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
+Open items: bake `vulkan-panfrost` into image; production audio sign-off;
+dock/DP audio; internal UFS rootfs/boot migration; update/rollback
 workflow; HEVC hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint
 enrolment and EC RGB IIO deferred/raw-only by decision; lower-power s2idle;
 long soaks.

@@ -256,8 +256,9 @@ For the full per-feature laptop readiness checklist, see
 ## Audio production-release gates (updated 2026-12-28)
 
 Status: **core stack + main hardware/safety validations complete on reflashed
-new image; remaining items are DP/dock audio, volume-safety policy/sign-off,
-optional longer soak, and baking the live-tested Vulkan package.**
+new image; volume-safety policy accepted as-is 2026-12-28 (no clamp service).
+Remaining items: DP/dock audio, optional longer soak, baking the live-tested
+Vulkan package, final production sign-off.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -339,14 +340,22 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   `vulkan-mesa-implicit-layers`; `vulkaninfo --summary` sees panvk/Mali-G925
   and `vkcube --c 180` Wayland rc=0 (non-conformant warning); bake package
   into Arch rootfs/package list at next rebuild (not yet in image).
-- [ ] **Volume-safety hardening / release decision:** decide whether to enforce
-  a global PipeWire software-volume cap for >100% clients and address raw ALSA
-  bypass (direct `amixer`/ALSA writes can exceed UCM ceilings). User prefers no
-  extra services; explicitly accept/document residual risk if no clamp.
-  Fixed hardware ceilings: Speaker 231 (-6 dB), DAC1 127 (0 dB).
+- [x] **Volume-safety hardening / release decision (accepted 2026-12-28):**
+  user chose to leave as-is — fixed ChromeOS-parity UCM ceilings + stock
+  PipeWire cubic curve, **no extra service/clamp**. Documented residual risk:
+  `>100%` PipeWire software volume not clamped (fixed internal hardware
+  ceiling/full-scale clip; BT can overdrive codec/earbud input); raw ALSA
+  (`/dev/snd/controlC0` rw via `audio` group / `user:linux` ACL) can write
+  Speaker Digital Volume raw 255 (+6 dB = 12 dB above ChromeOS max 231 -6 dB),
+  higher mic gains (CBJ max 35 vs 28; STO1 ADC max 63 vs 24; boost max +36 dB),
+  and DSP profile/config controls; headphone DAC1 raw max 127 equals current
+  ChromeOS max 0 dB (no extra headphone DAC1 headroom). Normal UI/buttons stay
+  at ChromeOS ceilings; raw ALSA is the acknowledged bypass (desktop
+  trusted-user norm).
 - [ ] **Repeated suspend/resume + sustained audio soak / final production
   sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
-  and repeated s2idle audio soak; record final sign-off after remaining gates.
+  and repeated s2idle audio soak; record final sign-off after DP/dock gate (or
+  explicit deferral). Volume-safety policy is accepted as-is.
 - [x] **Final-image full-flash validation (reflash 2026-12-28):** new image
   `9ca0e2fa...` booted kernel #57, 0 failed units, `per-unit-vpd`, UCM values,
   built-in BT config, wired headset mic, Bluetooth HFP/HSP/A2DP, and Vulkan
@@ -510,8 +519,8 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   STO1 24), stock PipeWire cubic curve, no extra service; outputs muted/off at
   boot and safe `safe-defaults` fallback when VPD/cache missing. Physical
   headset, media keys, speaker stress and BT A2DP/HFP-diagnostic validation are
-  done; final-image HFP/HSP, headset-mic re-test, DP audio, volume-safety policy
-  and production sign-off remain open (see above). Keep ChromeOS recovery USB;
-  do not modify firmware/SPI/GBB/VPD.
+  done; DP audio and production sign-off remain open; volume-safety policy
+  accepted as-is/no clamp (see above). Keep ChromeOS recovery USB; do not
+  modify firmware/SPI/GBB/VPD.
 - Historical logs and superseded image hashes are retained in `work/logs-*`
   and `work/archive/`; do not treat them as current state.

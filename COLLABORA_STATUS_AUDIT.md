@@ -81,8 +81,9 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   unknown-handle line). Wired headset mic re-test clean (0 clipped on normal
   speech; CBJ 28/STO1 24 kept). Vulkan live-tested via `vulkan-panfrost`
   (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0; package not yet baked).
-  Pending: dock/DP audio, volume-safety policy, production sign-off, bake
-  Vulkan package. wip90–wip91 add MT8196 JPEG/video
+  Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; raw
+  ALSA and >100% software residual documented). Pending: dock/DP audio,
+  production sign-off, bake Vulkan package. wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP
   idle release fixes s2idle and cached query stops repeat timeouts. Open:
   HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend timeout

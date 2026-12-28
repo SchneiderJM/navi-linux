@@ -124,12 +124,14 @@ Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; 
    `vulkan-mesa-implicit-layers` dependency) to Arch rootfs/package manifest;
    live-installed only on current device, so future reflash loses it unless
    baked. Consider optional `vulkan-swrast` fallback only if desired.
-4. **Volume-safety / production policy:** decide whether to enforce a global
-   PipeWire software-volume cap for clients requesting >100% and/or address
-   raw ALSA bypass (UCM fixed ceilings only apply on UCM path; arbitrary
-   `amixer`/ALSA writes can exceed). User prefers no extra services; document
-   explicit accepted residual gap if no clamp. Finalize production audio
-   sign-off after remaining gates.
+4. **Volume-safety / production policy — DECIDED 2026-12-28:** user chose to
+   leave as-is: keep fixed ChromeOS-parity UCM ceilings + stock PipeWire cubic
+   curve, **no extra clamp service**. Residual risk explicitly documented:
+   `>100%` PipeWire software volume not clamped; raw ALSA (`/dev/snd/controlC0`
+   rw for `linux`/audio ACL) can set Speaker Digital Volume max 255 (+6 dB,
+   12 dB above ChromeOS max) and higher mic gains/DSP controls; headphone DAC1
+   raw max = current ChromeOS max 127. Final audio sign-off only needs dock/DP
+   gate if hardware becomes available.
 5. **Longer audio soak:** optional longer speaker stress/thermal soak and
    repeated s2idle audio soak (only short full-scale stress and ~4.5 min quiet
    loop done; no direct TAS fault telemetry).
