@@ -1,7 +1,7 @@
 From 8059d09eaa672fb2ce693356bb3bf0b07836a7ea Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 16/27] mfd: mtk-spmi-pmic: propagate child wakeup to SPMI
+Subject: [PATCH 16/28] mfd: mtk-spmi-pmic: propagate child wakeup to SPMI
  parent
 
 ---

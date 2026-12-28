@@ -8,15 +8,18 @@ rebuild hardware-validated 2026-12-27; logs in
 are archived under `work/archive/`; Debian checkpoint/pruning summary is
 `CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
 
-## Status at a glance (2026-12-27)
+## Status at a glance (2026-12-28)
 
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
-  `arch-navi/kernel/linux-mtk-wip/`) — **27 logical commits** on baseline
-  `origin/wip/mtk/mtk-staging` `f767ef494187`, clean tree, kernel
+  `arch-navi/kernel/linux-mtk-wip/`) — **28 logical commits** clean at
+  `4e4275742122` on baseline `origin/wip/mtk/mtk-staging` `f767ef494187`, kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
-  Patch series: `work/patch-series-audio_bringup/` and
-  `arch-navi/kernel/patch-series-audio_bringup/` (27 patches); upstream
+  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
+  Commit #28 fixes VCP suspend/resume status register offsets (tested in
+  experimental kernel #55; VCP timeout warnings gone); existing images were
+  built from parent `2536fc4603c5` and need a rebuild for #28. Patch series:
+  `work/patch-series-audio_bringup/` and
+  `arch-navi/kernel/patch-series-audio_bringup/` (28 patches); upstream
   classification/tracking: `arch-navi/kernel/UPSTREAM_STATUS.md`.
   Config assertion: `arch-navi/tools/check-navi-config.sh` (100 Navi-required
   symbols built-in `=y`; no module tree is shipped).
@@ -156,10 +159,10 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 ## Kernel / DT / config summary
 
-- Current branch `audio_bringup`: **27 logical commits** (21 `navi-wip80` +
-  2 audio + 3 media + 1 fingerprint DT; **31 files** = 27 C/header/Makefile/
+- Current branch `audio_bringup`: **28 logical commits** (21 `navi-wip80` +
+  2 audio + 3 media + 1 VCP + 1 fingerprint DT; **31 files** = 27 C/header/Makefile/
   Kconfig + 4 DTS); full diff `work/builds/wip95/kernel-source.patch` sha256
-  `5f815cb9...`; generated patches `work/patch-series-audio_bringup/` (27).
+  `c0d6cfe8...`; generated patches `work/patch-series-audio_bringup/` (28).
   Earlier 21-commit `navi-wip80` baseline: `work/builds/wip80/kernel-source.patch`,
   `work/patch-series-wip80/`. Full inventory/upstream checks:
   `KERNEL_PATCHES.md`.
@@ -173,8 +176,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 - Suspend/wake: cros_ec S0ix, SPMI/PMIC wake propagation, PCIe resume reset,
   CRTC vblank skip, MCUPM init driver + `mcupm@c240000` DT node, MFG always-on
   workaround; media VCP idle feature release (commit #25) avoids VCP blocking
-  s2idle after codec access; VCP suspend still logs a non-fatal handshake
-  warning during s2idle.
+  s2idle after codec access; VCP suspend timeout warnings fixed by kernel #28
+  (source-tested; next image rebuild).
 - DTS: Navi board bring-up (eDP `samsung,atna33xc20` enable GPIO216, ANX7625
   bridge-only on i2c4 `0x58` GPIO14/81/86, DSI0 path, Elan/Goodix, keyboard
   backlight, GPU/UFS rails, nine PMIC `regulator-always-on` rails preventing
@@ -347,7 +350,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   - `DOCUMENT_AUDIT_INSTRUCTIONS.md` — repeatable documentation audit/trim
     checklist and doc scope rules.
   - `HANDOFF_NEXT.md` — current next-session handoff/checklist.
-- Artifacts: `work/patch-series-audio_bringup/` (27 generated patches + README),
+- Artifacts: `work/patch-series-audio_bringup/` (28 generated patches + README),
   `work/patch-series-wip80/` (21 patches + README), `work/builds/wip80/`,
   `work/builds/wip83/`, `work/builds/wip84/`, `work/builds/wip85/`,
   `work/builds/wip86/`, `work/builds/wip87/`, `work/builds/wip88/`,
@@ -418,7 +421,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   JPEG enc/dec, H.264 enc/dec, H.265 dec; added VCP idle feature release fix
   for s2idle and cached decoder capability query; `rtcwake` s2idle
   `success=2 fail=0` with post-resume codecs; HEVC encode open (firmware
-  buffer-count mismatch), VCP suspend timeout warning remains; wip91 built and
+  buffer-count mismatch), VCP suspend timeout later fixed by #28; wip91 built and
   live kernel-partition boot-tested; superseded by later full-flash-validated builds. Logs
   `work/logs-wip90-media/`.
 - wip92–wip93: camera/fingerprint/EC bring-up: enabled built-in UVC and

@@ -4,5 +4,8 @@
   image build record (kernel source diff unchanged; 27 commits, same diff hash).
 - `kernel.config` is kept in sync with `../kernel.config-wip95` for the current
   Arch cleanup config (FUSE/CUSE/overlayfs built-in), so it differs from the
-  historical wip95 Debian manifest/config. Debian wip95 image/Image hashes are
-  in `work/builds/wip95/` and `CHECKPOINT.md`.
+  historical wip95 Debian manifest/config. `kernel-source.patch` is synced to
+  the current `audio_bringup` 28-commit diff (including #28 VCP register-offset
+  fix) as required by `check-kernel.sh`, while `manifest.txt`/image payloads
+  remain the historical 27-commit wip95 Debian build record. Debian wip95
+  image/Image hashes are in `work/builds/wip95/` and `CHECKPOINT.md`.

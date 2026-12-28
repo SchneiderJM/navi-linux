@@ -14,11 +14,13 @@ passed (`success=1 fail=0`, sync 0.549s, lockscreen on resume). Logs in
 ## Layout
 
 - `kernel/linux-mtk-wip/` — **standalone** git clone (`.git` directory, no
-  parent worktree gitdir link) of branch `audio_bringup` at `2536fc4603c5`
-  (27 logical commits on baseline `f767ef494187`, clean;
-  kernel `7.3.0-rc5-next-20260928+`). Config and build metadata:
-  `kernel/kernel.config-wip95`, `kernel/wip95-build/`.
-- `kernel/patch-series-audio_bringup/` — 27 patches + README (content matches
+  parent worktree gitdir link) of branch `audio_bringup` at `4e4275742122`
+  (28 logical commits on baseline `f767ef494187`, clean;
+  kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
+  offsets). Existing validated Arch cleanup image (`c8381f47...`, kernel #53)
+  was built from parent `2536fc4603c5`; rebuild to carry #28. Config and build
+  metadata: `kernel/kernel.config-wip95`, `kernel/wip95-build/`.
+- `kernel/patch-series-audio_bringup/` — 28 patches + README (content matches
   branch; trailing git-version signature ignored by checker).
 - `kernel/UPSTREAM_STATUS.md` — per-commit upstream classification/tracking
   table (upstream candidates vs temporary local workarounds).

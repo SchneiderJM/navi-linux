@@ -1,5 +1,5 @@
 #!/bin/bash
-# Check kernel tree cleanliness, expected 27-commit series, config/manifest,
+# Check kernel tree cleanliness, expected 28-commit series, config/manifest,
 # parent/arch copy sync, and patch-series correspondence (ignoring trailing
 # git format-patch version signature).
 set -euo pipefail
@@ -8,8 +8,8 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PROJECT="$(cd "$ROOT/.." && pwd)"
 K="${1:-$ROOT/kernel/linux-mtk-wip}"
 BASELINE="f767ef494187f094c484e73756e1e54b49d86a6d"
-EXPECTED_COUNT=27
-EXPECTED_DIFF_SHA="5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854"
+EXPECTED_COUNT=28
+EXPECTED_DIFF_SHA="c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad"
 PARENT="$PROJECT/linux-mtk-wip"
 FAIL=0
 fail() { echo "FAIL $*" >&2; FAIL=$((FAIL+1)); }

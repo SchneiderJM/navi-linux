@@ -1,13 +1,17 @@
 # Navi handoff — next session
 
-Date: 2026-12-27 (docs/audit/Arch refresh).
+Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains parent build).
 
 ## Current truth
 
-- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, **27 logical commits**
-  clean on baseline `origin/wip/mtk/mtk-staging` `f767ef494187`; kernel
+- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, **28 logical commits**
+  clean at `4e4275742122` on baseline `origin/wip/mtk/mtk-staging` `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
+  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
+  Commit #28 fixes VCP suspend/resume status register offsets (source-tested on
+  hardware in experimental #55; no VCP timeout warnings). Existing Arch cleanup
+  image `c8381f47...` / kernel #53 and Debian wip95 were built from parent
+  `2536fc4603c5`; rebuild image to carry #28.
   Standalone self-contained git copy at `arch-navi/kernel/linux-mtk-wip/`
   (verified synced). Config assertion: all 100 Navi-required symbols are built-in
   (`arch-navi/tools/check-navi-config.sh`); no module tree is shipped.

@@ -1,6 +1,6 @@
 # Navi kernel patch policy and logical patch inventory
 
-## Policy (decided 2026-12-22; updated 2026-12-27 for upstream tracking/checks)
+## Policy (decided 2026-12-22; updated 2026-12-28 for upstream tracking/checks)
 
 We are **not attempting to upstream** Navi bring-up changes right now. Every
 kernel/DTS change is a **local logical patch** that must be kept in git and
@@ -41,20 +41,22 @@ appears.
    truth; the logical git commits and split patches are the units of review
    and removal.
 
-## Current state (audio_bringup, 2026-12-26)
+## Current state (audio_bringup, 2026-12-28)
 
 - Baseline: `origin/wip/mtk/mtk-staging`
   `f767ef494187f094c484e73756e1e54b49d86a6d`, kernel
   `7.3.0-rc5-next-20260928+`.
-- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **27 logical
-  commits** based on the baseline; working tree clean. `wip-mtk-staging`
+- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **28 logical
+  commits** based on the baseline, clean at `4e4275742122`; working tree clean. `wip-mtk-staging`
   remains the baseline branch at `f767ef494187`; `navi-wip80` remains at
   `4979ca11438f` (first 21 commits).
 - Source delta: **31 files** = 27 C/header/Makefile/Kconfig + 4 DTS;
   full diff sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
-  (same as `work/builds/wip95/kernel-source.patch` and the wip93 patch copy).
-- Split patch series: `work/patch-series-audio_bringup/` — 27 `git format-patch`
+  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`
+  (synced to `work/builds/wip95/kernel-source.patch`; wip95 image payloads
+  remain built from parent 27-commit `2536fc4603c5` / old diff
+  `5f815cb94ec9...`).
+- Split patch series: `work/patch-series-audio_bringup/` — 28 `git format-patch`
   files + `00-README.md`. Previous 21-patch series for `navi-wip80`:
   `work/patch-series-wip80/` (verified by applying to a clean baseline worktree);
   previous 11-patch split archived at `work/archive/patch-series-wip80-11/`.
@@ -62,8 +64,10 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **wip95** (`work/builds/wip95/`, same 27 commits/kernel
-  as wip93; refreshed rootfs base adds battery service 78/82, media tools, VCP
+- Current image build: **wip95** (`work/builds/wip95/`, built from 27-commit
+  parent `2536fc4603c5` / kernel #53 as Arch cleanup; #28 VCP register-offset
+  fix is source-tested in experimental kernel #55 and awaits next image
+  rebuild; same kernel as wip93 for media/audio; refreshed rootfs base adds battery service 78/82, media tools, VCP
   rootfs firmware, and greetd/tuigreet/Xwayland desktop login; **full-flash
   validated 2026-12-26**; logs `work/logs-wip95-fullflash-validation/`; wip94
   superseded before flashing). Previous wip93
@@ -78,7 +82,7 @@ appears.
   `BATTERY_CHARGE_LIMIT.md`; no kernel patch — mainline `cros_charge-control`
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
-  suspend still logs a non-fatal timeout warning during s2idle.
+  suspend timeout warnings are fixed by commit #28 (pending image rebuild).
 
 Breakdown by category:
 - 9 display/vdisp commits (DVO, OVLSYS, MMSYS DLI1, POSTMASK, CCORR, GAMMA,
@@ -159,7 +163,7 @@ Related non-kernel cleanup in wip78–wip91:
   Navi** (external USB ports behind onboard Parade PS5511 hub on `ssusb0`;
   `ssusb1` is internal camera; no exposed direct DRD/role-switch port).
 
-## Logical patch inventory (27 commits on `audio_bringup`)
+## Logical patch inventory (28 commits on `audio_bringup`)
 
 | # | Commit subject / patch | Files | Why needed | Upstream supersession / drop check |
 |---|---|---|---|---|
@@ -190,16 +194,20 @@ Related non-kernel cleanup in wip78–wip91:
 | 25 | `media: mediatek: vcodec: release VCP feature on last close` | `common/mtk_vcodec_fw.c`, `mtk_vcodec_fw.h`, `mtk_vcodec_fw_vcp.c`, `decoder/mtk_vcodec_dec_drv.c`, `encoder/mtk_vcodec_enc_drv.c` | Add VCP-only idle release on last decoder/encoder close (and encoder open failure), make VCP release idempotent; fixes `Feature 1 still active` / genpd suspend failure | Drop if upstream vcodec VCP lifecycle handles idle release/suspend; verify s2idle after codec open/close |
 | 26 | `media: mediatek: vcodec: cache VCP decoder capability query` | `common/mtk_vcodec_fw_vcp.c`, `mtk_vcodec_fw_vcp.h` | Query `AP_IPIMSG_DEC_QUERY_CAP` once per VCP device, cache 8K result (0 on timeout), avoiding 1 s timeout/warning on every open | Drop if firmware answers query or upstream removes/caches query; verify decoder open/close and 8K capability behavior |
 | 27 | `arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5` | `mt8196-rauru-navi-sku5.dts` | Enable `spi5`/`cros_ec_fp` on SKU5 with vendor 40 ns CS setup delay; detects Fingerprint MCU and exposes `/dev/cros_fp` raw chardev | Drop when upstream SKU5 DT enables fingerprint node (or if extension not desired); no in-kernel `cros_fp`/biometric driver yet; verify raw FP commands only |
+| 28 | `remoteproc: mediatek: vcp: fix suspend/resume status register offsets` | `drivers/remoteproc/mtk_vcp_common.h` | Correct cfg-sec status offsets (`R_GPR2_SEC` 0x0008→0x0028, `R_GPR3_SEC` 0x000C→0x002C) to match MT8196 layout; eliminates 100 ms suspend handshake timeout and core-stop warnings | Drop when upstream fixes offsets; verify no `vcp suspend timeout`/core-stop warnings after s2idle |
 
 ## Patch files / references
 
-- Local git branch: `audio_bringup` in `linux-mtk-wip` (27 commits; baseline
+- Local git branch: `audio_bringup` in `linux-mtk-wip` (28 commits at
+  `4e4275742122`; baseline
   `f767ef494187f094c484e73756e1e54b49d86a6d`; tree clean); `navi-wip80`
   retains the first 21 commits at `4979ca11438f`
-- `work/builds/wip95/kernel-source.patch` — current media/audio/fingerprint full
-  diff relative to baseline (sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`;
-  `work/builds/wip93/kernel-source.patch` has the same kernel diff)
+- `work/builds/wip95/kernel-source.patch` — current 28-commit full diff relative
+  to baseline (sha256
+  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`);
+  wip95 image artifacts remain built from parent 27-commit diff
+  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
+  (also in `work/builds/wip93/kernel-source.patch`)
 - `work/builds/wip91/kernel-source.patch` — media/audio diff before SKU5
   fingerprint DT (sha256
   `4545812acb8512b14898e10e657d2e2c4685e597971a8a87c58b255f1a61720a`)
@@ -207,7 +215,7 @@ Related non-kernel cleanup in wip78–wip91:
   `5a5fb7bdd25c082fbeb0288bc451117af9120a1c53060d1b579ea129b046fd81`)
 - `work/builds/wip80/kernel-source.patch` — earlier wip80 diff (sha256
   `bf7c634ac86ba3ead4dbd988d19532b87ab5f31e936f3c4844553fb5968b84ad`)
-- `work/patch-series-audio_bringup/` — 27 generated patches + `00-README.md`
+- `work/patch-series-audio_bringup/` — 28 generated patches + `00-README.md`
   (mirror: `arch-navi/kernel/patch-series-audio_bringup/`; standalone self-
   contained kernel clone: `arch-navi/kernel/linux-mtk-wip/`)
 - `work/patch-series-wip80/` — 21 generated patches + `00-README.md`
@@ -267,14 +275,15 @@ Related non-kernel cleanup in wip78–wip91:
   but never drop hardware-proven PMIC/panel/input/ANX/audio fixes blindly.
 - Media (#24–#26): drop DT #24 when official Navi DT enables image/video codec
   nodes; drop #25 if upstream vcodec properly releases VCP features on idle;
-  drop #26 when firmware answers query or driver removes/caches it. Fingerprint
+  drop #26 when firmware answers query or driver removes/caches it. VCP
+  register-offset fix (#28) drops once upstream corrects the offsets. Fingerprint
   DT (#27) is SKU5-only enablement; drop if upstream SKU5 DT enables it or if
   the unsupported sensor should not be advertised. No kernel C patch has been
   added for fingerprint enrolment or EC RGB IIO; both are left raw-only/unexposed
   for now (future optional backports documented in `REMAINING_WORK.md`). Keep
   blocking open issue: HEVC encode does not work with this `vcp.img` firmware
-  (`cores=0 dpb=0`; earlier attempt caused VCP watchdog); VCP suspend still
-  logs a non-fatal handshake timeout warning (`vcp suspend timeout GPIC ...`).
+  (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). VCP suspend timeout
+  warnings are fixed by kernel #28 (next image rebuild carries it).
 - Audio (#22): drop when official Navi RT5682S/TAS2563/DMIC audio DT lands;
   retire #23 when upstream machine driver removes the stray `Ext_Speaker_Amp`
   control. Keep the firmware requirement (TAS2563 RCA4/coef) and safe audio

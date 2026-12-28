@@ -1,7 +1,7 @@
 From 9662726422631bf6e8185119353052bc55ca23d1 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 18/27] Input: elan_i2c: wait 150 ms for controller power-up
+Subject: [PATCH 18/28] Input: elan_i2c: wait 150 ms for controller power-up
  before probe
 
 ---

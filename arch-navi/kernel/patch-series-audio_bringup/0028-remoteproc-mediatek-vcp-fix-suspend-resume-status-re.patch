@@ -1,0 +1,27 @@
+From 4e4275742122f9812b55e429341dfd0a84c6fbfd Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Mon, 28 Dec 2026 11:29:29 -0500
+Subject: [PATCH 28/28] remoteproc: mediatek: vcp: fix suspend/resume status
+ register offsets
+
+The cfg-sec region is mapped at 0x31a70020, and the VCP/MMUP suspend status bits are at offsets 0x28 and 0x2c (matching the downstream driver's mbox_init layout). The upstream VCP driver polled offsets 0x8/0xc instead, so suspend/resume handshakes always timed out after 100 ms and logged 'vcp suspend timeout GPIC' plus core-stop timeout warnings at resume. Use the correct offsets so the handshake completes immediately and the core stop status is observed.
+---
+ drivers/remoteproc/mtk_vcp_common.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/remoteproc/mtk_vcp_common.h b/drivers/remoteproc/mtk_vcp_common.h
+index a3bb19869c9e..000950ebf602 100644
+--- a/drivers/remoteproc/mtk_vcp_common.h
++++ b/drivers/remoteproc/mtk_vcp_common.h
+@@ -92,9 +92,9 @@ static inline u64 vcp_unpack_iova(u64 addr)
+ #define VCP_C1_GPR6_H1_REBOOT           (0x9058)
+ 
+ /* VCP cfg_sec register offset definition */
+-#define R_GPR2_SEC                      (0x0008)
++#define R_GPR2_SEC                      (0x0028)
+ #define MMUP_AP_SUSPEND                 BIT(0)
+-#define R_GPR3_SEC                      (0x000C)
++#define R_GPR3_SEC                      (0x002C)
+ #define VCP_AP_SUSPEND                  BIT(0)
+ 
+ enum vcp_core_id {

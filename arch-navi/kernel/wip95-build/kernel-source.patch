@@ -1388,6 +1388,22 @@ index 90672ae1eb80..c8c072c48d15 100644
  	}
  
  	return 0;
+diff --git a/drivers/remoteproc/mtk_vcp_common.h b/drivers/remoteproc/mtk_vcp_common.h
+index a3bb19869c9e..000950ebf602 100644
+--- a/drivers/remoteproc/mtk_vcp_common.h
++++ b/drivers/remoteproc/mtk_vcp_common.h
+@@ -92,9 +92,9 @@ static inline u64 vcp_unpack_iova(u64 addr)
+ #define VCP_C1_GPR6_H1_REBOOT           (0x9058)
+ 
+ /* VCP cfg_sec register offset definition */
+-#define R_GPR2_SEC                      (0x0008)
++#define R_GPR2_SEC                      (0x0028)
+ #define MMUP_AP_SUSPEND                 BIT(0)
+-#define R_GPR3_SEC                      (0x000C)
++#define R_GPR3_SEC                      (0x002C)
+ #define VCP_AP_SUSPEND                  BIT(0)
+ 
+ enum vcp_core_id {
 diff --git a/drivers/soc/mediatek/Kconfig b/drivers/soc/mediatek/Kconfig
 index 429ba22ceef1..3fd271064701 100644
 --- a/drivers/soc/mediatek/Kconfig

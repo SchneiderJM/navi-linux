@@ -1,7 +1,7 @@
 # Navi (Lenovo Chromebook 14 Plus, MT8196) — remaining work
 
-Current baseline: branch `audio_bringup` (27 logical commits = 21 on
-`navi-wip80` + 2 audio + 3 media + 1 fingerprint DT), kernel
+Current baseline: branch `audio_bringup` (28 logical commits = 21 on
+`navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint DT), kernel
 `7.3.0-rc5-next-20260928+` on `origin/wip/mtk/mtk-staging` `f767ef494187`.
 **Latest full-flash-validated image: wip95** (refreshed rootfs base with
 battery charge-limit service 78/82, media tools, VCP rootfs firmware,
@@ -133,7 +133,8 @@ For the full per-feature laptop readiness checklist, see
   counters 0, `Filesystems sync: 0.549 seconds`, `LockedHint=yes`, WiFi/portal/
   VCP/audio/VPD-cache intact, post-resume camera capture passed on dynamic UVC
   node. Logs `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt`,
-  `suspend-sandisk.txt`. Known nonfatal VCP suspend timeout warning remains.
+  `suspend-sandisk.txt`. The nonfatal VCP suspend timeout warning was later
+  fixed by kernel #28 (source; image rebuild pending).
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
@@ -159,10 +160,7 @@ For the full per-feature laptop readiness checklist, see
     reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
     requires driver/firmware investigation (documented in
     `work/logs-wip90-media/notes.md`).
-  - [ ] **VCP suspend handshake warning:** each s2idle logs `mtk-vcp:
-    vcp suspend timeout GPIC 0x0 ...` and `(NULL device *) Direct firmware load
-    for mediatek/mt8196/vcp.img failed` (~0.8 s) but suspend/resume completes
-    (`success=2 fail=0`); investigate/clean up.
+  - [x] **VCP suspend handshake warning (fixed by kernel #28; image rebuild pending):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55; rebuild image to carry it.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
     `v4l2convert` currently hits `gst_video_frame_map_id` assertion; direct
@@ -322,7 +320,7 @@ in this section is considered complete or signed off.
   decoder capability query (commit `4933338d602a`) stops repeated 1 s timeouts.
   s2idle after codec use `success=2 fail=0`; post-resume H.264/JPEG tests pass.
   Open caveats: HEVC hardware encode fails (`cores=0 dpb=0`; earlier attempt
-  caused VCP watchdog), VCP suspend still logs a non-fatal timeout warning, and
+  caused VCP watchdog), VCP suspend timeout fixed by #28 (image rebuild pending), and
   GStreamer MM21 conversion is a userspace caveat. Logs
   `work/logs-wip90-media/`.
 - [x] **Camera / fingerprint / EC bring-up (wip92–wip93, partial; wip95
@@ -469,7 +467,7 @@ in this section is considered complete or signed off.
   remain untested, and all remaining audio validation/hardening is deferred
   under **Audio production-release gates (deferred — do not start now)** above.
   Media acceleration is validated on fresh wip93 (JPEG/H.264 enc/dec, H.265
-  dec; HEVC enc open; VCP suspend warning remains). Camera UVC, raw
+  dec; HEVC enc open; VCP suspend timeout fixed by #28, image rebuild pending). Camera UVC, raw
   fingerprint MCU, EC ALS and raw EC 80% charge sustainer verified on fresh
   wip93 (fingerprint enrolment and EC RGB IIO open; battery control integration
   pending). Debian Sway login via `greetd`/`navi-sway-session` validated; Arch

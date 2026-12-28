@@ -1,16 +1,16 @@
 # Navi audio_bringup logical patch series
 
 Authoritative source is the local git branch `audio_bringup` in
-`linux-mtk-wip`: **27 logical commits** based on baseline
+`linux-mtk-wip`: **28 logical commits** based on baseline
 `f767ef494187f094c484e73756e1e54b49d86a6d` (`origin/wip/mtk/mtk-staging`).
 The branch tree is the navi-wip80 source delta plus the audio bring-up commits
-the MT8196 media enablement/fixes and Navi SKU5 fingerprint MCU DT enablement
+the MT8196 media enablement/fixes, Navi SKU5 fingerprint MCU DT enablement, and the VCP suspend/resume register-offset fix
 (full diff sha256
-`5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`).
+`c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`).
 These files were generated with `git format-patch --no-signature`; apply them
 with `git am` (or use the branch directly). They are documentation/rebase
 units; the git branch is authoritative and the build manifest full diff is
-`work/builds/wip93/kernel-source.patch`.
+`work/builds/wip95/kernel-source.patch`.
 
 Each commit is intentionally small and independently droppable when an
 equivalent upstream fix lands. Temporary workarounds are separate commits.
@@ -46,6 +46,7 @@ equivalent upstream fix lands. Temporary workarounds are separate commits.
 | 25 | `2ff35f6b00bb` media: mediatek: vcodec: release VCP feature on last close | `0025-media-mediatek-vcodec-release-VCP-feature-on-last-cl.patch` | common/mtk_vcodec_fw.c, mtk_vcodec_fw.h, mtk_vcodec_fw_vcp.c, decoder/mtk_vcodec_dec_drv.c, encoder/mtk_vcodec_enc_drv.c | Add `mtk_vcodec_fw_release_idle()` for VCP; release VCP feature/notifier/IPI/thread after last decoder/encoder file close (and on encoder open failure); make VCP release idempotent; fixes s2idle failure `Feature 1 still active` / genpd -EBUSY; upstream-supersession: drop if vcodec VCP lifecycle handles idle release |
 | 26 | `4933338d602a` media: mediatek: vcodec: cache VCP decoder capability query | `0026-media-mediatek-vcodec-cache-VCP-decoder-capability-q.patch` | common/mtk_vcodec_fw_vcp.c, mtk_vcodec_fw_vcp.h | Cache one-time `AP_IPIMSG_DEC_QUERY_CAP` result/8K bit per VCP device (0 on timeout) to avoid 1 s IPI timeout and repeated warning on every open with firmware that does not answer; upstream-supersession: drop if firmware answers query or query removed |
 | 27 | `2536fc4603c5` arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5 | `0027-arm64-dts-mediatek-enable-fingerprint-MCU-on-Navi-SK.patch` | arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts | Enable `cros_ec_fp`/`spi5` on SKU5 with vendor 40 ns CS setup delay; mainline probes Fingerprint MCU and creates `/dev/cros_fp` raw chardev; no in-kernel `cros_fp` input/biometric driver yet; drop when upstream SKU5 DT enables fingerprint node (or if extension not desired) |
+| 28 | `4e4275742122` remoteproc: mediatek: vcp: fix suspend/resume status register offsets | `0028-remoteproc-mediatek-vcp-fix-suspend-resume-status-re.patch` | drivers/remoteproc/mtk_vcp_common.h | Correct cfg-sec status offsets (`R_GPR2_SEC` 0x0008→0x0028, `R_GPR3_SEC` 0x000C→0x002C) to match the MT8196 layout; fixes 100 ms suspend handshake timeout and core-stop warnings; drop when upstream fixes the offsets |
 
 ## Verification
 
@@ -54,7 +55,7 @@ From the baseline commit in a clean worktree:
 ```sh
 git -C linux-mtk-wip am work/patch-series-audio_bringup/*.patch
 git -C linux-mtk-wip diff f767ef494187f094c484e73756e1e54b49d86a6d..HEAD | sha256sum
-# expected 5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854
+# expected c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad
 ```
 
 ## Future workflow

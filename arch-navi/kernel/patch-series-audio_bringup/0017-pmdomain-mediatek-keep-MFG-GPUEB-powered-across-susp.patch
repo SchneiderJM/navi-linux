@@ -1,7 +1,7 @@
 From a86961fc0b68ea546085770c0773335cdd83b55c Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 17/27] pmdomain: mediatek: keep MFG GPUEB powered across
+Subject: [PATCH 17/28] pmdomain: mediatek: keep MFG GPUEB powered across
  suspend
 
 ---

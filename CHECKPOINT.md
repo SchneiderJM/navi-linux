@@ -1,4 +1,4 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE build (2026-12-27)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE build (2026-12-27; kernel #28 2026-12-28)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
@@ -8,10 +8,15 @@ under `arch-navi/`.
 
 - Device: wip95 Debian USB full-flash image validated 2026-12-26 (see below);
   no hardware changes during the 2026-12-27 audit/Arch refresh.
-- Kernel: `linux-mtk-wip` branch `audio_bringup`, 27 logical commits, clean at
-  `2536fc4603c5` on baseline `f767ef494187`, kernel
+- Kernel: `linux-mtk-wip` branch `audio_bringup`, 28 logical commits, clean at
+  `4e4275742122` on baseline `f767ef494187`, kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`.
+  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
+  Commit #28 (`remoteproc: mediatek: vcp: fix suspend/resume status register
+  offsets`) eliminates the VCP suspend/core-stop timeout warnings; hardware
+  tested in experimental kernel #55 (no VCP timeout warnings). Existing Arch
+  cleanup image `c8381f47...` / kernel #53 and Debian wip95 remain built from
+  parent 27-commit `2536fc4603c5`; the next image rebuild carries #28.
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/` (now a
   standalone clone, no parent worktree dependency). Config assertion
   `arch-navi/tools/check-navi-config.sh` passes (100 Navi-required built-ins).

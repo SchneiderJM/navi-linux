@@ -3,7 +3,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 
 > **Local Navi audit note:** this file is the upstream Collabora status-table
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
-> caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 27
+> caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 28
 > commits; **Debian wip95 full-flash validated 2026-12-26**; **Arch ARM + KDE
 > Plasma image built/offline-verified and hardware-validated 2026-12-27;
 > cleanup rebuild `c8381f47...` reflash-validated 2026-12-27 (FUSE/portal/
@@ -15,7 +15,8 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > media/FP/EC/s2idle. wip89–wip91 audio userspace + media acceleration:
 > PipeWire/WirePlumber + UCM2 + fixed hardware ceilings (Speaker 160, DAC1 60),
 > JPEG/H.264/H.265 validation; HEVC encode remains broken (`cores=0 dpb=0`, do
-> not use), VCP suspend logs a non-fatal timeout. Camera UVC and raw
+> not use), VCP suspend status-register timeout fixed by #28 (image rebuild
+> pending). Camera UVC and raw
 > `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification, EC
 > RGB IIO and standard Linux charge-threshold sysfs are not implemented by
 > decision (battery sustainer works via userspace boot service 78/82).

@@ -189,7 +189,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   xdg-document-portal still active with fuse.portal mount, VCP running,
   audio guardrails unchanged (Speaker 160 / DAC1 0), and post-resume camera
   capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
-  valid 1280×720 JPEG). Known nonfatal VCP suspend timeout warning remains.
+  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (source-tested; next image rebuild carries it).
   Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
   `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG

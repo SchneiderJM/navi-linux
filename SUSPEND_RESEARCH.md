@@ -170,7 +170,17 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   units, WiFi/portal/VCP/audio/camera post-resume pass (logs
   `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt`). Earlier
   failures on old DataTraveler flash were caused by I/O stalls, not the
-  kernel suspend path; known nonfatal VCP suspend timeout warning remains.
+  kernel suspend path. The VCP suspend timeout warning was traced to wrong
+  cfg-sec register offsets (0x8/0xc vs 0x28/0x2c) and fixed by kernel commit
+  #28 (`4e4275742122`; hardware-tested warning-free in experimental #55;
+  image rebuild pending).
+- 2026-12-28 s2idle power experiments (temporary test kernel #55, reverted):
+  removing MFG `GENPD_FLAG_ALWAYS_ON` + late/early GPUEB sequencing enabled
+  runtime MFG gating, but 10-min RTC soak energy delta was identical to old
+  kernel (140 mWh / 610 s ≈0.83 W by energy gauge, 23 vs 24 mAh by charge
+  gauge) and runtime GPU resume logged an OPP-set timeout; MFG experiment
+  reverted. VCP offset fix retained as commit #28. Logs
+  `arch-navi/logs/s2idle-power/`, `work/test-s2idle-mfg-vcp/`.
 - wip93 camera/fingerprint/EC (live kernel swap earlier): RTC s2idle after UVC camera + fingerprint MCU +
   EC sensor boot succeeded (`success=1 fail=0`), camera `/dev/video5`,
   `/dev/cros_fp`, VCP and EC light survived; post-resume UVC capture returned

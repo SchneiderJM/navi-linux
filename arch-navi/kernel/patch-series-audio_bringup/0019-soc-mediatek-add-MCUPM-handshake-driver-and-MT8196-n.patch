@@ -1,7 +1,7 @@
 From 65cc9998f81be03719ab8f0f6ef48d621b14c331 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 19/27] soc: mediatek: add MCUPM handshake driver and MT8196
+Subject: [PATCH 19/28] soc: mediatek: add MCUPM handshake driver and MT8196
  node
 
 ---

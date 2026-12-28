@@ -4,12 +4,15 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup; wip95 validated; Arch+KDE built; 2026-12-27)
+## Current status (branch audio_bringup; wip95 validated; Arch+KDE built; 2026-12-28)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 31 files
-  (27 C/header/Makefile/Kconfig + 4 DTS) = **27 logical commits** on local
-  branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 fingerprint
-  DT); full diff sha256 `5f815cb94ec94876...`; see `KERNEL_PATCHES.md`.
+  (27 C/header/Makefile/Kconfig + 4 DTS) = **28 logical commits** on local
+  branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint
+  DT), clean at `4e4275742122`; full diff sha256 `c0d6cfe84e50b4d...`; see
+  `KERNEL_PATCHES.md`. Existing images remain built from parent `2536fc4603c5`.
+  Commit #28 fixes VCP suspend status register offsets (experimental #55
+  warning-free).
 - **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
   battery service 78/82/media tools/VCP rootfs firmware + desktop login; logs
   `work/logs-wip95-fullflash-validation/`; manifest `work/builds/wip95/`).
@@ -63,8 +66,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   audio profiles still open (unplugged). wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP
   idle release fixes s2idle and cached query stops repeat timeouts. Open:
-  HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend logs a
-  non-fatal handshake timeout. Camera UVC capture works (wip92/93), fingerprint
+  HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend timeout
+  fixed by #28 (source; image rebuild pending). Camera UVC capture works (wip92/93), fingerprint
   MCU detected with raw `/dev/cros_fp` (no enrolment driver), EC ALS IIO works
   (RGB sensor needs backport), EC `EC_CMD_CHARGE_CONTROL` v3 sustainer
   verified (ChromeOS 80/80 persisted; SET 58/58 -> Discharging on AC, restore
