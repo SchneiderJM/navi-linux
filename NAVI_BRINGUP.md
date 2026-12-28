@@ -39,7 +39,8 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
 - **Arch Linux ARM + KDE Plasma image (latest built 2026-12-28, kernel build
-  #57 / 28 commits; offline preflight passed; awaiting reflash validation):**
+  #57 / 28 commits; offline preflight passed; reflashed and validated
+  2026-12-28):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
   `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
   (5,555,355,136 B); rootfs
@@ -69,7 +70,8 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   ROOT-A and adopted (Speaker max -6 dB, headphone max 0 dB, mic gains +30 dB
   CBJ / STO1 24). User tested speakers/headphones and accepted stock PipeWire
   curve at max ceilings (25% reasonable; no extra volume-curve service).
-  Validated on reflashed `cd3816a6...`: autonomous playback/capture,
+  Validated on reflashed `cd3816a6...` (previous image) and new image
+  `9ca0e2fa...`: autonomous playback/capture,
   safe-defaults fallbacks, s2idle audio, sustained quiet loop, wired
   headphones/headset-mic physical, s2idle with headset, unplug restore,
   physical media keys, browser playback on speakers/headphones/BT, ChromeOS
@@ -80,10 +82,17 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   not logged, short run). **Bluetooth:** A2DP AAC playback/reconnect/post-s2idle
   PASS; HFP/HSP blocked on old image by missing RFCOMM, proven with temporary
   `rfcomm.ko` (mSBC+CVSD profiles, HFP capture/playback work) and permanently
-  enabled in new image awaiting reflash. Pending: HFP/HSP speech + final-image
-  check, headset-mic re-test with CBJ 28, DP/dock audio, final volume-safety
-  clamp/sign-off. Logs `arch-navi/logs/audio-validation-20261228/`,
-  `arch-navi/logs/audio-stress-20261228/`, `work/audio-validation-20261228/`,
+  enabled in new image; **reflashed and validated 2026-12-28**: built-in
+  config + /dev/uinput, wired headset normal speech clean with CBJ 28/STO1 24,
+  HFP/HSP mSBC/CVSD profiles + non-silent capture/cue playback, A2DP
+  reconnect/playback, s2idle BT/HFP with post-resume HFP switch/capture
+  (card defaults to A2DP after resume). Vulkan live-tested: installed
+  `vulkan-panfrost`, `vulkaninfo` sees Mali-G925/PanVK and `vkcube` rc=0
+  (package not yet baked into image). Pending: DP/dock audio, final
+  volume-safety clamp/sign-off, optional longer soak, bake Vulkan package.
+  Logs `arch-navi/logs/audio-validation-20261228/`,
+  `arch-navi/logs/audio-stress-20261228/`,
+  `arch-navi/logs/vulkan-test-20261228/`, `work/audio-validation-20261228/`,
   `work/audio-stress-20261228/`.
 - **MT8196 media acceleration:** JPEG HW enc/dec, H.264 HW enc/dec, H.265 HW
   dec validated; VCP firmware `mediatek/mt8196/vcp.img` in initrd/rootfs; VCP

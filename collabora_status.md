@@ -6,9 +6,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 28
 > commits; **Debian wip95 full-flash validated 2026-12-26**; Arch ARM + KDE
 > image `cd3816a6...` reflashed and audio/BT validated 2026-12-28, archived;
-> **latest image `9ca0e2fa...` built 2026-12-28 with kernel build #57/#28 +
-> config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
-> awaiting reflash validation**): 27 working, 3 hardware N/A, 1 hardware-blocked
+> **latest image `9ca0e2fa...` built/reflashed/validated 2026-12-28 with
+> kernel build #57/#28 + config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`
+> (102 built-ins)**): 27 working, 3 hardware N/A, 1 hardware-blocked
 > USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
@@ -18,14 +18,17 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > no extra service); wired headset/media keys/speaker stress (cautious 84 s
 > full-scale, PASS) and Bluetooth A2DP/reconnect/post-s2idle validated; HFP/HSP
 > proven with temporary rfcomm.ko and permanently enabled in new image
-> awaiting reflash. JPEG/H.264/H.265 media validated; HEVC encode remains
-> broken (`cores=0 dpb=0`, do not use), VCP suspend status-register timeout
-> fixed by #28. Camera UVC and raw `/dev/cros_fp` fingerprint MCU work;
-> fingerprint enrolment/verification, EC RGB IIO and standard Linux
-> charge-threshold sysfs are not implemented by decision (battery sustainer
-> works via userspace boot service 78/82). Navi is `s2idle`-only; production
-> suspend/lid/RTC soak validated. Pending audio gates: final-image HFP/HSP
-> speech, headset-mic re-test, dock/DP audio, volume-safety policy/sign-off.
+> reflashed/validated 2026-12-28 (HFP mSBC/CVSD + capture, A2DP reconnect,
+> BT/HFP s2idle, wired headset mic clean). Vulkan live-tested: `vulkan-panfrost`
+> gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0), not yet baked into image.
+> JPEG/H.264/H.265 media validated; HEVC encode remains broken (`cores=0 dpb=0`,
+> do not use), VCP suspend status-register timeout fixed by #28. Camera UVC and
+> raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
+> EC RGB IIO and standard Linux charge-threshold sysfs are not implemented by
+> decision (battery sustainer works via userspace boot service 78/82). Navi is
+> `s2idle`-only; production suspend/lid/RTC soak validated. Pending audio gates:
+> dock/DP audio, volume-safety policy/sign-off, optional longer soak; bake
+> Vulkan package into next image.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
 | -                 | ------------- | ----------------- | -------------- | ------------- |

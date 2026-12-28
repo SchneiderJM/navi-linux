@@ -96,17 +96,19 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current audio/BT status (2026-12-28): ChromeOS-parity UCM ceilings (Speaker
-231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve, no
-extra service); wired headset/media keys/stress pass; A2DP reconnect+s2idle
-pass; HFP/HSP proven with temporary rfcomm.ko and permanently enabled in new
-image `9ca0e2fa...` awaiting reflash; see `docs/REMAINING_WORK.md`,
-`docs/HANDOFF_NEXT.md`.
+Current audio/BT/Vulkan status (2026-12-28): new image `9ca0e2fa...`
+reflashed and validated — ChromeOS-parity UCM ceilings (Speaker 231 / -6 dB,
+DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve, no extra service);
+wired headset/media keys/stress pass; wired headset-mic normal speech clean
+with CBJ 28; built-in BT RFCOMM/UINPUT works (HFP mSBC/CVSD profiles, capture,
+cue playback, A2DP reconnect, s2idle + post-resume HFP switch/capture; card
+defaults to A2DP after suspend). Vulkan live-tested with `vulkan-panfrost`
+(`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); package is
+live-only and needs baking into the next image.
 
-Open items: reflash/validate new image `9ca0e2fa...` (HFP/HSP speech,
-headset-mic re-test with CBJ 28, /dev/uinput/AVRCP); volume-safety policy
-(>100% clients/raw ALSA bypass; user prefers no extra service) and production
-audio sign-off; dock/DP audio; internal UFS rootfs/boot migration; update/
-rollback workflow; HEVC hardware encode broken (`cores=0 dpb=0`, do not use);
-fingerprint enrolment and EC RGB IIO deferred/raw-only by decision;
-lower-power s2idle; long soaks.
+Open items: bake `vulkan-panfrost` into image; volume-safety policy (>100%
+clients/raw ALSA bypass; user prefers no extra service) and production audio
+sign-off; dock/DP audio; internal UFS rootfs/boot migration; update/rollback
+workflow; HEVC hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint
+enrolment and EC RGB IIO deferred/raw-only by decision; lower-power s2idle;
+long soaks.

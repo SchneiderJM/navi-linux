@@ -6,10 +6,12 @@ under `arch-navi/`.
 
 ## Current status
 
-- Device: currently running the reflashed Arch image `cd3816a6...` (kernel
-  build #56, 28 commits, `audio_bringup`), with the current ChromeOS-parity
-  UCM live-deployed and a temporary diagnostic `rfcomm.ko` loaded (non-persistent)
-  for Bluetooth HFP/HSP proof. **New image `9ca0e2fa...` awaits reflash.**
+- Device: running the reflashed Arch image `9ca0e2fa...` (kernel build #57,
+  28 commits, `audio_bringup`) since 2026-12-28; ChromeOS-parity UCM baked in,
+  `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` built in, `/dev/uinput` present,
+  0 failed units. Wired headset mic, Bluetooth HFP/HSP/A2DP and Vulkan live
+  tests completed on this image; live `vulkan-panfrost` installed (not yet
+  baked into image).
 - Kernel: `linux-mtk-wip` branch `audio_bringup`, **28 logical commits**, clean
   at `4e4275742122` on baseline `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
@@ -22,8 +24,8 @@ under `arch-navi/`.
   and BlueZ AVRCP `uinput` creation failed). No kernel source diff change;
   `check-navi-config.sh` now asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-28, awaiting
-  reflash validation.** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-28, reflashed and
+  hardware-validated 2026-12-28.** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
   `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
   (5,555,355,136 B); rootfs `a5e909bf68190a8b3b53c779e9258015224fe5889467566b4d9c84b2f908e878`
   (4,744,806,400 B); kpart `0ac0c7bb12a7b4288a3f4c99898197ff82a7738a478659b3fd4f475ce345c607`
@@ -58,13 +60,27 @@ under `arch-navi/`.
   AAC playback/reconnect/post-s2idle PASS; HFP/HSP blocked on stock image by
   missing RFCOMM, then proven on live device with temporary `rfcomm.ko`
   (MSBC + CVSD profiles appear, HFP capture non-silent, HFP playback rc=0);
-  permanent built-in config is in new image `9ca0e2fa...` awaiting reflash.
-  **Still pending:** HFP/HSP speech sample and reconnect/post-s2idle on final
-  image; wired headset mic re-test with new `CBJ Boost Volume 28`; dock/DP
-  ANX7625 audio (DP disconnected); final volume-safety clamp decision
-  (`>100%` clients/raw ALSA bypass) and production audio sign-off; long soak.
-  Logs `arch-navi/logs/audio-validation-20261228/`,
-  `arch-navi/logs/audio-stress-20261228/`, `work/audio-stress-20261228/`.
+  permanent built-in config is in new image `9ca0e2fa...`, reflashed and
+  validated 2026-12-28 (see new-image validation below).
+  **New-image validation (2026-12-28):** kernel build #57 config verified
+  (`/proc/config.gz`, `/dev/uinput`, RFCOMM built-in); wired headset normal
+  speech with CBJ 28/STO1 24 had 0 clipped samples (peak 3551); Bluetooth
+  HFP/HSP mSBC + CVSD profiles appeared with no RFCOMM error, HFP capture
+  non-silent, cue playback rc=0, A2DP reconnect restored profiles/playback,
+  s2idle `success=1 fail=0` preserved BT/card/PIDs and post-resume HFP switch
+  + capture worked (card defaults back to A2DP after resume; bluetoothd logs
+  benign gateway/reconnect messages; one non-fatal SCO unknown-handle line).
+  Vulkan live-tested: installed `vulkan-panfrost`, `vulkaninfo --summary`
+  enumerates `Mali-G925-Immortalis MC11` / `panvk` / Mesa 26.3.3 / API 1.4.363
+  (non-conformant warning), `vkcube --c 180` on Wayland rc=0 with no panthor
+  errors; package not yet baked into image. Logs
+  `arch-navi/logs/audio-validation-20261228/`,
+  `arch-navi/logs/audio-stress-20261228/`,
+  `arch-navi/logs/vulkan-test-20261228/`, `work/audio-stress-20261228/`.
+  **Still pending:** dock/DP ANX7625 audio (DP disconnected); final
+  volume-safety clamp policy decision (`>100%` clients/raw ALSA bypass; user
+  prefers no extra service) and production audio sign-off; optional long
+  stress/s2idle soak; bake `vulkan-panfrost` into next image.
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36...`; kpart `a4afb65f...`; Image `292e8797...`; manifest

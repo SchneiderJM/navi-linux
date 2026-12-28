@@ -1,6 +1,6 @@
 # Navi handoff — next session
 
-Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; latest Arch image `9ca0e2fa...` built awaiting reflash; audio stress, wired media, and BT A2DP/HFP diagnostic validation done).
+Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; Arch image `9ca0e2fa...` reflashed and validated; wired headset, Bluetooth HFP/HSP, and Vulkan live tests done).
 
 ## Current truth
 
@@ -16,8 +16,9 @@ Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; 
   Standalone self-contained git copy `arch-navi/kernel/linux-mtk-wip/`
   (verified synced). Patch inventory/upstream table: `KERNEL_PATCHES.md`,
   `arch-navi/kernel/UPSTREAM_STATUS.md`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-28, awaits
-  reflash validation.** Kernel build **#57** (28 commits, config enablement).
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-28, reflashed and
+  hardware-validated 2026-12-28.** Kernel build **#57** (28 commits, config
+  enablement).
   - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
     `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
     (5,555,355,136 B)
@@ -48,17 +49,17 @@ Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; 
     `work/logs-wip95-fullflash-validation/notes.md`; base
     `work/navi-debian-provisioned-base.img`; snapshot
     `work/rootfs-snapshot-wip95.btrfs`.
-- **Current device state:** SSH `linux@<device-ip>`; running old image
-  `cd3816a6...` (kernel #56/#28), user logged into Plasma. Live UCM has the
-  ChromeOS-parity values (deployed live; also baked into new image). Speaker
-  ceiling 231, headphone DAC1 0 (unplugged), CBJ 28, STO1 24, status
-  `per-unit-vpd`, 0 failed units. A temporary diagnostic `rfcomm.ko` (built
-  from `CONFIG_BT_RFCOMM=m` with `KBUILD_MODPOST_WARN=1`, loaded via
-  `insmod /tmp/...`) was loaded for HFP proof; `/tmp` file removed; kernel is
-  tainted out-of-tree and module persists only until reboot. Soundcore Life
-  A3i is paired/connected, restored to A2DP profile at volume 0.15. **Do not
-  rely on the temporary module after reboot; reflash new image for built-in
-  RFCOMM.**
+- **Current device state (2026-12-28 after reflash):** SSH `linux@<device-ip>`;
+  running image `9ca0e2fa...` (kernel build #57), user logged into Plasma.
+  Config verified: `CONFIG_BT_RFCOMM=y`, `CONFIG_INPUT_UINPUT=y`, `/dev/uinput`
+  present, no module tree; 0 failed units; status `per-unit-vpd`; Speaker
+  ceiling 231, headphone DAC1 127 when wired headset plugged, CBJ 28, STO1 24.
+  Soundcore Life A3i re-paired/connected (A2DP AAC, volume 0.15) with HFP mSBC
+  + CVSD profiles available; wired headset still plugged (jacks on). Live
+  `vulkan-panfrost` installed via pacman (test-only, **not yet baked into
+  image**): Vulkan panvk works (`vkcube` rc=0). Logs
+  `arch-navi/logs/audio-stress-20261228/new-image-RESULTS.md`,
+  `new-image-*.txt`, `arch-navi/logs/vulkan-test-20261228/`.
 - **Arch/audio validation completed 2026-12-28 on `cd3816a6` (new image
   carries the same rootfs changes + config enablement):**
   - Autonomous audio validation logs `arch-navi/logs/audio-validation-20261228/`,
@@ -105,43 +106,45 @@ Date: 2026-12-28 (kernel #28 VCP fix + config-only BT RFCOMM/UINPUT enablement; 
 
 ## Immediate next steps
 
-1. **User reflash new image `9ca0e2fa...`** to SanDisk USB, then validate:
-   - boot, 0 failed units; `/proc/config.gz` has `CONFIG_BT_RFCOMM=y`,
-     `CONFIG_INPUT_UINPUT=y`; no module tree needed; no RFCOMM error in
-     `bluetoothd`; `/dev/uinput` present for AVRCP.
-   - Bluetooth HFP/HSP with Soundcore Life A3i: connect, switch to
-     `headset-head-unit` profile (mSBC); record user speech for a real
-     voice/mic-quality sample; HFP playback; profile switch back to A2DP;
-     reconnect and post-s2idle with HFP/card/source; verify A2DP still works.
-   - Wired headset mic re-test with new `CBJ Boost Volume 28` / `STO1 ADC 24`:
-     plug headset, speak, check capture peak/no clipping; confirm headphone
-     playback at DAC1 127 cap and unplug restore.
-   - Check new image UCM values live and VPD/persist state; repeat a brief
-     quiet playback/DMIC smoke; verify browser playback if desired.
+1. **New image `9ca0e2fa...` validation — DONE 2026-12-28** (see above):
+   built-in RFCOMM/UINPUT, `/dev/uinput`, no RFCOMM errors; wired headset
+   normal speech clean (second sample 0 clipped; first had brief 0.007% peaks);
+   Bluetooth HFP/HSP mSBC/CVSD profiles, HFP cue/capture non-silent, A2DP
+   reconnect/profile switch, s2idle BT/HFP `success=1 fail=0` with post-resume
+   HFP switch/capture; card falls back to A2DP after suspend and HFP re-switches
+   fine; one non-fatal SCO unknown-handle line. Vulkan live-tested via
+   `vulkaninfo --summary` + `vkcube --c 180` (Wayland rc=0, panvk).
+   **Remaining:** bake `vulkan-panfrost` (+ implicit layers) into Arch rootfs
+   package list/image on next rebuild; check HFP speech quality/level by ear if
+   desired (capture was non-silent, low-moderate level, no clipping).
 2. **Dock/DP audio gate:** DP-1 currently disconnected; needs dock/external
    monitor connected. Verify ANX7625 DP audio playback, hotplug routing, and
    post-s2idle/replug recovery.
-3. **Volume-safety / production policy:** decide whether to enforce a global
+3. **Bake Vulkan package into image:** add `vulkan-panfrost` (and
+   `vulkan-mesa-implicit-layers` dependency) to Arch rootfs/package manifest;
+   live-installed only on current device, so future reflash loses it unless
+   baked. Consider optional `vulkan-swrast` fallback only if desired.
+4. **Volume-safety / production policy:** decide whether to enforce a global
    PipeWire software-volume cap for clients requesting >100% and/or address
    raw ALSA bypass (UCM fixed ceilings only apply on UCM path; arbitrary
    `amixer`/ALSA writes can exceed). User prefers no extra services; document
    explicit accepted residual gap if no clamp. Finalize production audio
    sign-off after remaining gates.
-4. **Longer audio soak:** optional longer speaker stress/thermal soak and
+5. **Longer audio soak:** optional longer speaker stress/thermal soak and
    repeated s2idle audio soak (only short full-scale stress and ~4.5 min quiet
    loop done; no direct TAS fault telemetry).
-5. **Internal UFS rootfs/boot migration** (largest structural item): plan
+6. **Internal UFS rootfs/boot migration** (largest structural item): plan
    partitions/boot with depthcharge; keep recovery USB; never modify
    SPI/GBB/VPD/firmware.
-6. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
+7. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
    hardcoded KREL/baseline/28-commit/diff-hash checks; add KernelA/B slot
    update + rollback helper (pacman handles userspace; watch UCM/firmware
    ownership).
-7. **Optional follow-ups:** HEVC hardware encode (broken `cores=0 dpb=0`; do
+8. **Optional follow-ups:** HEVC hardware encode (broken `cores=0 dpb=0`; do
    not use), Discover no-backend startup log, UVC `/dev/videoN` numbering
    instability, DRM vblank warning, `pam_lastlog2` SQLite lock, VP9/AV1/GStreamer
    MM21 caveat, battery-limit UI, portal warnings, longer s2idle power work.
-8. **When 7.4-based Collabora staging appears:** drop obsolete #04/#10/#11,
+9. **When 7.4-based Collabora staging appears:** drop obsolete #04/#10/#11,
    rebase #8, carry staging-only commits, regenerate patch series/manifests
    (keep 28 commits/config sync).
 

@@ -10,10 +10,10 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (27 C/header/Makefile/Kconfig + 4 DTS) = **28 logical commits** on local
   branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint
   DT), clean at `4e4275742122`; full diff sha256 `c0d6cfe84e50b4d...`; see
-  `KERNEL_PATCHES.md`. Latest Arch image `9ca0e2fa...` built 2026-12-28 with
-  kernel build #57/#28 plus config-only `CONFIG_BT_RFCOMM=y` /
-  `CONFIG_INPUT_UINPUT=y` (102 built-ins), awaiting reflash; previous
-  `cd3816a6...` (reflashed, audio/BT validated) archived under
+  `KERNEL_PATCHES.md`. Latest Arch image `9ca0e2fa...` built/reflashed/
+  validated 2026-12-28 with kernel build #57/#28 plus config-only
+  `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-ins); previous
+  `cd3816a6...` archived under
   `work/archive/navi-arch-cd3816a6/`; `c8381f47...` archived/validated.
   Commit #28 fixes VCP suspend status register offsets (warning-free).
 - **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
@@ -74,9 +74,15 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   playback/reconnect/post-s2idle PASS; HFP/HSP blocked on old image by missing
   `CONFIG_BT_RFCOMM` (`=m`, no module tree), proven with temporary `rfcomm.ko`
   (mSBC/CVSD profiles, capture/playback work); permanent `CONFIG_BT_RFCOMM=y`
-  + `CONFIG_INPUT_UINPUT=y` in new image `9ca0e2fa...` awaiting reflash.
-  Pending: final-image HFP/HSP speech test, headset-mic re-test with CBJ 28,
-  dock/DP audio, volume-safety policy and production sign-off. wip90–wip91 add MT8196 JPEG/video
+  + `CONFIG_INPUT_UINPUT=y` in new image `9ca0e2fa...`, now reflashed and
+  validated 2026-12-28 (built-in config + `/dev/uinput`; HFP mSBC/CVSD switch,
+  capture, cue playback, A2DP reconnect/playback, s2idle BT/HFP with post-resume
+  HFP switch/capture; card defaults to A2DP after resume; one non-fatal SCO
+  unknown-handle line). Wired headset mic re-test clean (0 clipped on normal
+  speech; CBJ 28/STO1 24 kept). Vulkan live-tested via `vulkan-panfrost`
+  (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0; package not yet baked).
+  Pending: dock/DP audio, volume-safety policy, production sign-off, bake
+  Vulkan package. wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP
   idle release fixes s2idle and cached query stops repeat timeouts. Open:
   HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend timeout

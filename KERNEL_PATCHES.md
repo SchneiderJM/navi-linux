@@ -68,8 +68,9 @@ appears.
   record the `audio_bringup` branch HEAD and `git_base_ref`.
 - Current image build: **Arch image `9ca0e2fa...`** built 2026-12-28 with
   kernel build #57 / commit #28 VCP fix + config-only `CONFIG_BT_RFCOMM=y` /
-  `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight passed, awaiting reflash
-  (previous `cd3816a6...` archived in `work/archive/navi-arch-cd3816a6/`);
+  `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight passed, reflashed and
+  validated 2026-12-28 (previous `cd3816a6...` archived in
+  `work/archive/navi-arch-cd3816a6/`);
   Debian
   **wip95** remains the validated fallback built from 27-commit parent
   `2536fc4603c5` / old diff `5f815cb9...` (same kernel as wip93 for media/

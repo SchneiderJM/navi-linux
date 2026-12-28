@@ -4,7 +4,9 @@ Status: **latest image built and offline-verified 2026-12-28 (sha256
 `9ca0e2fa...`)** with kernel build #57 / 28-commit branch including the #28
 VCP suspend/resume register-offset fix plus config-only
 `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in symbols).
-**Awaiting reflash/hardware validation.** It includes the ChromeOS-parity audio
+**Reflashed and hardware-validated 2026-12-28** (built-in RFCOMM/UINPUT,
+wired headset mic clean, Bluetooth HFP/HSP + A2DP reconnect/s2idle, Vulkan
+live-tested; see below). It includes the ChromeOS-parity audio
 UCM ceilings and stock PipeWire curve. The previous image `cd3816a6...`
 (kernel build #56/#28) was reflashed by the user and used for the 2026-12-28
 audio/BT validation; it is archived under `work/archive/navi-arch-cd3816a6/`.
@@ -274,13 +276,31 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   `bt-hfp-profiles.txt`, `bt-hfp-test.txt`.
   **Permanent fix in new image `9ca0e2fa...`:** `CONFIG_BT_RFCOMM=y` and
   `CONFIG_INPUT_UINPUT=y` built-in (no module tree; 102 built-ins; also fixes
-  BlueZ AVRCP `uinput` failure). **Pending after reflash:** real speech sample
-  / mic quality / no clipping, HFP playback, A2DP↔HFP switching, reconnect and
-  post-s2idle with HFP preserved.
+  BlueZ AVRCP `uinput` failure). **Reflash validation 2026-12-28:** config and
+  `/dev/uinput` verified; no RFCOMM error; Soundcore A3i re-paired; mSBC/CVSD
+  profiles available; HFP switch (16 kHz mono sink + 48 kHz float source);
+  HFP cue rc=0; HFP mic capture non-silent/no clipping (peak 0.082 pre-suspend,
+  0.303 post-resume); A2DP switch/reconnect restored profiles/playback rc=0;
+  s2idle `success=1 fail=0` same boot/PIDs, BT/card preserved; after resume
+  card defaults to A2DP and manual HFP switch + capture works; bluetoothd logs
+  benign gateway disconnect/reconnect; one non-fatal SCO unknown-handle line.
+  Logs `arch-navi/logs/audio-stress-20261228/new-image-*.txt`.
+- **Wired headset re-test on new image (2026-12-28):** profile
+  `HiFi (Headphones, Headset, Mic)`, Speaker 0, DAC1 127, CBJ 28, STO1 24;
+  second normal-speech sample clean (peak 3551, 0 clipped, 10.24 s active);
+  first sample had brief loud/close clipping (34 samples/channel, 0.007%) —
+  keep ChromeOS parity gains.
+- **Vulkan live test (2026-12-28, package not yet baked in image):** installed
+  `vulkan-panfrost` + `vulkan-mesa-implicit-layers` live. `vulkaninfo --summary`
+  reports Mali-G925-Immortalis MC11, `panvk`, Mesa 26.3.3, API 1.4.363 (expected
+  non-conformant warning; initial speculative empty-device warning); `vkcube
+  --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel errors. Logs
+  `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`. Must add package
+  to rootfs/package list + rebuild for persistence across future reflash.
 - **Pending:** dock/DP ANX7625 audio (DP-1 disconnected), volume-safety policy
   (>100% clients/raw ALSA bypass; user prefers no extra services; document
-  accepted risk if left), optional long stress/s2idle soak, production
-  audio sign-off.
+  accepted risk if left), bake `vulkan-panfrost` into next image, optional long
+  stress/s2idle soak, production audio sign-off.
 
 ## Validation status / hardware validation 2026-12-27
 

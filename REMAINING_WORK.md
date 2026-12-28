@@ -9,10 +9,10 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
 **Latest Arch Linux ARM + KDE Plasma image `9ca0e2fa...`** (kernel build #57 /
-28 commits, built 2026-12-28, preflight passed) adds ChromeOS-parity audio UCM
-(Speaker 231 / DAC1 127 / CBJ 28 / STO1 24, stock PipeWire curve, no extra
-service) and config-only `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y`
-(102 Navi built-ins) and **awaits reflash validation**. Previous Arch image
+28 commits, built 2026-12-28, preflight passed, **reflashed and validated
+2026-12-28**) adds ChromeOS-parity audio UCM (Speaker 231 / DAC1 127 / CBJ 28 /
+STO1 24, stock PipeWire curve, no extra service) and config-only
+`CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` (102 Navi built-ins). Previous Arch image
 `cd3816a6...` (kernel build #56/#28) was reflashed/used for audio validation
 and is archived under `work/archive/navi-arch-cd3816a6/`; earlier validated
 cleanup image `c8381f47...` (kernel #53) is archived under
@@ -255,8 +255,9 @@ For the full per-feature laptop readiness checklist, see
 
 ## Audio production-release gates (updated 2026-12-28)
 
-Status: **in progress; core stack + main hardware/safety validations largely
-complete, pending final-image reflash and a few physical/policy items.**
+Status: **core stack + main hardware/safety validations complete on reflashed
+new image; remaining items are DP/dock audio, volume-safety policy/sign-off,
+optional longer soak, and baking the live-tested Vulkan package.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -287,9 +288,12 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   capture, s2idle with headset plugged (`success` increments, VCP warnings 0),
   unplug restore, quiet speaker beep/DMIC. Logs
   `arch-navi/logs/audio-validation-20261228/`.
-- [ ] **Headset-mic re-test with new gains:** plug wired headset and speak;
-  verify `CBJ Boost Volume 28` (+30 dB) and `STO1 ADC 24,24` do not clip and
-  check levels. (Old CBJ 0 was 42 dB quieter.)
+- [x] **Headset-mic re-test with new gains (2026-12-28):** plugged wired
+  headset, profile `HiFi (Headphones, Headset, Mic)`, DAC1 127, CBJ 28,
+  STO1 24, speaker 0; normal speech sample clean (peak 3551, 0 clipped, 10.24 s
+  active). First sample had brief loud/close peaks (34 samples/channel =
+  0.007%); keep ChromeOS parity gains. Logs
+  `arch-navi/logs/audio-stress-20261228/new-image-RESULTS.md`.
 - [x] **Physical media keys:** Volume up/down, sink mute/unmute, mic mute
   verified via PipeWire monitor; never >1.00; hardware ceilings unchanged.
   Bluetooth AVRCP earbud-button input (uinput) pending new image
@@ -315,16 +319,26 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   immediately exposed mSBC + CVSD profiles; profile switch worked; HFP capture
   non-silent; HFP playback rc=0. ALSA/BlueZ/PipeWire stack ready; only config
   was missing.
-- [ ] **Permanent Bluetooth HFP/HSP validation on new image `9ca0e2fa...`:**
-  new image has `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built in
-  (no module tree; 102 Navi built-ins). After reflash: confirm no RFCOMM error
-  / `/dev/uinput` present; connect earbuds, switch to `headset-head-unit`
-  (mSBC), record user speech for mic level/quality/clipping, test HFP
-  playback, switch back to A2DP, then reconnect + post-s2idle with HFP/card
-  preserved.
+- [x] **Permanent Bluetooth HFP/HSP validation on new image `9ca0e2fa...`
+  (2026-12-28):** built-in RFCOMM/UINPUT verified (`/proc/config.gz`,
+  `/dev/uinput`, `RFCOMM ver 1.11`, no protocol errors; AVRCP event device
+  created). Soundcore A3i re-paired: mSBC + CVSD profiles present; HFP switch
+  works (16 kHz mono sink / 48 kHz float source); cue playback rc=0; HFP mic
+  capture non-silent, no clipping (peak 0.082 pre-suspend; 0.303 post-resume);
+  switch back A2DP rc=0; disconnect/reconnect restored A2DP + HFP profiles and
+  playback rc=0; s2idle `success=1 fail=0` same boot/PIDs, BT/card/sink/source
+  preserved, post-resume HFP switch/capture worked. Caveats: after resume
+  bluez card defaults back to A2DP (manual HFP switch works); bluetoothd logs
+  benign gateway disconnect/reconnect-in-progress; one non-fatal `SCO packet
+  for unknown connection handle 3584`; HFP mic level is low-moderate (no
+  clipping). Logs `arch-navi/logs/audio-stress-20261228/new-image-*.txt`.
 - [ ] **HDMI/DP audio validation (ANX7625):** DP-1 currently disconnected;
   needs dock/external monitor. Verify playback, hotplug routing, and
   post-s2idle/replug recovery.
+- [ ] **Vulkan persistence (non-audio):** live-installed `vulkan-panfrost` +
+  `vulkan-mesa-implicit-layers`; `vulkaninfo --summary` sees panvk/Mali-G925
+  and `vkcube --c 180` Wayland rc=0 (non-conformant warning); bake package
+  into Arch rootfs/package list at next rebuild (not yet in image).
 - [ ] **Volume-safety hardening / release decision:** decide whether to enforce
   a global PipeWire software-volume cap for >100% clients and address raw ALSA
   bypass (direct `amixer`/ALSA writes can exceed UCM ceilings). User prefers no
@@ -333,8 +347,11 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
 - [ ] **Repeated suspend/resume + sustained audio soak / final production
   sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
   and repeated s2idle audio soak; record final sign-off after remaining gates.
-- [ ] **Final-image full-flash validation:** reflash `9ca0e2fa...` and verify
-  audio-specific boot/login/VPD/UCM/HFP behavior on the new image.
+- [x] **Final-image full-flash validation (reflash 2026-12-28):** new image
+  `9ca0e2fa...` booted kernel #57, 0 failed units, `per-unit-vpd`, UCM values,
+  built-in BT config, wired headset mic, Bluetooth HFP/HSP/A2DP, and Vulkan
+  live tests validated; details above and
+  `arch-navi/logs/audio-stress-20261228/new-image-RESULTS.md`.
 
 ## Completed / known limitations (do not re-open)
 
