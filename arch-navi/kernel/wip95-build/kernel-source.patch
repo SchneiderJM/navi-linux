@@ -644,6 +644,44 @@ index 81ce82ba6a9f..44dc2be94f63 100644
  }
  
  static int mtk_disp_ccorr_bind(struct device *dev, struct device *master,
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_exdma.c b/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
+index 405e3bec15fb..e93a43b19c70 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
+@@ -254,8 +254,24 @@ size_t mtk_exdma_get_num_formats(struct device *dev)
+ int mtk_exdma_clk_enable(struct mtk_ddp_comp *comp)
+ {
+ 	struct mtk_disp_exdma *exdma = dev_get_drvdata(comp->dev);
++	int ret;
+ 
+-	return clk_prepare_enable(exdma->clk);
++	/*
++	 * Keep this EXDMA device runtime-resumed for as long as the CRTC is
++	 * active, so that its SMI LARB supplier stays powered too.  A CRTC
++	 * path can contain several EXDMA layer devices, each behind its own
++	 * LARB (some LARBs are shared with other CRTCs' layers), and only the
++	 * main path component is runtime-resumed by mtk_crtc elsewhere.
++	 */
++	ret = pm_runtime_resume_and_get(comp->dev);
++	if (ret < 0)
++		return ret;
++
++	ret = clk_prepare_enable(exdma->clk);
++	if (ret)
++		pm_runtime_put(comp->dev);
++
++	return ret;
+ }
+ 
+ void mtk_exdma_clk_disable(struct mtk_ddp_comp *comp)
+@@ -263,6 +279,7 @@ void mtk_exdma_clk_disable(struct mtk_ddp_comp *comp)
+ 	struct mtk_disp_exdma *exdma = dev_get_drvdata(comp->dev);
+ 
+ 	clk_disable_unprepare(exdma->clk);
++	pm_runtime_put(comp->dev);
+ }
+ 
+ static int mtk_exdma_bind(struct device *dev, struct device *master,
 diff --git a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
 index a30a032e6c35..b4afeec02870 100644
 --- a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c

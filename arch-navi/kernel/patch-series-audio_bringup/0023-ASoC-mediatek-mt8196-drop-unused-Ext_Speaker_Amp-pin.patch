@@ -1,7 +1,7 @@
 From 96752389fd008f92b4ed615e731de94e00140bc0 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Fri, 25 Dec 2026 12:27:36 -0500
-Subject: [PATCH 23/28] ASoC: mediatek: mt8196: drop unused Ext_Speaker_Amp pin
+Subject: [PATCH 23/29] ASoC: mediatek: mt8196: drop unused Ext_Speaker_Amp pin
  switch
 
 The machine driver exposes a SOC_DAPM_PIN_SWITCH for a widget that does not exist, producing 'DAPM unknown pin Ext_Speaker_Amp' warnings and rejecting mixer writes. Speaker amp power sequencing is handled by the codec driver, so drop the stray control.

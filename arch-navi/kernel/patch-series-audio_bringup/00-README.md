@@ -1,12 +1,12 @@
 # Navi audio_bringup logical patch series
 
 Authoritative source is the local git branch `audio_bringup` in
-`linux-mtk-wip`: **28 logical commits** based on baseline
+`linux-mtk-wip`: **29 logical commits** based on baseline
 `f767ef494187f094c484e73756e1e54b49d86a6d` (`origin/wip/mtk/mtk-staging`).
 The branch tree is the navi-wip80 source delta plus the audio bring-up commits
 the MT8196 media enablement/fixes, Navi SKU5 fingerprint MCU DT enablement, and the VCP suspend/resume register-offset fix
 (full diff sha256
-`c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`).
+`e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297`).
 These files were generated with `git format-patch --no-signature`; apply them
 with `git am` (or use the branch directly). They are documentation/rebase
 units; the git branch is authoritative and the build manifest full diff is
@@ -48,6 +48,8 @@ equivalent upstream fix lands. Temporary workarounds are separate commits.
 | 27 | `2536fc4603c5` arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5 | `0027-arm64-dts-mediatek-enable-fingerprint-MCU-on-Navi-SK.patch` | arch/arm64/boot/dts/mediatek/mt8196-rauru-navi-sku5.dts | Enable `cros_ec_fp`/`spi5` on SKU5 with vendor 40 ns CS setup delay; mainline probes Fingerprint MCU and creates `/dev/cros_fp` raw chardev; no in-kernel `cros_fp` input/biometric driver yet; drop when upstream SKU5 DT enables fingerprint node (or if extension not desired) |
 | 28 | `4e4275742122` remoteproc: mediatek: vcp: fix suspend/resume status register offsets | `0028-remoteproc-mediatek-vcp-fix-suspend-resume-status-re.patch` | drivers/remoteproc/mtk_vcp_common.h | Correct cfg-sec status offsets (`R_GPR2_SEC` 0x0008→0x0028, `R_GPR3_SEC` 0x000C→0x002C) to match the MT8196 layout; fixes 100 ms suspend handshake timeout and core-stop warnings; drop when upstream fixes the offsets |
 
+| 29 | `bdea7e9470d6` drm/mediatek: keep EXDMA device runtime-resumed while active | `0029-drm-mediatek-keep-EXDMA-device-runtime-resumed-while.patch` | drivers/gpu/drm/mediatek/mtk_disp_exdma.c | Runtime-resume each EXDMA layer device in clk_enable and release in clk_disable so its SMI LARB supplier stays active while the CRTC is active; fixes hardware-cursor corruption/SMMU faults when an external monitor sharing a LARB is unplugged; drop when upstream manages EXDMA layer runtime PM |
+
 ## Verification
 
 From the baseline commit in a clean worktree:
@@ -55,7 +57,7 @@ From the baseline commit in a clean worktree:
 ```sh
 git -C linux-mtk-wip am work/patch-series-audio_bringup/*.patch
 git -C linux-mtk-wip diff f767ef494187f094c484e73756e1e54b49d86a6d..HEAD | sha256sum
-# expected c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad
+# expected e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297
 ```
 
 ## Future workflow

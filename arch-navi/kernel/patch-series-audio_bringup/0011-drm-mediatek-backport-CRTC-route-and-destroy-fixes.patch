@@ -1,7 +1,7 @@
 From 247975fb91f4714eabf29394cf0f47eeb9ced37c Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:51 -0500
-Subject: [PATCH 11/28] drm/mediatek: backport CRTC route and destroy fixes
+Subject: [PATCH 11/29] drm/mediatek: backport CRTC route and destroy fixes
 
 ---
  drivers/gpu/drm/mediatek/mtk_crtc.c | 14 +++++++-------

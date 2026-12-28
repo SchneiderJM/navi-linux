@@ -48,17 +48,18 @@ appears.
 - Baseline: `origin/wip/mtk/mtk-staging`
   `f767ef494187f094c484e73756e1e54b49d86a6d`, kernel
   `7.3.0-rc5-next-20260928+`.
-- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **28 logical
-  commits** based on the baseline, clean at `4e4275742122`; working tree clean. `wip-mtk-staging`
-  remains the baseline branch at `f767ef494187`; `navi-wip80` remains at
-  `4979ca11438f` (first 21 commits).
-- Source delta: **31 files** = 27 C/header/Makefile/Kconfig + 4 DTS;
+- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **29 logical
+  commits** based on the baseline, clean at
+  `bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46`; working tree clean.
+  `wip-mtk-staging` remains the baseline branch at `f767ef494187`;
+  `navi-wip80` remains at `4979ca11438f` (first 21 commits).
+- Source delta: **33 files** = 29 C/header/Makefile/Kconfig + 4 DTS;
   full diff sha256
-  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`
+  `e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297`
   (synced to `work/builds/wip95/kernel-source.patch`; wip95 image payloads
   remain built from parent 27-commit `2536fc4603c5` / old diff
   `5f815cb94ec9...`).
-- Split patch series: `work/patch-series-audio_bringup/` — 28 `git format-patch`
+- Split patch series: `work/patch-series-audio_bringup/` — 29 `git format-patch`
   files + `00-README.md`. Previous 21-patch series for `navi-wip80`:
   `work/patch-series-wip80/` (verified by applying to a clean baseline worktree);
   previous 11-patch split archived at `work/archive/patch-series-wip80-11/`.
@@ -66,11 +67,14 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `9ca0e2fa...`** built 2026-12-28 with
-  kernel build #57 / commit #28 VCP fix + config-only `CONFIG_BT_RFCOMM=y` /
-  `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight passed, reflashed and
-  validated 2026-12-28 (previous `cd3816a6...` archived in
-  `work/archive/navi-arch-cd3816a6/`);
+- Current image build: **Arch image `e33431b0...`** built 2026-12-28 with
+  kernel build #58 / commits #28 VCP fix + #29 EXDMA runtime PM + config-only
+  `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight
+  passed, reflashed and validated 2026-12-28 for hardware-cursor external
+  monitor plug/unplug; previous `9ca0e2fa...` (kernel build #57/#28, carried
+  audio/BT/Vulkan validation) archived in
+  `work/archive/navi-arch-9ca0e2fa/`; earlier `cd3816a6...` archived in
+  `work/archive/navi-arch-cd3816a6/`;
   Debian
   **wip95** remains the validated fallback built from 27-commit parent
   `2536fc4603c5` / old diff `5f815cb9...` (same kernel as wip93 for media/
@@ -89,12 +93,20 @@ appears.
   `BATTERY_CHARGE_LIMIT.md`; no kernel patch — mainline `cros_charge-control`
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
-  suspend timeout warnings are fixed by commit #28 (included in latest image
-  `9ca0e2fa...` and validated warning-free on `cd3816a6...`).
+  suspend timeout warnings are fixed by commit #28 (included in current image
+  `e33431b0...` / kernel builds #57/#58 and validated warning-free on
+  `cd3816a6...` and #56/#57/#58 boots).
+- Display hardware-cursor unplug fix: commit #29 keeps each EXDMA layer device
+  runtime-resumed in `mtk_exdma_clk_enable()` / released in
+  `mtk_exdma_clk_disable()`, so shared SMI LARBs (e.g. LARB21 shared by cursor
+  `ovl0_exdma5` and external `ovl0_exdma8`) stay active while the CRTC is
+  active; validated on Arch image `e33431b0...` (kernel #58) with hardware
+  cursor and external monitor plug/unplug.
 
 Breakdown by category:
-- 9 display/vdisp commits (DVO, OVLSYS, MMSYS DLI1, POSTMASK, CCORR, GAMMA,
-  OUTPROC mode/trigger, temporary OUTPROC FME_UND, VDISP IRQ merge)
+- 10 display/vdisp commits (DVO, OVLSYS, MMSYS DLI1, POSTMASK, CCORR, GAMMA,
+  OUTPROC mode/trigger, temporary OUTPROC FME_UND, VDISP IRQ merge, EXDMA
+  layer runtime PM #29)
 - 3 DRM/CRTC commits (DDP path ret init, CRTC route backports, suspend vblank skip)
 - MT6373 OCP IRQ, cros_ec S0ix, PCIe resume reset, SPMI/PMIC wake propagation
 - MFG pmdomain always-on workaround
@@ -107,6 +119,7 @@ Breakdown by category:
   feature on last close; cache VCP decoder capability query)
 - Fingerprint MCU DT enablement on Navi SKU5 (1: enable `spi5`/`cros_ec_fp`;
   mainline raw chardev works, biometric driver/userspace not present)
+- VCP suspend/resume status register offset fix (#28)
 
 Related non-kernel cleanup in wip78–wip91:
 - Disabled `CONFIG_OPTEE`/`CONFIG_OPTEE_INSECURE_LOAD_IMAGE` and `CONFIG_I2C_GPIO`;
@@ -162,7 +175,8 @@ Related non-kernel cleanup in wip78–wip91:
 - Audio/BT config-only enablement (2026-12-28, no kernel patch):
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
   tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
-  included in Arch image `9ca0e2fa...` (kernel build #57, 102 built-ins).
+  included in current Arch image `e33431b0...` (kernel build #58, 102
+  built-ins) and validated on previous image `9ca0e2fa...`.
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
   (`CONFIG_USB_VIDEO_CLASS=y`) and `CONFIG_CROS_EC_CHARDEV=y` in build config
   (no git commit); UVC camera `30c9:00fa` captures 1280x720 MJPG / 640x480
@@ -176,7 +190,7 @@ Related non-kernel cleanup in wip78–wip91:
   Navi** (external USB ports behind onboard Parade PS5511 hub on `ssusb0`;
   `ssusb1` is internal camera; no exposed direct DRD/role-switch port).
 
-## Logical patch inventory (28 commits on `audio_bringup`)
+## Logical patch inventory (29 commits on `audio_bringup`)
 
 | # | Commit subject / patch | Files | Why needed | Upstream supersession / drop check |
 |---|---|---|---|---|
@@ -208,16 +222,17 @@ Related non-kernel cleanup in wip78–wip91:
 | 26 | `media: mediatek: vcodec: cache VCP decoder capability query` | `common/mtk_vcodec_fw_vcp.c`, `mtk_vcodec_fw_vcp.h` | Query `AP_IPIMSG_DEC_QUERY_CAP` once per VCP device, cache 8K result (0 on timeout), avoiding 1 s timeout/warning on every open | Drop if firmware answers query or upstream removes/caches query; verify decoder open/close and 8K capability behavior |
 | 27 | `arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5` | `mt8196-rauru-navi-sku5.dts` | Enable `spi5`/`cros_ec_fp` on SKU5 with vendor 40 ns CS setup delay; detects Fingerprint MCU and exposes `/dev/cros_fp` raw chardev | Drop when upstream SKU5 DT enables fingerprint node (or if extension not desired); no in-kernel `cros_fp`/biometric driver yet; verify raw FP commands only |
 | 28 | `remoteproc: mediatek: vcp: fix suspend/resume status register offsets` | `drivers/remoteproc/mtk_vcp_common.h` | Correct cfg-sec status offsets (`R_GPR2_SEC` 0x0008→0x0028, `R_GPR3_SEC` 0x000C→0x002C) to match MT8196 layout; eliminates 100 ms suspend handshake timeout and core-stop warnings | Drop when upstream fixes offsets; verify no `vcp suspend timeout`/core-stop warnings after s2idle |
+| 29 | `drm/mediatek: keep EXDMA device runtime-resumed while active` | `drivers/gpu/drm/mediatek/mtk_disp_exdma.c` | Runtime-resume each EXDMA layer device in `mtk_exdma_clk_enable()` and release in `mtk_exdma_clk_disable()`, keeping its SMI LARB supplier active for the CRTC lifetime; fixes hardware-cursor corruption/SMMU faults when external monitor sharing a LARB is unplugged | Drop when upstream runtime-resumes all EXDMA layer devices/shared LARBs; validate hardware cursor + external monitor unplug |
 
 ## Patch files / references
 
-- Local git branch: `audio_bringup` in `linux-mtk-wip` (28 commits at
-  `4e4275742122`; baseline
+- Local git branch: `audio_bringup` in `linux-mtk-wip` (29 commits at
+  `bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46`; baseline
   `f767ef494187f094c484e73756e1e54b49d86a6d`; tree clean); `navi-wip80`
   retains the first 21 commits at `4979ca11438f`
-- `work/builds/wip95/kernel-source.patch` — current 28-commit full diff relative
+- `work/builds/wip95/kernel-source.patch` — current 29-commit full diff relative
   to baseline (sha256
-  `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`);
+  `e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297`);
   wip95 image artifacts remain built from parent 27-commit diff
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
   (also in `work/builds/wip93/kernel-source.patch`)
@@ -228,7 +243,7 @@ Related non-kernel cleanup in wip78–wip91:
   `5a5fb7bdd25c082fbeb0288bc451117af9120a1c53060d1b579ea129b046fd81`)
 - `work/builds/wip80/kernel-source.patch` — earlier wip80 diff (sha256
   `bf7c634ac86ba3ead4dbd988d19532b87ab5f31e936f3c4844553fb5968b84ad`)
-- `work/patch-series-audio_bringup/` — 28 generated patches + `00-README.md`
+- `work/patch-series-audio_bringup/` — 29 generated patches + `00-README.md`
   (mirror: `arch-navi/kernel/patch-series-audio_bringup/`; standalone self-
   contained kernel clone: `arch-navi/kernel/linux-mtk-wip/`)
 - `work/patch-series-wip80/` — 21 generated patches + `00-README.md`
@@ -272,10 +287,15 @@ Related non-kernel cleanup in wip78–wip91:
 
 ## Upstream checks to perform on kernel update
 
-- Display/vdisp commits 1–12: inspect mainline/linux-next/mediatek MT8196
-  DVO/OVLSYS/MMSYS/POSTMASK/CCORR/GAMMA/OUTPROC/VDISP/DRM/CRTC changes; drop
-  each logical commit whose equivalent landed. Always drop temporary commit #8
-  if normal outproc works without it.
+- Display/vdisp commits 1–12 and #29: inspect mainline/linux-next/mediatek
+  MT8196 DVO/OVLSYS/MMSYS/POSTMASK/CCORR/GAMMA/OUTPROC/VDISP/DRM/CRTC changes;
+  drop each logical commit whose equivalent landed. Always drop temporary
+  commit #8 if normal outproc works without it. Drop #29 when upstream
+  runtime-resumes all EXDMA layer devices / keeps shared SMI LARBs active.
+- When 7.4-based Collabora staging appears, expected stale items are
+  #04/#10/#11 (drop), #08 (rebase/recheck), and #29 (recheck/drop once upstream
+  handles layer EXDMA runtime PM); keep config sync at 29 commits unless
+  obsoleted.
 - MT6373 OCP IRQ (#13), cros_ec S0ix (#14), PCIe resume reset (#15), SPMI/PMIC
   wake (#16): check official fixes; keep only rebased local versions if absent.
 - MFG pmdomain (#17): check for proper non-noirq GPUEB suspend/resume; replace
@@ -296,7 +316,7 @@ Related non-kernel cleanup in wip78–wip91:
   for now (future optional backports documented in `REMAINING_WORK.md`). Keep
   blocking open issue: HEVC encode does not work with this `vcp.img` firmware
   (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). VCP suspend timeout
-  warnings are fixed by kernel #28 (next image rebuild carries it).
+  warnings are fixed by kernel #28 (included in current image #58).
 - Audio (#22): drop when official Navi RT5682S/TAS2563/DMIC audio DT lands;
   retire #23 when upstream machine driver removes the stray `Ext_Speaker_Amp`
   control. Keep the firmware requirement (TAS2563 RCA4/coef) and safe audio

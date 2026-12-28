@@ -10,24 +10,30 @@ SanDisk-validated 2026-12-28 (I/O <1%, RTC suspend/resume `success=1 fail=0`,
 sync 0.549s, lockscreen on resume); archived under
 `work/archive/navi-arch-c8381f47/`. Image `cd3816a6...` (kernel build #56/#28)
 was reflashed and used for the 2026-12-28 audio/BT validation; archived under
-`work/archive/navi-arch-cd3816a6/`. **Latest image `9ca0e2fa...`** (2026-12-28,
-kernel build #57 / 28 commits, config `CONFIG_BT_RFCOMM=y` +
-`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio, preflight passed) awaits
-reflash validation. Logs in `logs/audio-validation-20261228/` and
-`logs/audio-stress-20261228/`.
+`work/archive/navi-arch-cd3816a6/`. Image `9ca0e2fa...` (kernel build #57 /
+28 commits) carried the 2026-12-28 audio/BT/Vulkan validation and is archived
+under `work/archive/navi-arch-9ca0e2fa/`. **Latest image `e33431b0...`**
+(2026-12-28, kernel build #58 / 29 commits, commit #29 EXDMA runtime PM +
+`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio,
+preflight passed) reflashed and validated for hardware-cursor external-monitor
+plug/unplug; logs in `logs/display-unplug-20261228/new-image-verification*.txt`,
+`logs/audio-validation-20261228/`, `logs/audio-stress-20261228/`,
+`logs/vulkan-test-20261228/`.
 
 ## Layout
 
 - `kernel/linux-mtk-wip/` — **standalone** git clone (`.git` directory, no
-  parent worktree gitdir link) of branch `audio_bringup` at `4e4275742122`
-  (28 logical commits on baseline `f767ef494187`, clean;
+  parent worktree gitdir link) of branch `audio_bringup` at `bdea7e9470d6`
+  (29 logical commits on baseline `f767ef494187`, clean;
   kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
-  offsets). Latest Arch image `9ca0e2fa...` (kernel build #57) includes #28
-  plus config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-in
-  symbols); previous images `cd3816a6...` (kernel build #56) and
-  `c8381f47...` (kernel #53) are archived. Config and build metadata:
-  `kernel/kernel.config-wip95`, `kernel/wip95-build/`.
-- `kernel/patch-series-audio_bringup/` — 28 patches + README (content matches
+  offsets; #29 keeps EXDMA layer devices runtime-resumed for shared LARB
+  activity). Latest Arch image `e33431b0...` (kernel build #58) includes
+  #28+#29 plus config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`
+  (102 built-in symbols); previous images `9ca0e2fa...` (kernel build #57),
+  `cd3816a6...` (kernel build #56), and `c8381f47...` (kernel #53) are
+  archived. Config and build metadata: `kernel/kernel.config-wip95`,
+  `kernel/wip95-build/`.
+- `kernel/patch-series-audio_bringup/` — 29 patches + README (content matches
   branch; trailing git-version signature ignored by checker).
 - `kernel/UPSTREAM_STATUS.md` — per-commit upstream classification/tracking
   table (upstream candidates vs temporary local workarounds).
@@ -96,20 +102,27 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current audio/BT/Vulkan status (2026-12-28): new image `9ca0e2fa...`
-reflashed and validated — ChromeOS-parity UCM ceilings (Speaker 231 / -6 dB,
-DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve, no extra service);
-wired headset/media keys/stress pass; wired headset-mic normal speech clean
-with CBJ 28; built-in BT RFCOMM/UINPUT works (HFP mSBC/CVSD profiles, capture,
-cue playback, A2DP reconnect, s2idle + post-resume HFP switch/capture; card
-defaults to A2DP after suspend). Vulkan live-tested with `vulkan-panfrost`
-(`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); package is
-live-only and needs baking into the next image.
+Current display/audio/BT/Vulkan status (2026-12-28): current image
+`e33431b0...` (kernel build #58, #29 EXDMA runtime PM) reflashed and validated
+for hardware cursor + external monitor plug/unplug: clean internal eDP, no
+SMMU faults/vblank timeout, LARB21 active, cursor EXDMA active while external
+EXDMA suspended. Previous image `9ca0e2fa...` (same rootfs/audio/BT config)
+carried the audio/BT/Vulkan validation: ChromeOS-parity UCM ceilings (Speaker
+231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve, no
+extra service); wired headset/media keys/stress pass; wired headset-mic normal
+speech clean with CBJ 28; built-in BT RFCOMM/UINPUT works (HFP mSBC/CVSD
+profiles, capture, cue playback, A2DP reconnect, s2idle + post-resume HFP
+switch/capture; card defaults to A2DP after suspend). Vulkan was live-tested
+on `9ca0e2fa...` with `vulkan-panfrost` (`vulkaninfo` sees Mali-G925/PanVK;
+`vkcube` on Wayland rc=0); package is live-only and absent from current
+`e33431b0...`, needs baking into the next image. Current image boots with
+`per-unit-vpd` audio status and outputs muted-safe-defaults; Bluetooth pairing
+and live Vulkan install reset on reflash.
 
 Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
 ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
 Open items: bake `vulkan-panfrost` into image; production audio sign-off;
-dock/DP audio; internal UFS rootfs/boot migration; update/rollback
-workflow; HEVC hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint
+dock/DP audio; internal UFS rootfs/boot migration; update/rollback workflow;
+HEVC hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint
 enrolment and EC RGB IIO deferred/raw-only by decision; lower-power s2idle;
-long soaks.
+long soaks; external DP post-s2idle resume/replug.

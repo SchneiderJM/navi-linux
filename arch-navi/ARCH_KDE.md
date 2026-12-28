@@ -1,19 +1,22 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
 Status: **latest image built and offline-verified 2026-12-28 (sha256
-`9ca0e2fa...`)** with kernel build #57 / 28-commit branch including the #28
-VCP suspend/resume register-offset fix plus config-only
-`CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in symbols).
-**Reflashed and hardware-validated 2026-12-28** (built-in RFCOMM/UINPUT,
-wired headset mic clean, Bluetooth HFP/HSP + A2DP reconnect/s2idle, Vulkan
-live-tested; see below). It includes the ChromeOS-parity audio
-UCM ceilings and stock PipeWire curve. The previous image `cd3816a6...`
-(kernel build #56/#28) was reflashed by the user and used for the 2026-12-28
-audio/BT validation; it is archived under `work/archive/navi-arch-cd3816a6/`.
-The earlier cleanup rebuild (`c8381f47...`, kernel #53) was hardware-validated
-2026-12-27 (FUSE/CUSE/overlayfs built-in + modules-load masks, 0 failed system
-units, `/dev/fuse`, portal `fuse.portal` mount, Plasma Wayland + Xwayland,
-`navi-smoke` FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; archived under
+`e33431b0...`)** with kernel build #58 / 29-commit branch including #28 VCP
+suspend/resume register-offset fix, #29 EXDMA layer runtime-PM fix, plus
+config-only `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in
+symbols). **Reflashed and hardware-validated 2026-12-28 for display
+hardware-cursor external-monitor plug/unplug** (hardware cursor active, no
+software-cursor override; no SMMU faults/vblank timeout; see below). It
+carries the ChromeOS-parity audio UCM ceilings and stock PipeWire curve; the
+audio/BT/Vulkan validation was done on previous image `9ca0e2fa...` (same
+rootfs/audio/BT config) and is archived under
+`work/archive/navi-arch-9ca0e2fa/`. Previous image `cd3816a6...` (kernel build
+#56/#28) was used for earlier audio/BT validation and is archived under
+`work/archive/navi-arch-cd3816a6/`. The earlier cleanup rebuild
+(`c8381f47...`, kernel #53) was hardware-validated 2026-12-27 (FUSE/CUSE/
+overlayfs built-in + modules-load masks, 0 failed system units, `/dev/fuse`,
+portal `fuse.portal` mount, Plasma Wayland + Xwayland, `navi-smoke`
+FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; archived under
 `work/archive/navi-arch-c8381f47/`. The prior `3a4ba671...` build validated
 first boot/Plasma/Xwayland/camera/JPEG/VCP/network/audio defaults/grow-rootfs/
 idle s2idle. Debian wip95 remains the known-good Debian fallback in the parent
@@ -25,28 +28,28 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,555,355,136 B, sha256
-  `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
+  `e33431b0d09fa2a0264b162afb4640e33bab709abefa6afe5937a457c09c61a2`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `a5e909bf68190a8b3b53c779e9258015224fe5889467566b4d9c84b2f908e878`
+  sha256 `2a74601ec68dbad1db77f660cef66646fdd5accb5a8082a42758d06916cf830c`
   (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `0ac0c7bb12a7b4288a3f4c99898197ff82a7738a478659b3fd4f475ce345c607`
-  (20,471,808 B; kernel build #57 / #28 VCP fix + `BT_RFCOMM=y`/`INPUT_UINPUT=y`
-  config + Arch cmdline + debug initrd)
+  `e4296d64acee5b6f3f1f117469b2ad5ac3535fd138eafbd833716fe5ca8aaa6f`
+  (20,471,808 B; kernel build #58 / #28 VCP fix + #29 EXDMA runtime PM +
+  `BT_RFCOMM=y`/`INPUT_UINPUT=y` config + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `3f53dbd9104918e61193aa904a1ee9f64daf54e61b9138a38353f7473b1140ac`
+  `e5ef49cae9179706106d174d18ff0571f0551653be0fe310e33140a4ef0d3901`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Kernel `arch-navi/boot/Image-wip95` sha256
-  `9bd77f55ecffc32d0848f4476dce1b0456d82b985cf6878902242ea989ae82f1`
-  (kernel build #57, 28 commits; dtbs unchanged from #28 build)
+  `0d275c3ed99a5772f29664ff5aa86fc408ce38909c70926141af2830d29c8e49`
+  (kernel build #58, 29 commits; dtbs unchanged from #28 build)
 - Manifest/checksums: `navi-arch-manifest.env`,
   `navi-arch-kde.img.sha256`, `navi-arch-rootfs.btrfs.sha256`
 - Rootfs package manifests: `arch-navi/arch-rootfs/packages.txt` (exact
   versions), `packages-explicit.txt`; cached tarball
   `arch-navi/arch-rootfs/cache/ArchLinuxARM-aarch64-latest.tar.gz` + `.sha256`.
-- Previous image archive: `work/archive/navi-arch-cd3816a6/` (kernel build
-  #56, manifest/hashes/image/kpart/bootpart/Image). Older archive:
-  `work/archive/navi-arch-c8381f47/`.
+- Previous image archives: `work/archive/navi-arch-9ca0e2fa/` (kernel build
+  #57, #28; carried audio/BT/Vulkan validation), `work/archive/navi-arch-cd3816a6/`
+  (kernel build #56, #28), `work/archive/navi-arch-c8381f47/` (kernel #53).
 
 ## Build / rebuild (self-contained, no parent `work/` dependency)
 
@@ -207,7 +210,9 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   audio guardrails at that time unchanged (Speaker 160 / DAC1 0; superseded
   2026-12-28 by 231/127), and post-resume camera
   capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
-  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (validated warning-free on cd3816a6; also included in latest image 9ca0e2fa).
+  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28
+  (validated warning-free on cd3816a6 and #56/#57/#58; included in current
+  image `e33431b0...`).
   Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
   `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG
@@ -227,7 +232,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
   known TAS/VCP benign messages; audio production-release gates remain deferred.
 
-## Audio / Bluetooth validation 2026-12-28 (image `cd3816a6`; fixes carried in `9ca0e2fa`)
+## Audio / Bluetooth validation 2026-12-28 (images `cd3816a6` + `9ca0e2fa`; same config in current `e33431b0`)
 
 - **Current audio policy:** ChromeOS ROOT-A audio config extracted read-only:
   `/etc/cras/navi/sof-mt8196_tas2563_5682.card_settings` gives Speaker max
@@ -248,7 +253,9 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   playback, headset-mic speech capture, s2idle with headset plugged, unplug
   restore, physical media keys (volume/mute/mic-mute); browser playback user
   confirmed on internal speakers, wired headphones, and Bluetooth.
-  **Pending:** headset-mic re-test with new `CBJ Boost Volume 28`/`STO1 24`.
+  Headset-mic re-test with `CBJ Boost Volume 28`/`STO1 24` done on
+  `9ca0e2fa...`: normal speech clean (0 clipped), first loud/close sample
+  brief 0.007% peaks; retained gains.
 - **Speaker protection stress test PASS (2026-12-28)** — logs
   `arch-navi/logs/audio-stress-20261228/RESULTS.md`, `stress-run.txt`,
   `post-stress-state.txt`; host capture/test script in
@@ -274,9 +281,10 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   CVSD profiles; switch worked (16 kHz mono sink + 48 kHz float source), HFP
   capture non-silent (peak 0.187/RMS 0.0053), HFP playback rc=0. Logs
   `bt-hfp-profiles.txt`, `bt-hfp-test.txt`.
-  **Permanent fix in new image `9ca0e2fa...`:** `CONFIG_BT_RFCOMM=y` and
-  `CONFIG_INPUT_UINPUT=y` built-in (no module tree; 102 built-ins; also fixes
-  BlueZ AVRCP `uinput` failure). **Reflash validation 2026-12-28:** config and
+  **Permanent fix in previous image `9ca0e2fa...` (same config in current
+  `e33431b0...`):** `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` built-in
+  (no module tree; 102 built-ins; also fixes BlueZ AVRCP `uinput` failure).
+  **Reflash validation 2026-12-28 (on `9ca0e2fa...`):** config and
   `/dev/uinput` verified; no RFCOMM error; Soundcore A3i re-paired; mSBC/CVSD
   profiles available; HFP switch (16 kHz mono sink + 48 kHz float source);
   HFP cue rc=0; HFP mic capture non-silent/no clipping (peak 0.082 pre-suspend,
@@ -290,8 +298,10 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   second normal-speech sample clean (peak 3551, 0 clipped, 10.24 s active);
   first sample had brief loud/close clipping (34 samples/channel, 0.007%) —
   keep ChromeOS parity gains.
-- **Vulkan live test (2026-12-28, package not yet baked in image):** installed
-  `vulkan-panfrost` + `vulkan-mesa-implicit-layers` live. `vulkaninfo --summary`
+- **Vulkan live test (2026-12-28 on `9ca0e2fa...`; package not baked):**
+  installed `vulkan-panfrost` + `vulkan-mesa-implicit-layers` live; current
+  `e33431b0...` has no `/usr/share/vulkan/icd.d` / `vulkan-panfrost`.
+  `vulkaninfo --summary`
   reports Mali-G925-Immortalis MC11, `panvk`, Mesa 26.3.3, API 1.4.363 (expected
   non-conformant warning; initial speculative empty-device warning); `vkcube
   --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel errors. Logs
@@ -308,12 +318,29 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   `vulkan-panfrost` into next image, optional long stress/s2idle soak,
   production audio sign-off.
 
+## Display hardware-cursor / external-monitor validation 2026-12-28 (current image `e33431b0...`)
+
+- Commit #29 `drm/mediatek: keep EXDMA device runtime-resumed while active`
+  fixes internal-eDP tiled cursor corruption/SMMU faults on external monitor
+  unplug: cursor `ovl0_exdma5` shares SMI LARB21 with external `ovl0_exdma8`;
+  disabling external CRTC let LARB21 suspend while cursor EXDMA remained
+  active. Fix keeps every EXDMA layer device runtime-resumed across its CRTC
+  clock lifetime.
+- Reflashed current image `e33431b0...` (kernel build #58 / 29 commits) on
+  2026-12-28: KWin hardware cursor active (`plane-3` cursor active, no
+  `KWIN_FORCE_SW_CURSOR`, no software-cursor drop-in); monitor plug/unplug
+  keeps internal eDP clean; `32880000.dma-controller` active, `328b0000.dma-controller`
+  suspended, `32a90000.larb` (LARB21) active; no SMMU faults/F_TRANSLATION/
+  vblank wait timeout. `navi-audio-status` = `per-unit-vpd`, outputs
+  muted-safe-defaults at boot. Logs
+  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
+
 ## Validation status / hardware validation 2026-12-27
 
 Offline preflight passes: artifact hashes/sizes, btrfs check, kpart vboot
 verify, bootpart e2fsck, image embedded payload hashes, ChromeOS GPT vboot
 attributes, firmware sync across canonical/initrd/rootfs, kernel config
-assertions and 28-commit tree/patch sync, rootfs chroot service/config checks,
+assertions and 29-commit tree/patch sync, rootfs chroot service/config checks,
 docs checks.
 
 **Hardware validation passed 2026-12-27** (logs in
@@ -353,8 +380,8 @@ docs checks.
   any Discover backend!" at startup while `flathub system` remote exists and
   the Flatpak backend plugin is installed (PackageKit not installed by design;
   verify Discover UI). Portal registration warnings remain (benign). Known
-  benign TAS/mtk-vcodec/VCP-suspend-timeout messages; one DRM vblank timeout
-  warning during pre-suspend display blank.
+  benign TAS/mtk-vcodec messages; VCP suspend timeout fixed by #28; one DRM
+  vblank timeout warning during pre-suspend display blank.
 
 If invalid VPD/audio cache appears, check `navi-audio-status` reports
 `safe-defaults` and muted/off defaults; do not raise gain.

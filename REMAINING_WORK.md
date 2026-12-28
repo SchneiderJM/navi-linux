@@ -1,21 +1,26 @@
 # Navi (Lenovo Chromebook 14 Plus, MT8196) — remaining work
 
-Current baseline: branch `audio_bringup` (28 logical commits = 21 on
-`navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint DT), kernel
-`7.3.0-rc5-next-20260928+` on `origin/wip/mtk/mtk-staging` `f767ef494187`.
+Current baseline: branch `audio_bringup` (29 logical commits = 21 on
+`navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint DT + 1 EXDMA runtime
+PM), kernel `7.3.0-rc5-next-20260928+` on `origin/wip/mtk/mtk-staging`
+`f767ef494187` (HEAD `bdea7e9470d6`; diff sha256 `e3983e08...`).
 **Latest full-flash-validated image: Debian wip95** (refreshed rootfs base with
 battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
-**Latest Arch Linux ARM + KDE Plasma image `9ca0e2fa...`** (kernel build #57 /
-28 commits, built 2026-12-28, preflight passed, **reflashed and validated
-2026-12-28**) adds ChromeOS-parity audio UCM (Speaker 231 / DAC1 127 / CBJ 28 /
-STO1 24, stock PipeWire curve, no extra service) and config-only
-`CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` (102 Navi built-ins). Previous Arch image
-`cd3816a6...` (kernel build #56/#28) was reflashed/used for audio validation
-and is archived under `work/archive/navi-arch-cd3816a6/`; earlier validated
-cleanup image `c8381f47...` (kernel #53) is archived under
+**Latest Arch Linux ARM + KDE Plasma image `e33431b0...`** (kernel build #58 /
+29 commits, built 2026-12-28, preflight passed, **reflashed and validated
+2026-12-28**) includes commit #29 EXDMA runtime PM (hardware-cursor external
+monitor plug/unplug fix) and carries the previous ChromeOS-parity audio UCM
+(Speaker 231 / DAC1 127 / CBJ 28 / STO1 24, stock PipeWire curve, no extra
+service) and config-only `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` (102
+Navi built-ins). Current image validation: hardware cursor active, external
+monitor plug/unplug clean, no SMMU faults/vblank timeout; previous image
+`9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan validation and
+is archived under `work/archive/navi-arch-9ca0e2fa/`; older `cd3816a6...`
+(kernel build #56/#28) archived under `work/archive/navi-arch-cd3816a6/`;
+earlier validated cleanup image `c8381f47...` (kernel #53) archived under
 `work/archive/navi-arch-c8381f47/`; Debian wip95 remains full-flash-validated
 fallback in `work/`. Details: `arch-navi/ARCH_KDE.md`.
 Hashes and artifacts:
@@ -36,8 +41,11 @@ Historical journals are archived under `work/archive/docs-wip80/`,
 `work/archive/docs-wip91-media/`, `work/archive/docs-wip93-camera-fp-ec/`,
 `work/archive/docs-wip93-freshflash/`, `work/archive/docs-wip93-battery-service/`,
 `work/archive/docs-wip93-battery-defaults-78-82/`,
-`work/archive/docs-wip94-base-refresh/`, and
-`work/archive/docs-wip94-desktop-session/`.
+`work/archive/docs-wip94-base-refresh/`,
+`work/archive/docs-wip94-desktop-session/`,
+`work/archive/docs-volume-policy-20261228/`,
+`work/archive/docs-vcp-fix-20261228/`, and
+`work/archive/docs-pre-display-runtimepm-20261228/`.
 Checkpoint summary (wip95 latest image + pruned old binaries): `CHECKPOINT.md`.
 For the full per-feature laptop readiness checklist, see
 `daily_driver_readiness.md`; next-session checklist: `HANDOFF_NEXT.md`.
@@ -63,9 +71,16 @@ For the full per-feature laptop readiness checklist, see
 - [x] **Wired headphone/headset physical validation (2026-12-28):** jack
   detection/profile switching, quiet headphone playback, headset-mic speech
   capture, s2idle with headset plugged, unplug restore, and media keys
-  live-validated. **Remaining:** re-test headset mic with new
-  `CBJ Boost Volume 28`; confirm headphone playback at DAC1 127 cap. See Audio
-  production-release gates below.
+  live-validated; headset-mic re-tested with `CBJ Boost Volume 28`/`STO1 24`
+  on `9ca0e2fa...` (normal speech clean, 0 clipped; first loud/close sample
+  had brief 0.007% peaks); DAC1 127 cap confirmed. See Audio production-release
+  gates below.
+- [x] **External monitor plug/unplug hardware-cursor corruption fixed and
+  validated (2026-12-28):** commit #29 keeps EXDMA layer devices runtime-active
+  so shared LARB21 stays active after dock monitor unplug; current Arch image
+  `e33431b0...` validated with hardware cursor (no software-cursor drop-in),
+  no SMMU faults/vblank timeout. Logs
+  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
 - [ ] **External left USB-C0 DP resume/replug after real s2idle** with
   dock+monitor (dock currently unavailable). Earlier wip41 failure predated the
   MCUPM suspend fix; internal eDP resumes correctly. Test dock xHCI stability
@@ -140,14 +155,14 @@ For the full per-feature laptop readiness checklist, see
   VCP/audio/VPD-cache intact, post-resume camera capture passed on dynamic UVC
   node. Logs `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt`,
   `suspend-sandisk.txt`. The nonfatal VCP suspend timeout warning was later
-  fixed by kernel #28 (source; image rebuild pending).
+  fixed by kernel #28 (included in current image `e33431b0...` / build #58).
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
   portal registration warning noise (benign); one DRM vblank timeout warning
   during pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
-  concurrent SSH sessions; UX/dock checks (external DP resume,
-  scaling/multi-monitor, media keys).
+  concurrent SSH sessions; UX/dock checks (external DP post-s2idle resume,
+  scaling/rotation/multi-monitor beyond validated hotplug/unplug, media keys).
 
 ### 3. Platform features not yet implemented
 - [ ] **Audio userspace follow-ups (in progress 2026-12-28).**
@@ -167,7 +182,7 @@ For the full per-feature laptop readiness checklist, see
     reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
     requires driver/firmware investigation (documented in
     `work/logs-wip90-media/notes.md`).
-  - [x] **VCP suspend handshake warning (fixed by kernel #28; image rebuild pending):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55; rebuild image to carry it.
+  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #58):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `e33431b0...`.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
     `v4l2convert` currently hits `gst_video_frame_map_id` assertion; direct
@@ -256,9 +271,11 @@ For the full per-feature laptop readiness checklist, see
 ## Audio production-release gates (updated 2026-12-28)
 
 Status: **core stack + main hardware/safety validations complete on reflashed
-new image; volume-safety policy accepted as-is 2026-12-28 (no clamp service).
-Remaining items: DP/dock audio, optional longer soak, baking the live-tested
-Vulkan package, final production sign-off.**
+`9ca0e2fa...` (same rootfs/audio/BT config carried in current `e33431b0...`,
+which was validated for display hotplug; current image has no live Vulkan ICD
+and no persisted BT pairing); volume-safety policy accepted as-is 2026-12-28
+(no clamp service). Remaining items: DP/dock audio, optional longer soak,
+baking the live-tested Vulkan package, final production sign-off.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -320,8 +337,9 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   immediately exposed mSBC + CVSD profiles; profile switch worked; HFP capture
   non-silent; HFP playback rc=0. ALSA/BlueZ/PipeWire stack ready; only config
   was missing.
-- [x] **Permanent Bluetooth HFP/HSP validation on new image `9ca0e2fa...`
-  (2026-12-28):** built-in RFCOMM/UINPUT verified (`/proc/config.gz`,
+- [x] **Permanent Bluetooth HFP/HSP validation on previous image
+  `9ca0e2fa...` (2026-12-28; same config in current `e33431b0...`):**
+  built-in RFCOMM/UINPUT verified (`/proc/config.gz`,
   `/dev/uinput`, `RFCOMM ver 1.11`, no protocol errors; AVRCP event device
   created). Soundcore A3i re-paired: mSBC + CVSD profiles present; HFP switch
   works (16 kHz mono sink / 48 kHz float source); cue playback rc=0; HFP mic
@@ -337,9 +355,11 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   needs dock/external monitor. Verify playback, hotplug routing, and
   post-s2idle/replug recovery.
 - [ ] **Vulkan persistence (non-audio):** live-installed `vulkan-panfrost` +
-  `vulkan-mesa-implicit-layers`; `vulkaninfo --summary` sees panvk/Mali-G925
-  and `vkcube --c 180` Wayland rc=0 (non-conformant warning); bake package
-  into Arch rootfs/package list at next rebuild (not yet in image).
+  `vulkan-mesa-implicit-layers` on previous `9ca0e2fa...`; `vulkaninfo
+  --summary` sees panvk/Mali-G925 and `vkcube --c 180` Wayland rc=0
+  (non-conformant warning). Current `e33431b0...` has no `/usr/share/vulkan/icd.d`
+  / no `vulkan-panfrost` package; bake package into Arch rootfs/package list
+  at next rebuild.
 - [x] **Volume-safety hardening / release decision (accepted 2026-12-28):**
   user chose to leave as-is — fixed ChromeOS-parity UCM ceilings + stock
   PipeWire cubic curve, **no extra service/clamp**. Documented residual risk:
@@ -356,11 +376,17 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
   and repeated s2idle audio soak; record final sign-off after DP/dock gate (or
   explicit deferral). Volume-safety policy is accepted as-is.
-- [x] **Final-image full-flash validation (reflash 2026-12-28):** new image
-  `9ca0e2fa...` booted kernel #57, 0 failed units, `per-unit-vpd`, UCM values,
-  built-in BT config, wired headset mic, Bluetooth HFP/HSP/A2DP, and Vulkan
-  live tests validated; details above and
+- [x] **Audio/BT/Vulkan full reflash validation (2026-12-28, on previous image
+  `9ca0e2fa...`):** booted kernel #57, 0 failed units, `per-unit-vpd`, UCM
+  values, built-in BT config, wired headset mic, Bluetooth HFP/HSP/A2DP, and
+  Vulkan live tests validated; details above and
   `arch-navi/logs/audio-stress-20261228/new-image-RESULTS.md`.
+- [x] **Current display-fix image validation (reflash 2026-12-28):** image
+  `e33431b0...` booted kernel #58 / 29 commits; hardware cursor active (no
+  `KWIN_FORCE_SW_CURSOR`/drop-in), external monitor plug/unplug clean, LARB21
+  active with cursor EXDMA active/external EXDMA suspended, no SMMU faults or
+  vblank timeout; `navi-audio-status` = `per-unit-vpd`/muted-safe-defaults at
+  boot. Logs `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
 
 ## Completed / known limitations (do not re-open)
 
@@ -375,31 +401,25 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   decoder capability query (commit `4933338d602a`) stops repeated 1 s timeouts.
   s2idle after codec use `success=2 fail=0`; post-resume H.264/JPEG tests pass.
   Open caveats: HEVC hardware encode fails (`cores=0 dpb=0`; earlier attempt
-  caused VCP watchdog), VCP suspend timeout fixed by #28 (image rebuild pending), and
-  GStreamer MM21 conversion is a userspace caveat. Logs
+  caused VCP watchdog), VCP suspend timeout fixed by #28 (included in current
+  image #58), and GStreamer MM21 conversion is a userspace caveat. Logs
   `work/logs-wip90-media/`.
 - [x] **Camera / fingerprint / EC bring-up (wip92–wip93, partial; wip95
   full-flash validated):** camera UVC capture works; raw fingerprint MCU detection and
   `/dev/cros_fp` commands work; EC ALS IIO works and RGB raw EC data verified;
   see open items above and logs `work/logs-wip90-media/`.
-- [x] **Audio userspace stack implementation (wip89, live-tested; full-flash
-  and production gates pending — see deferred gate checklist above):**
-  installed Debian `pipewire-audio` (PipeWire 1.4.2, WirePlumber 0.5.8,
-  pipewire-alsa, pipewire-pulse, libspa-0.2-bluetooth), removed/masked
-  PulseAudio, enabled PipeWire/WirePlumber user services via global links, and
-  added Navi UCM2 profile (`/usr/share/alsa/ucm2/MediaTek/mt8196-navi/`) for
-  Speaker 4ch (hw:0,3), Headphones (hw:0,4), DMIC (hw:0,5), Headset mic
-  (hw:0,6) with jack controls. AFE FE-BE routes at UCM verb level; conservative
-  fixed hardware ceilings in device enable sequences (Speaker Digital Volume
-  160, DAC1 Playback Volume 60) with no UCM hardware volume exposure; PipeWire
-  software default volume 0.40; Sway XF86Audio volume/mute/mic-mute keys via
-  `wpctl`, +5% capped at 1.0. Live validated: fresh-session auto-start, default
-  sink/source, pw-play 660 Hz and 4 kHz (incl. left-only/right-only) with clear
-  parec DMIC capture, `aplay`/`paplay` rc=0, volume/mute key semantics/cap,
-  `sway --validate`, s2idle same-boot-id `success=1 fail=0` with post-resume
-  PipeWire beep+capture clear, reboot auto-start. Headphone/headset physical
-  tests and BT audio profiles untested (no hardware plugged). Logs
-  `work/logs-wip89-audio-userspace/`.
+- [x] **Audio userspace stack implementation (wip89, historical; superseded by
+  2026-12-28 ChromeOS-parity production stack):** installed Debian
+  `pipewire-audio` (PipeWire 1.4.2, WirePlumber 0.5.8, pipewire-alsa,
+  pipewire-pulse, libspa-0.2-bluetooth), removed/masked PulseAudio, enabled
+  PipeWire/WirePlumber user services via global links, and added Navi UCM2
+  profile (`/usr/share/alsa/ucm2/MediaTek/mt8196-navi/`) for Speaker 4ch
+  (hw:0,3), Headphones (hw:0,4), DMIC (hw:0,5), Headset mic (hw:0,6) with jack
+  controls. AFE FE-BE routes at UCM verb level; consecutive wip89 hardware
+  ceilings (Speaker 160 / DAC1 60) were superseded 2026-12-28 by ChromeOS-parity
+  ceilings (231/127 + CBJ 28/STO1 24); current PipeWire/WirePlumber/UCM stack
+  and validation are covered in the production-release gates above. Historical
+  logs `work/logs-wip89-audio-userspace/`.
 - [x] **ChromeOS VPD speaker calibration + safe audio boot service (wip88):**
   found factory per-unit TAS2563 calibration in read-only ChromeOS VPD
   (`/sys/firmware/vpd/ro/dsm_calib_register_array` + `dsm_calib_value_0..3`).
@@ -472,6 +492,13 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   input devices; screenshot captured; baked into wip84 base/provisioning with
   `navi-sway-session` + `/etc/navi/sway.conf`. Logs
   `work/logs-wip82-sway-test/`.
+- [x] **Display external-monitor unplug hardware-cursor corruption (fixed
+  2026-12-28):** commit #29 `drm/mediatek: keep EXDMA device runtime-resumed
+  while active`; root-caused to shared LARB21 suspension while internal cursor
+  EXDMA5 remained active; validated on current Arch image `e33431b0...`
+  (hardware cursor plane active, no SMMU faults, screen clean). Details
+  `DISPLAY_BRINGUP.md`; logs
+  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
 - [x] **Minor stability checks:** 3x RTC s2idle cycles clean; 30s 8-core CPU
   stress reached ~82.6°C with expected thermal throttling and no errors;
   20/20 WiFi pings; BT hci0 errors=0; cros-ec/SPI clean on the stability boot.

@@ -35,6 +35,7 @@ patch at the next baseline refresh.
 | 26 | `4933338d602a` | media: mediatek: vcodec cache VCP decoder query | upstream candidate | pending |
 | 27 | `2536fc4603c5` | arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5 | upstream DT | pending |
 | 28 | `4e4275742122` | remoteproc: mediatek: vcp: fix suspend/resume status register offsets | upstream candidate | pending; fixes s2idle VCP timeout warnings |
+| 29 | `bdea7e9470d6` | drm/mediatek: keep EXDMA device runtime-resumed while active | upstream candidate | pending; fixes EXDMA LARB runtime PM for hardware cursor layer |
 
 Policy: keep upstream-ready commits first and local-only workarounds last so
 dropping workarounds on a new baseline is simple. Before rebasing, run

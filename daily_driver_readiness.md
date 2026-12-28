@@ -2,21 +2,21 @@
 
 Scope: practical feature checklist for using Navi (Lenovo Chromebook 14 Plus,
 MT8196) as a normal Linux laptop. Status reflects the current **audio_bringup**
-kernel (28 commits; base `navi-wip80`, config-only 2026-12-28
-`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, 102 built-ins) / **Debian wip95**
-full-flash-validated fallback (2026-12-26), plus **Arch Linux ARM + KDE
-Plasma** image `9ca0e2fa...` built/offline-verified/reflashed/validated
-2026-12-28 (kernel build #57; preflight passed; built-in RFCOMM/UINPUT; wired
-headset mic, Bluetooth HFP/HSP + A2DP reconnect/s2idle, and Vulkan live tests
-done). Previous Arch image `cd3816a6...`
-was reflashed and used for 2026-12-28 audio/Bluetooth validation (autonomous
-audio, physical wired headset/media keys, speaker protection stress PASS,
-ChromeOS-parity UCM ceilings, BT A2DP reconnect/s2idle, HFP/HSP with temporary
-rfcomm.ko); archived under `work/archive/navi-arch-cd3816a6/`. Reflashed
-`9ca0e2fa` validated 2026-12-28 (built-in RFCOMM/UINPUT, wired headset mic
-clean, HFP/HSP + A2DP reconnect/s2idle, Vulkan live test). Volume-safety policy
+kernel (29 commits; base `navi-wip80`, #29 EXDMA runtime PM, config-only
+2026-12-28 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, 102 built-ins) /
+**Debian wip95** full-flash-validated fallback (2026-12-26), plus **Arch Linux
+ARM + KDE Plasma** image `e33431b0...` built/offline-verified/reflashed/validated
+2026-12-28 (kernel build #58; preflight passed; #29 hardware-cursor external
+monitor plug/unplug fix validated; carries ChromeOS-parity UCM ceilings and
+built-in RFCOMM/UINPUT). Previous Arch image `9ca0e2fa...` (kernel build #57)
+carried the 2026-12-28 audio/BT/Vulkan validation (built-in RFCOMM/UINPUT,
+wired headset mic clean, Bluetooth HFP/HSP + A2DP reconnect/s2idle, Vulkan live
+test); archived under `work/archive/navi-arch-9ca0e2fa/`. Earlier `cd3816a6...`
+was used for autonomous audio/physical headset/stress validation and is
+archived under `work/archive/navi-arch-cd3816a6/`. Volume-safety policy
 accepted as-is 2026-12-28 (no clamp service; raw ALSA/over-100% residual
-documented). Pending: dock/DP audio, optional longer soak, bake Vulkan package,
+documented). Current image has no baked Vulkan ICD and no persisted Bluetooth
+pairing. Pending: dock/DP audio, optional longer soak, bake Vulkan package,
 final audio sign-off. Historical details are in
 `NAVI_BRINGUP.md`, `SUSPEND_RESEARCH.md`, `DISPLAY_BRINGUP.md`,
 `REMAINING_WORK.md`, and `work/archive/`. A colour-coded HTML preview is
@@ -36,12 +36,12 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Boot to Linux (USB rootfs) | Working | Depthcharge 30 s developer warning (`Ctrl+U` skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image hardware-booted/validated 2026-12-27 (Plasma Wayland login, Xwayland, s2idle). |
+| Boot to Linux (USB rootfs) | Working | Depthcharge 30 s developer warning (`Ctrl+U` skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image hardware-booted/validated 2026-12-27 and current image `e33431b0...` validated 2026-12-28 (Plasma Wayland, hardware cursor, external monitor hotplug, s2idle history). |
 | Full from-scratch image flash validation | Working | **wip95** fresh cold flash validated 2026-12-26: 0 failed units, first boot VPD `chromeos-vpd` + cache, second boot `source=cache`, battery service 78/82 holding ~80%/0 uA, greetd+tuigreet login → Sway+foot+Xwayland (user confirmed, locale fixed), media tools/VCP rootfs present without apt, camera/media/FP/EC, s2idle `success=1 fail=0` (`work/logs-wip95-fullflash-validation/notes.md`). **wip93** previous fresh cold flash validated 2026-12-26: first boot VPD `source=chromeos-vpd` + cache, second boot `source=cache`, 28.1G rootfs auto-grow, 0 failed units, WiFi/BT/eDP clean, camera MJPG/YUYV, JPEG/H.264/H.265 media, raw FP MCU, EC ALS, s2idle `success=1 fail=0` (`work/logs-wip93-fresh-validation/`). Audio playback/login gate not re-run (deferred). Prior wip88 full-flash validated VPD service + speaker/DMIC audio (`work/logs-wip88-fullflash-test/`). |
 | Internal UFS detection | Working | 256G UFS enumerated (`ufshci 16810000`). |
 | Rootfs on internal UFS / UFS boot | Not implemented | Rootfs still on USB btrfs; UFS migration is a major remaining milestone. |
 | Rootfs capacity | Working | Compact 3.9G image auto-grows post-flash; live USB rootfs is 29G with ~27G free (512MB swapfile removed). Internal UFS rootfs still not done. |
-| Rootfs provisioning reproducibility | Working | Debian: `work/rootfs-provision/` + wip95 base snapshot (`work/navi-debian-provisioned-base.img` sha256 `e75ac1ab...`, rootfs sha `c6534c9d...`; excludes per-unit audio cache/user WirePlumber state/caches; includes Mesa/Sway/auto-grow + TAS firmware + `navi-audio-init.service` + PipeWire/WirePlumber + UCM2 + Sway `wpctl` keys + VCP firmware + media test tools + battery charge-limit service 78/82); old base archived `work/archive/navi-debian-provisioned-base-wip94.img`; wip95 image built/validated. Arch: canonical `arch-navi/overlay/`, `build-arch-image.sh`, `bootstrap-arch-rootfs.sh`, manifest/preflight; live SSH edits not in image unless applied via overlay/rebuild. |
+| Rootfs provisioning reproducibility | Working | Debian: `work/rootfs-provision/` + wip95 base snapshot (`work/navi-debian-provisioned-base.img` sha256 `e75ac1ab...`, rootfs sha `c6534c9d...`; excludes per-unit audio cache/user WirePlumber state/caches; includes Mesa/Sway/auto-grow + TAS firmware + `navi-audio-init.service` + PipeWire/WirePlumber + UCM2 + Sway `wpctl` keys + VCP firmware + media test tools + battery charge-limit service 78/82); wip94 intermediate base superseded by the wip95 base; wip95 image built/validated. Arch: canonical `arch-navi/overlay/`, `build-arch-image.sh`, `bootstrap-arch-rootfs.sh`, manifest/preflight; live SSH edits not in image unless applied via overlay/rebuild. |
 | Recovery path | Working | ChromeOS recovery USB / external USB boot; do not modify firmware/SPI/GBB. |
 | Reboot / poweroff | Working | Self-poweroff delay fixed via PMIC always-on rails; earlier ~43 s self-poweroff issue resolved. |
 | Standalone boot flow (no ChromeOS/dev warning) | Not implemented | Still relies on ChromeOS/depthcharge developer mode and external recovery; boot flow redesign pending. |
@@ -54,15 +54,15 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Feature | Status | Notes |
 |---|---|---|
 | Console login / SSH / passwordless sudo | Working | Debian multi-user target; user `linux`, SSH key, sudoers drop-in. |
-| Desktop environment / Wayland compositor | Partial | Sway 1.10.1 on eDP-1 (1920x1200) with foot, Xwayland, greetd/tuigreet login, keyboard/mouse/touchpad validated live; Sway/seatd/foot/grim/wayland-utils baked into wip84 base/provisioning. Arch image runs full KDE Plasma 6.8.4 + KDE Gear + plasmalogin Wayland session on eDP-1 1920x1200 scale 1.3 (hardware-validated 2026-12-27); Xwayland verified (`xdpyinfo` X.Org 26.1). |
-| Mesa / Panthor userspace (EGL/GLES/Vulkan) | Partial | Arch image: Mesa 26.3.3 + panthor EGL/GLES; Vulkan live-tested with `vulkan-panfrost` 26.3.3: `vulkaninfo --summary` sees Mali-G925-Immortalis MC11 / panvk / API 1.4.363, `vkcube --c 180` on Wayland rc=0 with no panthor errors; panvk warned non-conformant; package live-only (not yet baked into image). Debian base reference: Mesa 26.1.6 renders on Mali-G725 (Panfrost), glmark2 ~6k FPS, panvk non-conformant; validation failures scene-specific. |
+| Desktop environment / Wayland compositor | Partial | Sway 1.10.1 on eDP-1 (1920x1200) with foot, Xwayland, greetd/tuigreet login, keyboard/mouse/touchpad validated live; Sway/seatd/foot/grim/wayland-utils baked into wip84 base/provisioning. Arch image runs full KDE Plasma 6.8.4 + KDE Gear + plasmalogin Wayland session on eDP-1 1920x1200 scale 1.3 (hardware-validated 2026-12-27); Xwayland verified (`xdpyinfo` X.Org 26.1). Current image `e33431b0...` (2026-12-28) validated hardware cursor + external monitor plug/unplug clean. |
+| Mesa / Panthor userspace (EGL/GLES/Vulkan) | Partial | Arch image: Mesa 26.3.3 + panthor EGL/GLES; Vulkan live-tested on previous image `9ca0e2fa...` with `vulkan-panfrost` 26.3.3: `vulkaninfo --summary` sees Mali-G925-Immortalis MC11 / panvk / API 1.4.363, `vkcube --c 180` on Wayland rc=0 with no panthor errors; panvk warned non-conformant; package live-only (not baked; current `e33431b0...` has no Vulkan ICD). Debian base reference: Mesa 26.1.6 renders on Mali-G725 (Panfrost), glmark2 ~6k FPS, panvk non-conformant; validation failures scene-specific. |
 | Browser GPU acceleration | Untested | Depends on desktop/compositor + Mesa userspace; not tested. |
-| Hardware video / JPEG acceleration | Partial | Navi DT enables MT8196 JPEG encoder/decoder + VCP video codec nodes; VCP firmware `mediatek/mt8196/vcp.img` in initrd/provisioning. Live wip91/93: JPEG HW enc/dec (matches SW decode mean diff 0.091), H.264 HW enc (SW `avdec_h264` decodes) + dec, H.265 HW dec (SW x265 stream to raw) validated; VCP idle feature release fixes s2idle (`success=2 fail=0`, post-resume codecs pass); cached capability query stops repeated 1 s timeouts. **Open:** HEVC HW encode fails (`invalid firmware buffer counts: cores=0 dpb=0`; earlier attempt triggered VCP watchdog — do not use); VCP suspend timeout fixed by kernel #28 (source-tested, next image rebuild); GStreamer MM21/NV12_16L32S conversion caveat; Debian wip93/wip95 full-flash validated. Logs `work/logs-wip90-media/`. |
+| Hardware video / JPEG acceleration | Partial | Navi DT enables MT8196 JPEG encoder/decoder + VCP video codec nodes; VCP firmware `mediatek/mt8196/vcp.img` in initrd/provisioning. Live wip91/93: JPEG HW enc/dec (matches SW decode mean diff 0.091), H.264 HW enc (SW `avdec_h264` decodes) + dec, H.265 HW dec (SW x265 stream to raw) validated; VCP idle feature release fixes s2idle (`success=2 fail=0`, post-resume codecs pass); cached capability query stops repeated 1 s timeouts. **Open:** HEVC HW encode fails (`invalid firmware buffer counts: cores=0 dpb=0`; earlier attempt triggered VCP watchdog — do not use); VCP suspend timeout fixed by kernel #28 (included and warning-free in current image #58); GStreamer MM21/NV12_16L32S conversion caveat; Debian wip93/wip95 full-flash validated. Logs `work/logs-wip90-media/`. |
 | Desktop login manager / user session | Partial | Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (user confirmed; locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: KDE plasmalogin + Plasma Wayland/KWin + Xwayland **hardware-validated 2026-12-27** (user login and post-resume password unlock confirmed; worker-timeout warning benign). Logs `arch-navi/logs/arch-first-boot-validation/`, `work/logs-wip95-fullflash-validation/`. |
 | Desktop settings / onboarding / installer | Not implemented | No desktop control panels, installer, or user onboarding. |
-| Brightness / media-key desktop integration | Partial | Kernel backlight works; Debian Sway used `navi-input-actions`/wpctl keys; Arch KDE Plasma expected to handle brightness/backlight/media keys natively, not yet hardware-validated. |
+| Brightness / media-key desktop integration | Partial | Kernel backlight works; Debian Sway used `navi-input-actions`/wpctl keys; Arch KDE Plasma handles hotkeys natively — physical volume/mute/mic-mute keys validated 2026-12-28 via PipeWire monitor; brightness key and play/pause/next keys not explicitly validated. |
 | Screen lock / idle policy | Working | systemd logind lid/suspend config installed (incl. Arch overlay); KDE Plasma lockscreen engaged and required password after resume (`LockedHint=yes`; confirmed 2026-12-27/28). |
-| Multi-monitor / scaling / rotation UX | Untested | External DP only validated with test bars; Arch KDE built, no multi-monitor UX testing yet. |
+| Multi-monitor / scaling / rotation UX | Partial | External monitor plug/unplug with hardware cursor validated on Arch+KDE image `e33431b0...` (2026-12-28; #29 EXDMA runtime PM; clean internal eDP, no SMMU faults). Scaling/rotation, multi-monitor layout changes, and external DP post-s2idle replug remain untested. |
 
 ## Display and video
 
@@ -70,8 +70,8 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 |---|---|---|
 | Internal eDP panel | Working | `samsung,atna33xc20`; console/SSH and suspend resume work. |
 | Backlight control | Working | Panel backlight via eDP AUX; kernel/helper control works; desktop integration pending. |
-| External left USB-C0 DP via DSI0 -> ANX7625 | Partial | RGB/white test bars validated; desktop UI, hotplug, and suspend/resume/replug not yet validated. |
-| External DP resume/replug with dock | Untested | Needs dock+monitor; earlier wip41 failure predated MCUPM suspend fix. |
+| External left USB-C0 DP via DSI0 -> ANX7625 | Partial | RGB/white test bars validated; Arch+KDE desktop use and monitor plug/unplug validated 2026-12-28 on current image `e33431b0...`; external DP audio and post-s2idle resume/replug still pending dock/monitor. |
+| External DP resume/replug with dock | Untested | Basic plug/unplug validated 2026-12-28 on `e33431b0...`; post-s2idle resume/replug still needs dock+monitor (earlier wip41 failure predated MCUPM suspend fix). |
 | Right USB-C1 native DisplayPort | Deferred / Disabled | Intentionally disabled; left USB-C0 via ANX7625 is the supported external path. |
 | Onboard HDMI | N/A | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode. |
 | GPU kernel driver (panthor) | Working | Mali-G925-Immortalis bound, arch13.8 firmware, devfreq active. |
@@ -90,19 +90,19 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Goodix touchscreen (i2c2 `0x14`) | Working | Works; powers down in suspend via i2c-hid; no wakeup-source. |
 | Lid switch | Working | Lid close suspends, lid open wakes via EC; wip80 validated. |
 | USB HID keyboard/mouse | Untested | USB host works, but external HID/wake behavior not explicitly validated. |
-| Brightness/media keys | Partial | Brightness helper exists; Sway config binds XF86AudioRaise/Lower/Mute/MicMute to `wpctl` (validated config + CLI semantics, cap 100%); physical keypress and media play/pause/next keys not tested. |
+| Brightness/media keys | Partial | Brightness helper exists; Sway config binds XF86AudioRaise/Lower/Mute/MicMute to `wpctl` (validated config + CLI semantics, cap 100%); physical volume/mute/mic-mute keys validated 2026-12-28 via PipeWire monitor; brightness key and play/pause/next keys not explicitly tested. |
 
 ## Audio
 
 | Feature | Status | Notes |
 |---|---|---|
 | Speakers | Working | Quad TAS2563 on i2c3 works; TAS2563 firmware from ChromeOS ROOT-A + **factory per-unit calibration from ChromeOS VPD** (`/sys/firmware/vpd/ro/dsm_calib_*`) via `navi-audio-init.service`; DSP program/config/profile 0 selected; `navi-audio-status` reports `per-unit-vpd` (cache/`chromeos-vpd`) or `safe-defaults` fallback. ChromeOS audio config extracted read-only; **approved UCM ceilings Speaker Digital Volume 231 (-6 dB), DAC1 127 (0 dB), CBJ 28, STO1 24**; stock PipeWire cubic curve, no helper service; software default 0.40. 2026-12-28 validation on reflashed `cd3816a6`: autonomous quiet playback + DMIC capture (`pw-play`/`aplay`/`paplay`/`mpv`/`ffplay`/GStreamer, 44.1/48 kHz/stereo/4ch), VPD safe-defaults regressions, s2idle audio, sustained ~4.5 min loop, browser playback user-confirmed. **Speaker protection stress PASS** (~84 s full-scale at max ceiling: warm-up ramp + 100 Hz 16 s + 1 kHz 26 s + pink 26 s; max SoC ≤39 °C; no TAS/I2C/ASoC/kernel errors; post-stress 660 Hz capture clean; caveats: no direct TAS die-temp/fault telemetry, battery current not logged, DSP default calibration because optional `tas2563_cal_*.bin` absent, short run not long thermal soak). Logs `arch-navi/logs/audio-validation-20261228/`, `arch-navi/logs/audio-stress-20261228/`, `work/logs-wip87-audio/`, `.../chromeos-parity/`. |
-| Headphone jack | Working | RT5682S on i2c3 with supplies/AIF1; jack detection/profile switching works (`HiFi (Headphones, Headset, Mic)` ↔ speaker). UCM Headphones path `hw:0,4` with ChromeOS max `DAC1=127` (0 dB; no DSP protection on headphone path; user approved after testing); software volume 0.40/default. 2026-12-28 physical validation: quiet beeps, s2idle with headset plugged, unplug restore to speaker, browser playback user-confirmed; 25% stock curve accepted. Pending: final headset-mic re-test with new CBJ 28. |
+| Headphone jack | Working | RT5682S on i2c3 with supplies/AIF1; jack detection/profile switching works (`HiFi (Headphones, Headset, Mic)` ↔ speaker). UCM Headphones path `hw:0,4` with ChromeOS max `DAC1=127` (0 dB; no DSP protection on headphone path; user approved after testing); software volume 0.40/default. 2026-12-28 physical validation: quiet beeps, s2idle with headset plugged, unplug restore to speaker, browser playback user-confirmed; 25% stock curve accepted. Headset-mic re-test with CBJ 28/STO1 24 on `9ca0e2fa...`: normal speech clean (0 clipped), first loud/close sample brief 0.007% peaks; retained gains. |
 | Internal microphone | Working | On-board DMIC via `hw:0,5`; captured 660 Hz beep and post-s2idle capture validated. wip89 UCM Mic path + PipeWire default source validated: `parec` captured clear 660 Hz and 4 kHz beeps from `pw-play` through PipeWire (both DMIC channels), including after s2idle. |
 | Headset microphone | Working | RT5682S headset mic via `hw:0,6` (RECMIX1L/R CBJ, ADC1 mux/mix, STO1 ADC, UL1/I2SIN6); speech capture incl. post-s2idle; `Headset Mic Switch` detection works. ChromeOS UCM gains adopted: `CBJ Boost Volume 28` (+30 dB), `STO1 ADC 24,24`; re-tested 2026-12-28 on new image: normal speech clean (peak 3551, 0 clipped, 10.24 s active); first loud/close sample had brief 0.007% peaks; kept parity gains. |
 | Bluetooth audio | Working | Soundcore Life A3i re-paired on new image. **A2DP AAC PASS:** playback (`pw-play` rc=0), disconnect/reconnect restored A2DP + HFP profiles, RTC s2idle preserved BT/card/PIDs and post-resume playback; browser playback user-confirmed. **HFP/HSP PASS on new image:** `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built-in, no RFCOMM error; mSBC + CVSD profiles; switch works (16 kHz mono sink / 48 kHz float source); cue playback rc=0; HFP mic capture non-silent/no clipping (peak 0.082 pre-suspend, 0.303 post-resume); switch back A2DP rc=0; post-s2idle (`success=1 fail=0`) card reconnects and manual HFP switch/capture works. Caveats: card defaults to A2DP after suspend; bluetoothd logs benign gateway disconnect/reconnect-in-progress; one non-fatal SCO unknown-handle line; HFP mic level low-moderate. Also verified earlier with temporary `rfcomm.ko` on old image. Logs `arch-navi/logs/audio-stress-20261228/`. |
 | Audio mixer / volume controls / PipeWire | Working | Arch image: PipeWire 1.6.12 + WirePlumber 0.5.21 + pipewire-alsa/pipewire-pulse; Debian wip95 older 1.4.2/0.5.8 reference. UCM2 exposes Speaker/Headphones/Mic/Headset; ChromeOS-parity fixed ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24); software default 0.40; stock PipeWire cubic curve with **no extra service** (user tested 25% acceptable; speaker/headphone loudness confirmed by browser); `wpctl`/`pactl` volume/mute and s2idle state preservation verified. Findings: clients can request >100%; raw ALSA bypass exists; `navi-audio-init` mid-session rerun leaves UCM disabled until WirePlumber restart (boot order OK); volume-safety policy accepted as-is 2026-12-28: no clamp service, raw ALSA/>100% residual documented; final audio sign-off pending dock/DP only. |
-| Volume/media keys | Partial | Physical media keys verified 2026-12-28 via PipeWire monitor: volume up 0.40→0.45, down→0.40, sink mute/unmute, mic mute/unmute; never >1.00; hardware ceilings unchanged. Sway `wpctl` bindings also configured/capped. On new image `/dev/uinput` exists and AVRCP created an input event device with no bluetoothd uinput error; actual earbud-button media-key behavior/play-pause-next still optional to verify. |
+| Volume/media keys | Partial | Physical media keys verified 2026-12-28 via PipeWire monitor: volume up 0.40→0.45, down→0.40, sink mute/unmute, mic mute/unmute; never >1.00; hardware ceilings unchanged. Sway `wpctl` bindings also configured/capped. On `9ca0e2fa...` `/dev/uinput` exists and AVRCP created an input event device with no bluetoothd uinput error; current `e33431b0...` carries same config; actual earbud-button media-key behavior/play-pause-next still optional to verify. |
 
 ## Networking and connectivity
 
@@ -110,7 +110,7 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 |---|---|---|
 | WiFi (MT7925) | Working | `mt7925e` firmware loaded; `wlp1s0`; DHCP/SSH works. |
 | WiFi long-run stability / regulatory | Partial | 20/20 pings, no mt7925 errors, suspend cycles reconnect; cfg80211 regdomain `00` (world/unset); multi-hour soak not done. |
-| Bluetooth controller | Working | MT7925 BT firmware; `hci0` up errors=0; firmware synced (wip81+); clean across suspend cycles and wip84/wip88 full-flash tests; new image `9ca0e2fa...` validated 2026-12-28 with `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built-in, `/dev/uinput`, RFCOMM ver 1.11, A2DP/HFP/HSP + s2idle. One non-fatal `SCO packet for unknown connection handle 3584` during HFP close; benign. |
+| Bluetooth controller | Working | MT7925 BT firmware; `hci0` up errors=0; firmware synced (wip81+); clean across suspend cycles and wip84/wip88 full-flash tests; previous image `9ca0e2fa...` validated 2026-12-28 with `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built-in, `/dev/uinput`, RFCOMM ver 1.11, A2DP/HFP/HSP + s2idle; current `e33431b0...` carries same config (pairing reset on reflash). One non-fatal `SCO packet for unknown connection handle 3584` during HFP close; benign. |
 | Onboard Ethernet | N/A | No onboard Ethernet. |
 | Dock Ethernet | Working | RTL8153 `0bda:8153`, 1000 Mb/s + DHCP validated on wip39; post-suspend retest pending. |
 | USB host | Working | xHCI buses 1/2/3; hub, camera, BT, USB storage enumerated. |
@@ -152,11 +152,11 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Feature | Status | Notes |
 |---|---|---|
 | Long-term stability / heavy workloads | Untested | Only bring-up and suspend soak validation so far. |
-| Repeated suspend/wake reliability | Partial | 30-min soak + 3/3 RTC cycles + wip84 full-flash 2/2 + wip88/wip89 audio s2idle + wip91 media s2idle + Arch cleanup/SanDisk RTC-wake suspend/resume `success=1 fail=0` (sync 0.549s, post-resume smoke/portal/VCP/audio/camera pass); VCP logs non-fatal suspend handshake timeout; long-term multi-day cycling not yet characterized. |
+| Repeated suspend/wake reliability | Partial | 30-min soak + 3/3 RTC cycles + wip84 full-flash 2/2 + wip88/wip89 audio s2idle + wip91 media s2idle + Arch cleanup/SanDisk RTC-wake suspend/resume `success=1 fail=0` (sync 0.549s, post-resume smoke/portal/VCP/audio/camera pass); VCP suspend handshake timeout fixed by #28 (included current #58); long-term multi-day cycling not yet characterized. |
 | Kernel workaround cleanup | Partial | Temporary/deferred items: MFG always-on, OUTPROC FME underflow IRQ, Elan 150 ms delay, touchpad wake disabled. |
 | Full-image from-scratch install | Working | **wip95** full-flash validated 2026-12-26 (battery service/media tools/VCP rootfs firmware + desktop login; logs `work/logs-wip95-fullflash-validation/`). **wip93** validated 2026-12-26: cold boot, first-boot VPD cache, second boot `source=cache`, auto-grow, 0 failed units, WiFi/BT, camera, media codecs, FP/EC, s2idle (`work/logs-wip93-fresh-validation/`). Prior wip88 full-flash validated speaker/DMIC audio and s2idle (`work/logs-wip88-fullflash-test/`). |
-| Patch history / reproducibility | Working | 28 logical commits on `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP offset fix + 1 fingerprint DT); standalone git copy `arch-navi/kernel/linux-mtk-wip`; patch series in `work/` and `arch-navi/`; `UPSTREAM_STATUS.md`; `check-kernel.sh` validates tree/config/patch sync; `check-navi-config.sh` asserts 102 Navi built-ins; Debian wip95 validated; Arch build reproducible via `build-arch-image.sh`/`bootstrap-arch-rootfs.sh` with manifest/preflight. Config-only enablements (no git commit): UVC, `CROS_EC_CHARDEV`, and 2026-12-28 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`. |
-| Documentation accuracy | Working | Active docs refreshed 2026-12-28 (audio parity/stress/BT/new image/config); prior snapshots `work/archive/docs-audio-parity-20261228/`, `work/archive/docs-arch-audit-20261226/`; `arch-navi/tools/check-docs.sh` checks stale terms/sync. |
+| Patch history / reproducibility | Working | 29 logical commits on `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP offset fix + 1 fingerprint DT + 1 EXDMA runtime PM #29; HEAD `bdea7e9470d6`, diff `e3983e08...`); standalone git copy `arch-navi/kernel/linux-mtk-wip`; patch series in `work/` and `arch-navi/`; `UPSTREAM_STATUS.md`; `check-kernel.sh` validates tree/config/patch sync; `check-navi-config.sh` asserts 102 Navi built-ins; Debian wip95 validated; Arch build reproducible via `build-arch-image.sh`/`bootstrap-arch-rootfs.sh` with manifest/preflight (current image `e33431b0...`, kernel build #58). Config-only enablements (no git commit): UVC, `CROS_EC_CHARDEV`, and 2026-12-28 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`. |
+| Documentation accuracy | Working | Active docs audited/refreshed 2026-12-28 (kernel #29 display hardware-cursor fix + full audit; image `e33431b0...`); pre-audit snapshot `work/archive/docs-pre-display-runtimepm-20261228/`; prior snapshots `work/archive/docs-volume-policy-20261228/`, `work/archive/docs-vcp-fix-20261228/`, `work/archive/docs-arch-audit-20261226/`; `arch-navi/tools/check-docs.sh` checks stale terms/sync. |
 
 ## Audio production-release gates (updated 2026-12-28)
 
@@ -177,7 +177,8 @@ Outputs muted/off at boot; `safe-defaults` fallback preserved.
 - [x] Bluetooth A2DP AAC playback, reconnect, and post-s2idle validation.
 - [x] Bluetooth HFP/HSP root cause + temporary RFCOMM proof (mSBC/CVSD
   profiles, capture non-silent, playback rc=0).
-- [x] Final-image reflash (`9ca0e2fa...`), built-in RFCOMM/UINPUT, HFP/HSP
+- [x] Reflash validation on previous image `9ca0e2fa...` (same audio/BT
+  config carried in current `e33431b0...`): built-in RFCOMM/UINPUT, HFP/HSP
   mSBC/CVSD switching + capture/playback, A2DP reconnect, s2idle BT/HFP
   post-resume switch/capture; wired headset mic re-test clean with CBJ 28
   (one loud/close sample had brief 0.007% peaks; normal sample 0 clipped).
@@ -190,5 +191,5 @@ Outputs muted/off at boot; `safe-defaults` fallback preserved.
 - [ ] Optional longer full-scale/thermal soak and repeated s2idle audio soak;
   final production audio sign-off.
 - [ ] Bake `vulkan-panfrost` (+ implicit layers) into next Arch image; live
-  test passed.
+  test passed on `9ca0e2fa...`; current `e33431b0...` has no Vulkan ICD.
 

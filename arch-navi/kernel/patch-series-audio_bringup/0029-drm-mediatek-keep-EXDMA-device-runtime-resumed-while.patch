@@ -1,0 +1,51 @@
+From bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Mon, 28 Dec 2026 16:26:34 -0500
+Subject: [PATCH 29/29] drm/mediatek: keep EXDMA device runtime-resumed while
+ active
+
+A multi-layer CRTC path can contain multiple EXDMA platform devices, each with its own SMI LARB supplier (and some LARBs are shared between layers of different CRTCs, e.g. the cursor layer and external-DP layer on MT8196). mtk_crtc only runtime-resumes its main path component; other EXDMA layer devices stayed runtime-suspended, allowing their shared LARB supplier to suspend when another CRTC using that LARB was disabled. That caused the hardware cursor plane to fetch through a suspended LARB, producing tiled corruption and SMMU faults when the external monitor was unplugged.
+
+Runtime-resume each EXDMA device in mtk_exdma_clk_enable() and release it in mtk_exdma_clk_disable(), pairing with the per-component clock lifetime while the CRTC is active.
+---
+ drivers/gpu/drm/mediatek/mtk_disp_exdma.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_exdma.c b/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
+index 405e3bec15fb..e93a43b19c70 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_exdma.c
+@@ -254,8 +254,24 @@ size_t mtk_exdma_get_num_formats(struct device *dev)
+ int mtk_exdma_clk_enable(struct mtk_ddp_comp *comp)
+ {
+ 	struct mtk_disp_exdma *exdma = dev_get_drvdata(comp->dev);
++	int ret;
+ 
+-	return clk_prepare_enable(exdma->clk);
++	/*
++	 * Keep this EXDMA device runtime-resumed for as long as the CRTC is
++	 * active, so that its SMI LARB supplier stays powered too.  A CRTC
++	 * path can contain several EXDMA layer devices, each behind its own
++	 * LARB (some LARBs are shared with other CRTCs' layers), and only the
++	 * main path component is runtime-resumed by mtk_crtc elsewhere.
++	 */
++	ret = pm_runtime_resume_and_get(comp->dev);
++	if (ret < 0)
++		return ret;
++
++	ret = clk_prepare_enable(exdma->clk);
++	if (ret)
++		pm_runtime_put(comp->dev);
++
++	return ret;
+ }
+ 
+ void mtk_exdma_clk_disable(struct mtk_ddp_comp *comp)
+@@ -263,6 +279,7 @@ void mtk_exdma_clk_disable(struct mtk_ddp_comp *comp)
+ 	struct mtk_disp_exdma *exdma = dev_get_drvdata(comp->dev);
+ 
+ 	clk_disable_unprepare(exdma->clk);
++	pm_runtime_put(comp->dev);
+ }
+ 
+ static int mtk_exdma_bind(struct device *dev, struct device *master,

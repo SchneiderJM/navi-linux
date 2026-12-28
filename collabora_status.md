@@ -3,13 +3,13 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 
 > **Local Navi audit note:** this file is the upstream Collabora status-table
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
-> caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 28
+> caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 29
 > commits; **Debian wip95 full-flash validated 2026-12-26**; Arch ARM + KDE
-> image `cd3816a6...` reflashed and audio/BT validated 2026-12-28, archived;
-> **latest image `9ca0e2fa...` built/reflashed/validated 2026-12-28 with
-> kernel build #57/#28 + config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`
-> (102 built-ins)**): 27 working, 3 hardware N/A, 1 hardware-blocked
-> USB Gadget.
+> image `cd3816a6...` archived; previous `9ca0e2fa...` carried audio/BT/Vulkan
+> validation and is archived; **latest image `e33431b0...` built/reflashed/
+> validated 2026-12-28 with kernel build #58 / commits #28+#29 + config-only
+> `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins)**): 27 working,
+> 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
 > rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
@@ -17,12 +17,17 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve,
 > no extra service); wired headset/media keys/speaker stress (cautious 84 s
 > full-scale, PASS) and Bluetooth A2DP/reconnect/post-s2idle validated; HFP/HSP
-> proven with temporary rfcomm.ko and permanently enabled in new image
+> proven with temporary rfcomm.ko and permanently enabled in `9ca0e2fa...`
 > reflashed/validated 2026-12-28 (HFP mSBC/CVSD + capture, A2DP reconnect,
-> BT/HFP s2idle, wired headset mic clean). Vulkan live-tested: `vulkan-panfrost`
-> gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0), not yet baked into image.
-> JPEG/H.264/H.265 media validated; HEVC encode remains broken (`cores=0 dpb=0`,
-> do not use), VCP suspend status-register timeout fixed by #28. Camera UVC and
+> BT/HFP s2idle, wired headset mic clean). Vulkan live-tested on `9ca0e2fa...`:
+> `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0), not
+> yet baked into image (absent from current `e33431b0...`).
+> Display external-monitor unplug hardware-cursor corruption fixed by commit
+> #29 (EXDMA layer runtime PM) and validated on current image `e33431b0...`:
+> hardware cursor active, LARB21 active, no SMMU faults/vblank timeout;
+> external monitor plug/unplug clean. JPEG/H.264/H.265 media validated; HEVC
+> encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
+> status-register timeout fixed by #28 (included current #58). Camera UVC and
 > raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
 > EC RGB IIO and standard Linux charge-threshold sysfs are not implemented by
 > decision (battery sustainer works via userspace boot service 78/82). Navi is

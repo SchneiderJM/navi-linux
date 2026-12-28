@@ -1,7 +1,7 @@
 From 4979ca11438ff784fdea02064635412faaa84bfa Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 21/28] arm64: dts: mediatek: add Navi board support
+Subject: [PATCH 21/29] arm64: dts: mediatek: add Navi board support
 
 ---
  .../boot/dts/mediatek/mt8196-rauru-navi.dtsi  | 332 +++++++++++++++++-
