@@ -29,8 +29,10 @@ appears.
    build Arch images with `arch-navi/arch-rootfs/build-arch-image.sh`.**
    Debian manifests record the full source diff relative to `git_base_ref` in
    `work/builds/<tag>/kernel-source.patch` plus hashes/`git_head`. Arch builds
-   assert all 100 Navi-required config symbols are built-in `=y` via
-   `arch-navi/tools/check-navi-config.sh` (no module tree is shipped) and write
+   assert all 102 Navi-required config symbols are built-in `=y` via
+   `arch-navi/tools/check-navi-config.sh` (no module tree is shipped; config-only
+   enablements include UVC/`CROS_EC_CHARDEV` and, from 2026-12-28,
+   `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y`) and write
    `arch-navi/arch-rootfs/navi-arch-manifest.env`.
 5. **On a kernel update, unwind logical commits one by one.** Check whether an
    equivalent official/mainline/mediatek fix landed for each patch
@@ -64,8 +66,11 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `cd3816a6...`** built 2026-12-28 with
-  kernel #56 / commit #28 VCP fix, preflight passed, awaiting reflash; Debian
+- Current image build: **Arch image `9ca0e2fa...`** built 2026-12-28 with
+  kernel build #57 / commit #28 VCP fix + config-only `CONFIG_BT_RFCOMM=y` /
+  `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight passed, awaiting reflash
+  (previous `cd3816a6...` archived in `work/archive/navi-arch-cd3816a6/`);
+  Debian
   **wip95** remains the validated fallback built from 27-commit parent
   `2536fc4603c5` / old diff `5f815cb9...` (same kernel as wip93 for media/
   audio; refreshed rootfs base adds battery service 78/82, media tools, VCP
@@ -83,7 +88,8 @@ appears.
   `BATTERY_CHARGE_LIMIT.md`; no kernel patch — mainline `cros_charge-control`
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
-  suspend timeout warnings are fixed by commit #28 (pending image rebuild).
+  suspend timeout warnings are fixed by commit #28 (included in latest image
+  `9ca0e2fa...` and validated warning-free on `cd3816a6...`).
 
 Breakdown by category:
 - 9 display/vdisp commits (DVO, OVLSYS, MMSYS DLI1, POSTMASK, CCORR, GAMMA,
@@ -136,8 +142,9 @@ Related non-kernel cleanup in wip78–wip91:
   `navi-audio-init.service` (generic wip88 base adds safe muted defaults + VPD
   calibration cache/status); wip89 adds PipeWire 1.4.2/WirePlumber 0.5.8 +
   Navi UCM2 (Speaker 4ch, Headphones, DMIC, headset mic) with fixed conservative
-  hardware ceilings (Speaker 160, DAC1 60) and Sway `wpctl` volume/mute keys
-  capped at 100%, tested live (no kernel changes). Logs
+  hardware ceilings at that time (Speaker 160, DAC1 60; superseded by
+  2026-12-28 ChromeOS-parity 231/127 + CBJ 28/STO1 24) and Sway `wpctl`
+  volume/mute keys capped at 100%, tested live (no kernel changes). Logs
   `work/logs-wip87-audio/`, `work/logs-wip87-audio/chromeos-parity/`,
   `work/logs-wip88-fullflash-test/`, `work/logs-wip89-audio-userspace/`.
 - Media acceleration bring-up (wip90–wip91): enabled existing MT8196
@@ -151,6 +158,10 @@ Related non-kernel cleanup in wip78–wip91:
   (do not use; earlier attempt wedged VCP via watchdog); VCP suspend logs a
   non-fatal handshake timeout warning; GStreamer MM21 conversion caveat.
   Logs `work/logs-wip90-media/`.
+- Audio/BT config-only enablement (2026-12-28, no kernel patch):
+  `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
+  tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
+  included in Arch image `9ca0e2fa...` (kernel build #57, 102 built-ins).
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
   (`CONFIG_USB_VIDEO_CLASS=y`) and `CONFIG_CROS_EC_CHARDEV=y` in build config
   (no git commit); UVC camera `30c9:00fa` captures 1280x720 MJPG / 640x480

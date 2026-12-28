@@ -4,27 +4,28 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > **Local Navi audit note:** this file is the upstream Collabora status-table
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
 > caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 28
-> commits; **Debian wip95 full-flash validated 2026-12-26**; **Arch ARM + KDE
-> Plasma image built/offline-verified and hardware-validated 2026-12-27;
-> cleanup rebuild `c8381f47...` reflash-validated 2026-12-27 (FUSE/portal/
-> modules-load cleanup confirmed); latest image `cd3816a6...` built 2026-12-28
-> with kernel #56/#28, awaiting reflash validation**):
-> 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
+> commits; **Debian wip95 full-flash validated 2026-12-26**; Arch ARM + KDE
+> image `cd3816a6...` reflashed and audio/BT validated 2026-12-28, archived;
+> **latest image `9ca0e2fa...` built 2026-12-28 with kernel build #57/#28 +
+> config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
+> awaiting reflash validation**): 27 working, 3 hardware N/A, 1 hardware-blocked
+> USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
 > rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
-> media/FP/EC/s2idle. wip89–wip91 audio userspace + media acceleration:
-> PipeWire/WirePlumber + UCM2 + fixed hardware ceilings (Speaker 160, DAC1 60),
-> JPEG/H.264/H.265 validation; HEVC encode remains broken (`cores=0 dpb=0`, do
-> not use), VCP suspend status-register timeout fixed by #28 (image rebuild
-> pending). Camera UVC and raw
-> `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification, EC
-> RGB IIO and standard Linux charge-threshold sysfs are not implemented by
-> decision (battery sustainer works via userspace boot service 78/82).
-> Navi is `s2idle`-only; production suspend/lid/RTC soak validated. Audio
-> production-release gates selectively un-deferred 2026-12-28: safe
-> autonomous subset after reflash, physical/safety/sign-off with user; keep
-> conservative ceilings.
+> media/FP/EC/s2idle. Audio stack uses ChromeOS-parity UCM ceilings (Speaker
+> 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve,
+> no extra service); wired headset/media keys/speaker stress (cautious 84 s
+> full-scale, PASS) and Bluetooth A2DP/reconnect/post-s2idle validated; HFP/HSP
+> proven with temporary rfcomm.ko and permanently enabled in new image
+> awaiting reflash. JPEG/H.264/H.265 media validated; HEVC encode remains
+> broken (`cores=0 dpb=0`, do not use), VCP suspend status-register timeout
+> fixed by #28. Camera UVC and raw `/dev/cros_fp` fingerprint MCU work;
+> fingerprint enrolment/verification, EC RGB IIO and standard Linux
+> charge-threshold sysfs are not implemented by decision (battery sustainer
+> works via userspace boot service 78/82). Navi is `s2idle`-only; production
+> suspend/lid/RTC soak validated. Pending audio gates: final-image HFP/HSP
+> speech, headset-mic re-test, dock/DP audio, volume-safety policy/sign-off.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
 | -                 | ------------- | ----------------- | -------------- | ------------- |

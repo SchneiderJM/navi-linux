@@ -3,19 +3,21 @@
 Current baseline: branch `audio_bringup` (28 logical commits = 21 on
 `navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint DT), kernel
 `7.3.0-rc5-next-20260928+` on `origin/wip/mtk/mtk-staging` `f767ef494187`.
-**Latest full-flash-validated image: wip95** (refreshed rootfs base with
+**Latest full-flash-validated image: Debian wip95** (refreshed rootfs base with
 battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
-Xwayland/camera/media/fingerprint/EC; audio playback gates remain deferred).
-Previous validated: wip93/wip88 (logs/archives retained). Latest **Arch Linux
-ARM + KDE Plasma image `cd3816a6...`** (kernel #56/#28, built 2026-12-28,
-preflight passed) awaits reflash/hardware validation; previous validated
+Xwayland/camera/media/fingerprint/EC).
+**Latest Arch Linux ARM + KDE Plasma image `9ca0e2fa...`** (kernel build #57 /
+28 commits, built 2026-12-28, preflight passed) adds ChromeOS-parity audio UCM
+(Speaker 231 / DAC1 127 / CBJ 28 / STO1 24, stock PipeWire curve, no extra
+service) and config-only `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y`
+(102 Navi built-ins) and **awaits reflash validation**. Previous Arch image
+`cd3816a6...` (kernel build #56/#28) was reflashed/used for audio validation
+and is archived under `work/archive/navi-arch-cd3816a6/`; earlier validated
 cleanup image `c8381f47...` (kernel #53) is archived under
-`work/archive/navi-arch-c8381f47/` and logs
-`arch-navi/logs/arch-first-boot-validation/`, `.../arch-cleanup-validation/`;
-Debian wip95 remains full-flash-validated fallback in `work/`. Details:
-`arch-navi/ARCH_KDE.md`.
+`work/archive/navi-arch-c8381f47/`; Debian wip95 remains full-flash-validated
+fallback in `work/`. Details: `arch-navi/ARCH_KDE.md`.
 Hashes and artifacts:
 see `NAVI_BRINGUP.md`,
 `work/builds/wip84/`, `work/builds/wip87/`, `work/builds/wip88/`,
@@ -58,16 +60,17 @@ For the full per-feature laptop readiness checklist, see
   fingerprint MCU, EC ALS, WiFi/BT/eDP, and s2idle `success=1 fail=0` (logs
   `work/logs-wip93-fresh-validation/`). Audio login/playback portion remains
   under the deferred audio gates below — do not start it now.
-- [ ] *(Deferred — do not start now; see Audio production-release gates below.)*
-  **Headphone/headset physical retest with PipeWire when a plug is available**
-  (wip88/wip89 validation skipped because jack/mic were unplugged); verify UCM
-  Headphones/Headset switching via jack detection, low-gain headphone beep,
-  headset mic capture, post-s2idle behavior; BT audio profiles untested.
+- [x] **Wired headphone/headset physical validation (2026-12-28):** jack
+  detection/profile switching, quiet headphone playback, headset-mic speech
+  capture, s2idle with headset plugged, unplug restore, and media keys
+  live-validated. **Remaining:** re-test headset mic with new
+  `CBJ Boost Volume 28`; confirm headphone playback at DAC1 127 cap. See Audio
+  production-release gates below.
 - [ ] **External left USB-C0 DP resume/replug after real s2idle** with
   dock+monitor (dock currently unavailable). Earlier wip41 failure predated the
   MCUPM suspend fix; internal eDP resumes correctly. Test dock xHCI stability
-  and replug recovery. (ANX7625 DP audio validation is deferred — see Audio
-  production-release gates below; do not start now.)
+  and replug recovery. (ANX7625 DP audio validation remains open under Audio
+  production-release gates; needs dock/monitor.)
 - [ ] **USB/xHCI wake DT** for USB keyboard/dock wake (`wakeup-source` /
   wake IRQ on xHCI/MTU3 as appropriate).
 
@@ -114,7 +117,8 @@ For the full per-feature laptop readiness checklist, see
   preflight (`arch-navi/ARCH_KDE.md`).
 - [x] **Arch+KDE hardware validation (2026-12-27):** grow-rootfs 28.1 GiB,
   0 failed system units, plasmalogin → Plasma Wayland/KWin, Xwayland verified,
-  WiFi/SSH, PipeWire audio safety defaults (Speaker 160/DAC1 0; no playback),
+  WiFi/SSH, PipeWire audio safety defaults at that time (Speaker 160/DAC1 0;
+  no playback; superseded 2026-12-28 by 231/127 + audio validation),
   battery 78/82, camera 1280×720 capture, JPEG HW encode, VCP running,
   automatic idle s2idle suspend/resume `success=1 fail=0`. Logs
   `arch-navi/logs/arch-first-boot-validation/`.
@@ -146,11 +150,12 @@ For the full per-feature laptop readiness checklist, see
   scaling/multi-monitor, media keys).
 
 ### 3. Platform features not yet implemented
-- [ ] **Audio userspace follow-ups are deferred — do not start now.**
-  PipeWire/WirePlumber + UCM2 + fixed hardware ceilings + Sway volume/mute
-  keys are implemented/live-tested; all remaining audio validation, hardening,
-  and production-release gates are listed in **Audio production-release gates
-  (deferred — do not start now)** below.
+- [ ] **Audio userspace follow-ups (in progress 2026-12-28).**
+  PipeWire/WirePlumber + UCM2 + ChromeOS-parity ceilings (Speaker 231 / DAC1
+  127 / CBJ 28 / STO1 24; stock cubic curve, no extra service) + Sway/wpctl
+  volume/mute keys implemented and live-tested; remaining validation/hardening/
+  sign-off items are listed in **Audio production-release gates (updated
+  2026-12-28)** below.
 - [ ] **Media acceleration follow-ups (wip90–wip91; wip93 full-flash
   validated):** JPEG hardware encode/decode, H.264 hardware encode/decode and
   H.265 hardware decode validated live on Navi; VCP idle feature release fixes
@@ -248,72 +253,88 @@ For the full per-feature laptop readiness checklist, see
 - [ ] **MFG workaround:** replace `GENPD_FLAG_ALWAYS_ON` when proper GPUEB
   sleep sequencing lands; remeasure power.
 
-## Audio production-release gates (selectively un-deferred 2026-12-28)
+## Audio production-release gates (updated 2026-12-28)
 
-Status: **selectively un-deferred by the user on 2026-12-28.** User will
-reflash the latest Arch image (`cd3816a6...`, kernel #56/#28) and the safe
-autonomous subset (image/software checks, quiet low-gain CLI/desktop playback+
-capture, repeated s2idle/audio soak, volume-clamp hardening) will be run
-remotely; physical headset/BT/DP tests, physical media-key presses, speaker
-stress/full-scale validation, final safety-ceiling decisions and production
-sign-off wait until the user is available. **Safety guardrails remain:
-Speaker Digital Volume 160 / DAC1 60 UCM ceilings, software default 0.40,
-never raise hardware gains without explicit user approval; no full-scale/loud
-speaker tests autonomously.** Nothing in this section is considered complete or
-signed off yet.
+Status: **in progress; core stack + main hardware/safety validations largely
+complete, pending final-image reflash and a few physical/policy items.**
+Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
+Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
+24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
+additional userspace service** (user preference; 25% headphone tested and
+accepted as reasonable). Outputs remain muted/off at boot; VPD/calibration
+`per-unit-vpd` / `safe-defaults` behavior preserved. Headphone path (RT5682S)
+has no speaker-protection DSP; user explicitly approved testing ChromeOS max
+0 dB. See logs/artifacts in `arch-navi/logs/audio-validation-20261228/`,
+`arch-navi/logs/audio-stress-20261228/`, `work/audio-validation-20261228/`,
+`work/audio-stress-20261228/`.
 
-- [ ] **Full-flash validate the final image containing the audio stack**
-  (Debian wip95 / Arch+KDE image): cold-flash boot/VPD cache/s2idle/0-failed
-  was validated on Debian wip95 (2026-12-26, see above), but prove
-  audio-specific freshly flashed behavior on the final image: PipeWire/WirePlumber auto-start at login, default sink/source, UCM
-  fixed ceilings, playback/capture, Sway volume keys, and missing/invalid
-  VPD/cache `safe-defaults` regression on the final image.
-- [ ] **Wired headphone + headset-mic physical validation under PipeWire/UCM:**
-  plug in a wired headset; verify `Headphone Jack`/`Headset Mic Jack` detection
-  switches Speaker → Headphones (`hw:0,4`) and back, DAC1 hardware ceiling 60
-  is applied, low-gain headphone output is audible, headset-mic capture
-  (`hw:0,6`) works, unplug restores internal speaker/DMIC routes, and both
-  playback and capture survive s2idle. (wip87 manual mixers validated; wip88/
-  wip89 skipped — no plug.)
-- [ ] **Bluetooth audio validation:** with a BT headset/speaker, test A2DP
-  playback, HFP/HSP mic capture, profile switching, reconnect, and
-  audio-after-s2idle. `pipewire-audio`/`libspa-0.2-bluetooth` are installed but
-  BT audio profiles are untested; RFCOMM Headset/HFP profiles were previously
-  unconfigured.
-- [ ] **HDMI/DP audio validation:** later with dock/external monitor, verify
-  ANX7625 DP audio playback, hotplug routing, and post-s2idle/replug recovery.
-- [ ] **Speaker protection stress / full-scale validation:** sustained and
-  full-scale music playback at the allowed ceilings; check TAS2563 DSP limiting
-  behavior, distortion and thermal behavior. Only quiet tones/low-gain tests
-  have been done; protection limits are not stress-tested. Decide whether the
-  interim Speaker Digital Volume 160 ceiling can be relaxed/raised only after
-  this passes.
-- [ ] **Headphone safety policy:** RT5682S headphone path has no speaker-
-  protection DSP. Keep the DAC1 Playback Volume 60 software ceiling permanently
-  unless a separately validated hardware/software protection approach exists;
-  document the production limit and test it at the ceiling.
-- [ ] **Volume-safety hardening / release decision:** decide and implement (or
-  explicitly accept/document) a global software-volume clamp for PipeWire
-  clients requesting >100% (Sway keys cap at 1.0, but arbitrary clients can
-  request more), and address raw ALSA mixer bypass: UCM fixed ceilings only
-  apply on the UCM path, while direct `amixer`/ALSA writes can raise hardware
-  volumes beyond Speaker 160 / DAC1 60. Also decide the final status of the
-  interim hardware ceilings before production.
-- [ ] **Physical media-key validation:** test actual keyboard volume-up,
-  volume-down, mute and mic-mute keys, and map/validate play/pause/next/
-  previous media keys if desired. Sway `wpctl` bindings are configured and
-  validated only at command/config level; no physical keypress/media-key test.
-- [ ] **Real desktop-app / music playback coverage:** test real desktop
-  players/browser video/audio, common codecs, 44.1/48 kHz and stereo/multichannel
-  layouts, device switching and suspend/resume pause behavior. So far only CLI
-  WAV-tone tests via `pw-play`/`aplay`/`paplay` + `parec` have been done; no
-  desktop apps/login manager exists yet.
-- [ ] **Repeated suspend/resume + sustained audio soak:** multi-cycle and
-  multi-hour playback/capture across repeated s2idle cycles and reboots, checking
-  no route/gain snap to 0 dB, no PipeWire/WirePlumber failure, no DSP/calibration
-  loss. Only single-cycle post-resume validation has been done.
-- [ ] **Record production audio sign-off:** after all gates above (or explicit
-  waivers) are closed, update docs/hashes and mark audio production-ready.
+- [x] **Autonomous audio validation on reflashed Arch image `cd3816a6`
+  (2026-12-28):** boot 0 failed units, `per-unit-vpd` source/cache,
+  `safe-defaults` regressions (missing VPD/cache, invalid/corrupt cache),
+  PipeWire/WirePlumber auto-start, CLI/desktop playback+capture
+  (`pw-play`/`aplay`/`paplay`/`mpv`/`ffplay`/GStreamer), 44.1/48 kHz and
+  stereo/4ch, RTC s2idle cycles (`success=7 fail=0` total across tests) with
+  state preserved, sustained ~4.5 min quiet loop. Findings documented: >100%
+  client volume accepted; raw ALSA bypass exists; `navi-audio-init` mid-session
+  rerun leaves UCM disabled until WirePlumber restart (boot order OK).
+- [x] **ChromeOS parity config extracted read-only and adopted:** ROOT-A
+  `/etc/cras/navi/sof-mt8196_tas2563_5682.card_settings` (Speaker explicit
+  table, Headphone simple step 0.70 dB/%, max 0 dB) and ChromeOS UCM mic gains
+  copied to our UCM; live user tested speakers/headphones; browser playback
+  confirmed on internal speakers, wired headphones, and Bluetooth.
+- [x] **Wired headset physical validation:** jack detect/profile switching
+  (`HiFi (Headphones, Headset, Mic)`), headphone beeps, headset-mic speech
+  capture, s2idle with headset plugged (`success` increments, VCP warnings 0),
+  unplug restore, quiet speaker beep/DMIC. Logs
+  `arch-navi/logs/audio-validation-20261228/`.
+- [ ] **Headset-mic re-test with new gains:** plug wired headset and speak;
+  verify `CBJ Boost Volume 28` (+30 dB) and `STO1 ADC 24,24` do not clip and
+  check levels. (Old CBJ 0 was 42 dB quieter.)
+- [x] **Physical media keys:** Volume up/down, sink mute/unmute, mic mute
+  verified via PipeWire monitor; never >1.00; hardware ceilings unchanged.
+  Bluetooth AVRCP earbud-button input (uinput) pending new image
+  (`CONFIG_INPUT_UINPUT=y`); monitor/next/prev optional.
+- [x] **Speaker protection stress test (PASS, cautious run 2026-12-28):**
+  ~84 s full-scale at max ceiling (`Speaker Digital Volume 231`, software
+  ramp 0.35→1.00 then 100 Hz 16 s, 1 kHz 26 s, pink noise 26 s). Max SoC
+  thermal ≤39 °C; `Speaker Digital Volume` stayed 231; no TAS/TASDEV/I2C/ASoC
+  errors; 0 failed units; clean post-stress 660 Hz DMIC capture. Caveats: no
+  exposed TAS die-temp/fault telemetry; battery current not logged (script
+  attribute typo); `tas2563_cal_0x*.bin` absent → DSP default calibration;
+  short duration, not a prolonged thermal soak. Details
+  `arch-navi/logs/audio-stress-20261228/RESULTS.md`.
+- [x] **Bluetooth A2DP validation:** Soundcore Life A3i paired/connected;
+  AAC playback (`pw-play` rc=0) before/after reconnect; disconnect→reconnect
+  restored card/sink/default/profile; RTC s2idle with BT connected preserved
+  card/sink/profile and post-resume playback (`success=2 fail=0`, same boot,
+  PIDs unchanged). User browser playback via Bluetooth previously confirmed.
+- [x] **Bluetooth HFP/HSP root cause found + temporary proof:** stock kernel
+  had `CONFIG_BT_RFCOMM=m` with no module tree; BlueZ logged
+  `socket(STREAM, RFCOMM): Protocol not supported`; PipeWire profiles had no
+  `headset-head-unit`. Temporary diagnostic `rfcomm.ko` loaded on live device
+  immediately exposed mSBC + CVSD profiles; profile switch worked; HFP capture
+  non-silent; HFP playback rc=0. ALSA/BlueZ/PipeWire stack ready; only config
+  was missing.
+- [ ] **Permanent Bluetooth HFP/HSP validation on new image `9ca0e2fa...`:**
+  new image has `CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` built in
+  (no module tree; 102 Navi built-ins). After reflash: confirm no RFCOMM error
+  / `/dev/uinput` present; connect earbuds, switch to `headset-head-unit`
+  (mSBC), record user speech for mic level/quality/clipping, test HFP
+  playback, switch back to A2DP, then reconnect + post-s2idle with HFP/card
+  preserved.
+- [ ] **HDMI/DP audio validation (ANX7625):** DP-1 currently disconnected;
+  needs dock/external monitor. Verify playback, hotplug routing, and
+  post-s2idle/replug recovery.
+- [ ] **Volume-safety hardening / release decision:** decide whether to enforce
+  a global PipeWire software-volume cap for >100% clients and address raw ALSA
+  bypass (direct `amixer`/ALSA writes can exceed UCM ceilings). User prefers no
+  extra services; explicitly accept/document residual risk if no clamp.
+  Fixed hardware ceilings: Speaker 231 (-6 dB), DAC1 127 (0 dB).
+- [ ] **Repeated suspend/resume + sustained audio soak / final production
+  sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
+  and repeated s2idle audio soak; record final sign-off after remaining gates.
+- [ ] **Final-image full-flash validation:** reflash `9ca0e2fa...` and verify
+  audio-specific boot/login/VPD/UCM/HFP behavior on the new image.
 
 ## Completed / known limitations (do not re-open)
 
@@ -467,21 +488,13 @@ signed off yet.
 - Cold-boot flash kpart for DTB changes; kexec ignores `--dtb` and `-c` hangs
   without `CONFIG_PROC_KCORE`. Never write internal `sda`/`nvme*`; verify
   USB rootfs device via `rootpart` label.
-- Right USB-C1 native DP intentionally disabled; audio boot service + PipeWire/
-  WirePlumber UCM stack are now integrated with fixed hardware ceilings and
-  Sway `wpctl` volume keys capped at 100% (wip89 live-tested, wip88 full-flash
-  validated; wip93 full-flash validated for boot/VPD/media/camera/EC/s2idle,
-  audio playback gates deferred). Headphone/headset physical and BT audio
-  remain untested, and all remaining audio validation/hardening is deferred
-  under **Audio production-release gates (deferred — do not start now)** above.
-  Media acceleration is validated on fresh wip93 (JPEG/H.264 enc/dec, H.265
-  dec; HEVC enc open; VCP suspend timeout fixed by #28, image rebuild pending). Camera UVC, raw
-  fingerprint MCU, EC ALS and raw EC 80% charge sustainer verified on fresh
-  wip93 (fingerprint enrolment and EC RGB IIO open; battery control integration
-  pending). Debian Sway login via `greetd`/`navi-sway-session` validated; Arch
-  KDE Plasma + plasmalogin image hardware-validated 2026-12-27; post-resume
-  lockscreen password confirmed; no full
-  desktop/login manager/Xwayland yet. Keep ChromeOS recovery USB; do not modify
-  firmware/SPI/GBB/VPD.
+- Right USB-C1 native DP intentionally disabled. Audio stack uses
+  ChromeOS-parity UCM ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28,
+  STO1 24), stock PipeWire cubic curve, no extra service; outputs muted/off at
+  boot and safe `safe-defaults` fallback when VPD/cache missing. Physical
+  headset, media keys, speaker stress and BT A2DP/HFP-diagnostic validation are
+  done; final-image HFP/HSP, headset-mic re-test, DP audio, volume-safety policy
+  and production sign-off remain open (see above). Keep ChromeOS recovery USB;
+  do not modify firmware/SPI/GBB/VPD.
 - Historical logs and superseded image hashes are retained in `work/logs-*`
   and `work/archive/`; do not treat them as current state.

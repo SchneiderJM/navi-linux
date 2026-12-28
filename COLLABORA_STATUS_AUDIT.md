@@ -10,9 +10,12 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (27 C/header/Makefile/Kconfig + 4 DTS) = **28 logical commits** on local
   branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint
   DT), clean at `4e4275742122`; full diff sha256 `c0d6cfe84e50b4d...`; see
-  `KERNEL_PATCHES.md`. Latest Arch image `cd3816a6...` built 2026-12-28 with
-  #28, awaiting reflash; previous `c8381f47...` archived/validated. Commit #28
-  fixes VCP suspend status register offsets (experimental #55 warning-free).
+  `KERNEL_PATCHES.md`. Latest Arch image `9ca0e2fa...` built 2026-12-28 with
+  kernel build #57/#28 plus config-only `CONFIG_BT_RFCOMM=y` /
+  `CONFIG_INPUT_UINPUT=y` (102 built-ins), awaiting reflash; previous
+  `cd3816a6...` (reflashed, audio/BT validated) archived under
+  `work/archive/navi-arch-cd3816a6/`; `c8381f47...` archived/validated.
+  Commit #28 fixes VCP suspend status register offsets (warning-free).
 - **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
   battery service 78/82/media tools/VCP rootfs firmware + desktop login; logs
   `work/logs-wip95-fullflash-validation/`; manifest `work/builds/wip95/`).
@@ -58,12 +61,22 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   applied by `navi-audio-init.service` together with safe muted boot defaults,
   with `navi-audio-status` reporting `per-unit-vpd` vs `safe-defaults`
   (no new codec/AFE driver code; only a machine-driver cleanup commit).
-  wip89 adds PipeWire/WirePlumber + Navi UCM2 profile (Speaker 4ch, Headphones,
-  DMIC, headset mic) with fixed conservative hardware ceilings (Speaker 160,
-  DAC1 60), software volume default 0.40, Sway `wpctl` volume/mute keys capped
-  at 100%; live-tested 660 Hz/4 kHz speaker+DMIC, `aplay`/`paplay`, s2idle,
-  reboot auto-start. Headphone/headset physical retest with PipeWire and BT
-  audio profiles still open (unplugged). wip90–wip91 add MT8196 JPEG/video
+  Arch image uses PipeWire 1.6.12/WirePlumber 0.5.21 + Navi UCM2 with
+  ChromeOS-parity ceilings (Speaker Digital Volume 231 / -6 dB, DAC1 127 /
+  0 dB, CBJ Boost 28 / +30 dB, STO1 ADC 24,24; stock PipeWire cubic curve,
+  software default 0.40, no extra service; user tested 25% acceptable).
+  2026-12-28 validation on reflashed `cd3816a6...`: autonomous playback/
+  capture, safe-defaults fallbacks, s2idle audio, wired headphone/headset-mic
+  physical + s2idle + unplug restore, media keys, browser playback, ChromeOS
+  config extraction read-only, speaker protection stress PASS (~84 s
+  full-scale at max; ≤39 °C SoC; no TAS/I2C errors; caveats: no TAS fault
+  telemetry, default DSP calibration, short run). Bluetooth A2DP AAC
+  playback/reconnect/post-s2idle PASS; HFP/HSP blocked on old image by missing
+  `CONFIG_BT_RFCOMM` (`=m`, no module tree), proven with temporary `rfcomm.ko`
+  (mSBC/CVSD profiles, capture/playback work); permanent `CONFIG_BT_RFCOMM=y`
+  + `CONFIG_INPUT_UINPUT=y` in new image `9ca0e2fa...` awaiting reflash.
+  Pending: final-image HFP/HSP speech test, headset-mic re-test with CBJ 28,
+  dock/DP audio, volume-safety policy and production sign-off. wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP
   idle release fixes s2idle and cached query stops repeat timeouts. Open:
   HEVC hardware encode fails (`cores=0 dpb=0`; do not use), VCP suspend timeout

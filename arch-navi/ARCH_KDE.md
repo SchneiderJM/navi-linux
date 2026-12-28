@@ -1,39 +1,50 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
 Status: **latest image built and offline-verified 2026-12-28 (sha256
-`cd3816a6...`)** with kernel #56 / 28-commit branch including the #28 VCP
-suspend/resume register-offset fix. **Awaiting reflash/hardware validation.**
-The previous cleanup rebuild (`c8381f47...`, kernel #53) was hardware-validated
+`9ca0e2fa...`)** with kernel build #57 / 28-commit branch including the #28
+VCP suspend/resume register-offset fix plus config-only
+`CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in symbols).
+**Awaiting reflash/hardware validation.** It includes the ChromeOS-parity audio
+UCM ceilings and stock PipeWire curve. The previous image `cd3816a6...`
+(kernel build #56/#28) was reflashed by the user and used for the 2026-12-28
+audio/BT validation; it is archived under `work/archive/navi-arch-cd3816a6/`.
+The earlier cleanup rebuild (`c8381f47...`, kernel #53) was hardware-validated
 2026-12-27 (FUSE/CUSE/overlayfs built-in + modules-load masks, 0 failed system
 units, `/dev/fuse`, portal `fuse.portal` mount, Plasma Wayland + Xwayland,
-`navi-smoke` FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; it is archived
-under `work/archive/navi-arch-c8381f47/`. The prior `3a4ba671...` build
-validated first boot/Plasma/Xwayland/camera/JPEG/VCP/network/audio defaults/
-grow-rootfs/idle s2idle. Debian wip95 remains the known-good Debian fallback in
-the parent `work/` tree.
+`navi-smoke` FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; archived under
+`work/archive/navi-arch-c8381f47/`. The prior `3a4ba671...` build validated
+first boot/Plasma/Xwayland/camera/JPEG/VCP/network/audio defaults/grow-rootfs/
+idle s2idle. Debian wip95 remains the known-good Debian fallback in the parent
+`work/` tree.
 
 ## Artifacts (current build)
 
 Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
-  `arch-navi/arch-rootfs/navi-arch-kde.img` — see manifest (`IMAGE_SHA256`);
-  current: 5,555,355,136 B, sha256
-  `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`
+  `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,555,355,136 B, sha256
+  `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `f852c0715f6856194797f084e6a106958d2bbe1c00ed18557ce494837b0a0f56`
+  sha256 `a5e909bf68190a8b3b53c779e9258015224fe5889467566b4d9c84b2f908e878`
   (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `6b90cd67c3e4c8fec2420b79a8e4b81d182ab6a58368adb8532f6700bafdbce0`
-  (20,451,328 B; kernel #56 / #28 VCP fix + Arch cmdline + debug initrd)
+  `0ac0c7bb12a7b4288a3f4c99898197ff82a7738a478659b3fd4f475ce345c607`
+  (20,471,808 B; kernel build #57 / #28 VCP fix + `BT_RFCOMM=y`/`INPUT_UINPUT=y`
+  config + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `356134fc53aee4f04bf865c124aafe163bf15c24bb126b455be8e5bf364f8676`
+  `3f53dbd9104918e61193aa904a1ee9f64daf54e61b9138a38353f7473b1140ac`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
+- Kernel `arch-navi/boot/Image-wip95` sha256
+  `9bd77f55ecffc32d0848f4476dce1b0456d82b985cf6878902242ea989ae82f1`
+  (kernel build #57, 28 commits; dtbs unchanged from #28 build)
 - Manifest/checksums: `navi-arch-manifest.env`,
   `navi-arch-kde.img.sha256`, `navi-arch-rootfs.btrfs.sha256`
 - Rootfs package manifests: `arch-navi/arch-rootfs/packages.txt` (exact
   versions), `packages-explicit.txt`; cached tarball
   `arch-navi/arch-rootfs/cache/ArchLinuxARM-aarch64-latest.tar.gz` + `.sha256`.
+- Previous image archive: `work/archive/navi-arch-cd3816a6/` (kernel build
+  #56, manifest/hashes/image/kpart/bootpart/Image). Older archive:
+  `work/archive/navi-arch-c8381f47/`.
 
 ## Build / rebuild (self-contained, no parent `work/` dependency)
 
@@ -72,11 +83,13 @@ them depthcharge reports "no valid image found").
 **Kernel modules policy:** `kernel.config-wip95` has `CONFIG_MODULES=y` with
 ~1,080 `=m` symbols, but the Arch image ships no module tree. All
 Navi-required drivers are asserted `=y` by
-`arch-navi/tools/check-navi-config.sh` (**100 symbols**, including the cleanup
-`CONFIG_FUSE_FS=y`, `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y`). If any required
-driver becomes modular or an out-of-tree module is needed, build/install
-modules and extend the initramfs before use; do not silently rely on
-`modprobe`.
+`arch-navi/tools/check-navi-config.sh` (**102 symbols**, including the cleanup
+`CONFIG_FUSE_FS=y`, `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y` and the 2026-12-28
+BT/audio enablements `CONFIG_BT_RFCOMM=y`, `CONFIG_INPUT_UINPUT=y`; these were
+`=m` with no module tree, which blocked Bluetooth HFP/HSP and BlueZ AVRCP
+`uinput`). `CONFIG_MODULES=y` remains set but no module tree ships; if a
+required driver becomes modular, build it in or install/extend initramfs; do
+not silently rely on `modprobe`.
 
 ## What is installed
 
@@ -94,8 +107,9 @@ modules and extend the initramfs before use; do not silently rely on
   grows the 4.4 GiB btrfs rootfs to the post-flash USB partition size at boot.
 - Canonical Navi overlay `arch-navi/overlay/files/`:
   - audio VPD/safe-default boot service + status + Python ALSA helper, UCM2
-    Navi profile + `conf.d` symlinks (Speaker Digital Volume ceiling 160,
-    DAC1 ceiling 60)
+    Navi profile + `conf.d` symlinks (ChromeOS-parity ceilings: Speaker Digital
+    Volume 231 / -6 dB, DAC1 127 / 0 dB, CBJ Boost 28 / +30 dB, STO1 ADC 24;
+    stock PipeWire cubic curve, no extra service)
   - battery charge-limit service (`ec_charge.py`, default 78/82)
   - rootfs grow service, logind lid/suspend settings
     (`HandleLidSwitch=suspend`, docked ignore, 5 s holdoff), journald 100M cap
@@ -161,7 +175,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
 - Kernel config changes (no kernel source patch): `CONFIG_FUSE_FS=y`,
   `CONFIG_CUSE=y`, `CONFIG_OVERLAY_FS=y` (were `=m` with no module tree; this
   is why `/dev/fuse` was absent and `xdg-document-portal` failed). Rebuilt
-  wip95 `Image-wip95`/kpart; config assertion now requires 100 built-ins.
+  wip95 `Image-wip95`/kpart; config assertion now requires 102 built-ins.
 - Canonical overlay masks Arch package modules-load drop-ins that request
   absent modules: `/etc/modules-load.d/{bluez.conf,i2c-tools.conf,ddcutil.conf}`
   are symlinks to `/dev/null` (`crypto_user`, `i2c-dev`; `i2c-dev` is already
@@ -188,9 +202,10 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   `Filesystems sync: 0.549 seconds` (vs 61 s under old flash I/O storm),
   `LockedHint=yes` on resume, 0 failed system/user units, WiFi reconnected,
   xdg-document-portal still active with fuse.portal mount, VCP running,
-  audio guardrails unchanged (Speaker 160 / DAC1 0), and post-resume camera
+  audio guardrails at that time unchanged (Speaker 160 / DAC1 0; superseded
+  2026-12-28 by 231/127), and post-resume camera
   capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
-  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (now included in latest image cd3816a6; reflash pending).
+  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (validated warning-free on cd3816a6; also included in latest image 9ca0e2fa).
   Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
   `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG
@@ -210,12 +225,69 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
   known TAS/VCP benign messages; audio production-release gates remain deferred.
 
+## Audio / Bluetooth validation 2026-12-28 (image `cd3816a6`; fixes carried in `9ca0e2fa`)
+
+- **Current audio policy:** ChromeOS ROOT-A audio config extracted read-only:
+  `/etc/cras/navi/sof-mt8196_tas2563_5682.card_settings` gives Speaker max
+  -6 dB (raw 231) and Headphone simple-step 0.70 dB/% max 0 dB (raw DAC1 127);
+  ChromeOS UCM sets `CBJ Boost Volume 28` (+30 dB) and `STO1 ADC Capture 24`.
+  Our UCM adopts these ceilings; software default volume 0.40, stock PipeWire
+  cubic curve with **no helper service** (user preference). 25% headphone
+  tested/acceptable to user; speaker loudness confirmed much better.
+- **Autonomous quiet validation** (`arch-navi/logs/audio-validation-20261228/`,
+  `work/audio-validation-20261228/RESULTS.md`): boot 0 failed units, VPD
+  per-unit/cache + safe-defaults regressions, CLI/desktop playback+capture
+  (`pw-play`/`aplay`/`paplay`/`mpv`/`ffplay`/GStreamer), sample rates/channels,
+  RTC s2idle cycles (`success` preserved, VCP warnings 0), ~4.5 min quiet loop.
+  Findings: arbitrary clients can set software volume >100%; raw ALSA bypass
+  exists; re-running `navi-audio-init` mid-session leaves UCM disabled until
+  WirePlumber restart (boot order OK).
+- **Physical wired validation:** headphone/jack/profile switch, headphone
+  playback, headset-mic speech capture, s2idle with headset plugged, unplug
+  restore, physical media keys (volume/mute/mic-mute); browser playback user
+  confirmed on internal speakers, wired headphones, and Bluetooth.
+  **Pending:** headset-mic re-test with new `CBJ Boost Volume 28`/`STO1 24`.
+- **Speaker protection stress test PASS (2026-12-28)** — logs
+  `arch-navi/logs/audio-stress-20261228/RESULTS.md`, `stress-run.txt`,
+  `post-stress-state.txt`; host capture/test script in
+  `work/audio-stress-20261228/`. ~84 s at max approved ceiling (Speaker 231,
+  software ramp 0.35→1.00 then 100 Hz full-scale 16 s, 1 kHz 26 s, pink noise
+  26 s); max SoC thermal ≤39 °C; Speaker Digital Volume stayed 231; all
+  `pw-play` rc=0; no TAS/TASDEV/I2C/ASoC errors or kernel faults; 0 failed
+  units; post-stress 660 Hz DMIC capture clean (6,000–7,000× floor, no
+  clipping). Caveats: no direct TAS per-amp die-temp/fault telemetry exposed;
+  battery current monitoring script typo (not captured); optional
+  `tas2563_cal_0x*.bin` absent → DSP default calibration; short run, not long
+  thermal soak.
+- **Bluetooth A2DP PASS:** Soundcore Life A3i AAC playback before/after
+  reconnect; disconnect/reconnect restored card/sink/profile/default; RTC
+  s2idle with BT connected preserved card/sink/profile/PIDs and post-resume
+  playback (`success=2 fail=0`). Logs `bt-a2dp-reconnect.txt`, `bt-s2idle.txt`.
+- **Bluetooth HFP/HSP root cause + temporary proof:** stock image had
+  `CONFIG_BT_RFCOMM=m` with no module tree, so BlueZ logged
+  `socket(STREAM, RFCOMM): Protocol not supported` and no
+  `headset-head-unit` profile/source appeared. PipeWire already ships native
+  HFP backend + CVSD/mSBC/L-C3 codec plugins. Temporary diagnostic
+  `rfcomm.ko` loaded on live device exposed `headset-head-unit` (mSBC) and
+  CVSD profiles; switch worked (16 kHz mono sink + 48 kHz float source), HFP
+  capture non-silent (peak 0.187/RMS 0.0053), HFP playback rc=0. Logs
+  `bt-hfp-profiles.txt`, `bt-hfp-test.txt`.
+  **Permanent fix in new image `9ca0e2fa...`:** `CONFIG_BT_RFCOMM=y` and
+  `CONFIG_INPUT_UINPUT=y` built-in (no module tree; 102 built-ins; also fixes
+  BlueZ AVRCP `uinput` failure). **Pending after reflash:** real speech sample
+  / mic quality / no clipping, HFP playback, A2DP↔HFP switching, reconnect and
+  post-s2idle with HFP preserved.
+- **Pending:** dock/DP ANX7625 audio (DP-1 disconnected), volume-safety policy
+  (>100% clients/raw ALSA bypass; user prefers no extra services; document
+  accepted risk if left), optional long stress/s2idle soak, production
+  audio sign-off.
+
 ## Validation status / hardware validation 2026-12-27
 
 Offline preflight passes: artifact hashes/sizes, btrfs check, kpart vboot
 verify, bootpart e2fsck, image embedded payload hashes, ChromeOS GPT vboot
 attributes, firmware sync across canonical/initrd/rootfs, kernel config
-assertions and 27-commit tree/patch sync, rootfs chroot service/config checks,
+assertions and 28-commit tree/patch sync, rootfs chroot service/config checks,
 docs checks.
 
 **Hardware validation passed 2026-12-27** (logs in
@@ -231,8 +303,9 @@ docs checks.
 - Xwayland verified (`DISPLAY=:0 xdpyinfo` → X.Org 26.1, 1920×1200).
 - Audio: `navi-audio-init` `mode=per-unit-vpd`, `source=chromeos-vpd`, cache
   created; PipeWire default sink internal speakers at software volume 0.40,
-  default source internal mic; hardware guardrails Speaker Digital Volume 160
-  / DAC1 0 (no playback performed; audio gates remain deferred).
+  default source internal mic; hardware guardrails at that time Speaker
+  Digital Volume 160 / DAC1 0 (no playback performed then; superseded by
+  2026-12-28 audio validation and ceilings 231/127).
 - Battery service active: EC `mode=0 lower=78 upper=82`, battery reporting
   works; camera UVC 1280×720 MJPEG capture works (87 KB valid JPEG); VCP
   running; JPEG hardware encode GStreamer smoke passed; `/dev/cros_fp` and

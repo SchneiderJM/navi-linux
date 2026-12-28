@@ -1,12 +1,11 @@
 # Navi (Lenovo Chromebook 14 Plus, MT8196) Linux bring-up
 
 Scope: current-state reference for the Navi (Google Navi SKU5, MediaTek
-MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; the active
-next-phase **Arch Linux ARM + KDE Plasma** workspace is `arch-navi/` (cleanup
-rebuild hardware-validated 2026-12-27; logs in
-`arch-navi/logs/arch-cleanup-validation/`). Historical journals
-are archived under `work/archive/`; Debian checkpoint/pruning summary is
-`CHECKPOINT.md`; Arch details are in `arch-navi/ARCH_KDE.md`.
+MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; active
+workspace is the self-contained **Arch Linux ARM + KDE Plasma** image under
+`arch-navi/`. Historical journals are archived under `work/archive/`; Debian
+checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
+`arch-navi/ARCH_KDE.md`.
 
 ## Status at a glance (2026-12-28)
 
@@ -15,13 +14,14 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   `4e4275742122` on baseline `origin/wip/mtk/mtk-staging` `f767ef494187`, kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
   `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
-  Commit #28 fixes VCP suspend/resume status register offsets (tested in
-  experimental kernel #55; VCP timeout warnings gone); existing images were
-  built from parent `2536fc4603c5` and need a rebuild for #28. Patch series:
+  Commit #28 fixes VCP suspend/resume status register offsets (no VCP timeout
+  warnings since boot). **Config-only update 2026-12-28 (no source diff):**
+  `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
+  tree; enables BT HFP/HSP RFCOMM channel and BlueZ AVRCP uinput). Patch series:
   `work/patch-series-audio_bringup/` and
   `arch-navi/kernel/patch-series-audio_bringup/` (28 patches); upstream
   classification/tracking: `arch-navi/kernel/UPSTREAM_STATUS.md`.
-  Config assertion: `arch-navi/tools/check-navi-config.sh` (100 Navi-required
+  Config assertion: `arch-navi/tools/check-navi-config.sh` (**102** Navi-required
   symbols built-in `=y`; no module tree is shipped).
 - **Latest full-flash-validated Debian image: wip95** (2026-12-26;
   `work/navi-debian-wip95.img` sha256
@@ -38,58 +38,76 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   wip88 (VPD audio service + speaker/DMIC; logs
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
-- **Arch Linux ARM + KDE Plasma image (latest built 2026-12-28, kernel #56
-  incl. #28 VCP fix; offline preflight passed; awaiting reflash validation):**
+- **Arch Linux ARM + KDE Plasma image (latest built 2026-12-28, kernel build
+  #57 / 28 commits; offline preflight passed; awaiting reflash validation):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`,
-  manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`, details/credentials
-  `arch-navi/ARCH_KDE.md`. Previous validated `c8381f47...` (kernel #53,
-  validated 2026-12-27/28) is archived under `work/archive/navi-arch-c8381f47/`.
-  Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
-  plasmalogin, NetworkManager only (networkd disabled), PipeWire, canonical
+  `9ca0e2fa93072554fcc19db712bc1d578a5ee619f766b94657283fd45a06862b`
+  (5,555,355,136 B); rootfs
+  `a5e909bf68190a8b3b53c779e9258015224fe5889467566b4d9c84b2f908e878`;
+  kpart `0ac0c7bb12a7b4288a3f4c99898197ff82a7738a478659b3fd4f475ce345c607`;
+  bootpart `3f53dbd9104918e61193aa904a1ee9f64daf54e61b9138a38353f7473b1140ac`;
+  kernel `arch-navi/boot/Image-wip95` sha256
+  `9bd77f55ecffc32d0848f4476dce1b0456d82b985cf6878902242ea989ae82f1`;
+  manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`. Previous image
+  `cd3816a6...` (kernel build #56/#28) was reflashed/used for audio validation
+  and is archived under `work/archive/navi-arch-cd3816a6/`; earlier validated
+  `c8381f47...` (kernel #53) archived under
+  `work/archive/navi-arch-c8381f47/`.
+  Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE plasmalogin, NetworkManager
+  only (networkd disabled), PipeWire 1.6.12/WirePlumber 0.5.21, canonical
   overlay (`arch-navi/overlay/`), audio VPD/UCM + battery services, btrfs
   auto-grow (`btrfs-progs` + `navi-grow-rootfs.service`), logind/journald
   configs, safe `navi-smoke`, `build-arch-image.sh` /
-  `bootstrap-arch-rootfs.sh` / `preflight-arch.sh`. Hardware validation
-  2026-12-27: Plasma Wayland login + Xwayland, grow-rootfs (28.1 GiB), WiFi/SSH,
-  camera/JPEG HW encode/VCP, audio safety defaults (no playback), battery
-  78/82, automatic idle s2idle `success=1 fail=0`; logs
-  `arch-navi/logs/arch-first-boot-validation/` (validated build `3a4ba671...`).
-  Previous cleanup rebuild `c8381f47...` (kernel #53) validated 2026-12-27/28
-  FUSE/CUSE/overlayfs, portal mount, modules-load clean, 0 failed units,
-  navi-smoke pass, SanDisk I/O <1% + RTC suspend/resume; archived. Latest
-  `cd3816a6...` keeps those changes + VCP #28 and adds audio validation target.
-  Remaining: Discover UI no-backend log, DRM vblank/pam_lastlog2 follow-ups;
-  UVC node numbering varies by probe order (`v4l2-ctl --list-devices`).
+  `bootstrap-arch-rootfs.sh` / `preflight-arch.sh`. Includes ChromeOS-parity
+  UCM ceilings (Speaker Digital Volume 231 / -6 dB, DAC1 127 / 0 dB, CBJ Boost
+  28, STO1 ADC 24,24; stock PipeWire cubic curve, no extra service; software
+  default 0.40) and built-in BT RFCOMM/UINPUT.
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
-  WirePlumber + Navi UCM2 with interim hardware ceilings Speaker Digital
-  Volume 160 / DAC1 60 and software default 0.40/Sway cap 1.0. Audio
-  production-release gates were **selectively un-deferred 2026-12-28**: safe
-  autonomous subset after reflash with `cd3816a6...`; physical headset/BT/DP,
-  physical media keys, speaker stress/full-scale and final policy/sign-off
-  wait until user is available. Safety ceilings stay in force; see
-  `REMAINING_WORK.md` → *Audio production-release gates*.
+  WirePlumber + Navi UCM2. ChromeOS audio config extracted read-only from
+  ROOT-A and adopted (Speaker max -6 dB, headphone max 0 dB, mic gains +30 dB
+  CBJ / STO1 24). User tested speakers/headphones and accepted stock PipeWire
+  curve at max ceilings (25% reasonable; no extra volume-curve service).
+  Validated on reflashed `cd3816a6...`: autonomous playback/capture,
+  safe-defaults fallbacks, s2idle audio, sustained quiet loop, wired
+  headphones/headset-mic physical, s2idle with headset, unplug restore,
+  physical media keys, browser playback on speakers/headphones/BT, ChromeOS
+  parity live values. **Speaker protection stress PASS** (cautious ~84 s
+  full-scale at max ceiling; max SoC 39 °C; no TAS/I2C/kernel errors; clean
+  post-stress capture; caveats: no direct TAS fault/thermal telemetry, default
+  DSP calibration because optional `tas2563_cal_*.bin` absent, battery current
+  not logged, short run). **Bluetooth:** A2DP AAC playback/reconnect/post-s2idle
+  PASS; HFP/HSP blocked on old image by missing RFCOMM, proven with temporary
+  `rfcomm.ko` (mSBC+CVSD profiles, HFP capture/playback work) and permanently
+  enabled in new image awaiting reflash. Pending: HFP/HSP speech + final-image
+  check, headset-mic re-test with CBJ 28, DP/dock audio, final volume-safety
+  clamp/sign-off. Logs `arch-navi/logs/audio-validation-20261228/`,
+  `arch-navi/logs/audio-stress-20261228/`, `work/audio-validation-20261228/`,
+  `work/audio-stress-20261228/`.
 - **MT8196 media acceleration:** JPEG HW enc/dec, H.264 HW enc/dec, H.265 HW
   dec validated; VCP firmware `mediatek/mt8196/vcp.img` in initrd/rootfs; VCP
   feature-release + cached query fixes keep s2idle working
   (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
   use), VP9/AV1/GStreamer MM21 conversion coverage. VCP suspend timeout fixed
-  by #28 (in latest image cd3816a6). Logs `work/logs-wip90-media/`.
+  by #28 (included in latest image `9ca0e2fa...`). Logs
+  `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
-  swap between boots — identify by device name/caps); SKU5 DT enables fingerprint MCU
-  (`/dev/cros_fp` raw chardev; **raw-only by decision**, no enrolment stack);
-  EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB left unexposed by
-  decision (raw via `/dev/cros_ec`); EC charge-control userspace service
-  default 78/82 validated (`BATTERY_CHARGE_LIMIT.md`; no standard sysfs).
+  swap between boots — identify by device name/caps); SKU5 DT enables
+  fingerprint MCU (`/dev/cros_fp` raw chardev; **raw-only by decision**, no
+  enrolment stack); EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB
+  left unexposed by decision (raw via `/dev/cros_ec`); EC charge-control
+  userspace service default 78/82 validated (`BATTERY_CHARGE_LIMIT.md`; no
+  standard sysfs).
 - **Suspend/power:** real s2idle, lid close/open, RTC/keyboard/PMIC wake;
-  lower-power GPUEB/MFG workaround, USB-btrfs suspend-prep latency and internal
-  UFS migration remain open (UFS migration is the next structural milestone;
-  keep recovery USB, no SPI/GBB/VPD/firmware changes).
-- **Desktop:** Debian wip95 uses greetd+tuigreet → Sway+foot+Xwayland;
-  Arch image uses KDE plasmalogin + Plasma Wayland/KWin (built, untested).
+  audio/headset/BT s2idle validated; lower-power GPUEB/MFG workaround, USB-btrfs
+  suspend-prep latency and internal UFS migration remain open (UFS migration is
+  the next structural milestone; keep recovery USB, no SPI/GBB/VPD/firmware
+  changes).
+- **Desktop:** Debian wip95 uses greetd+tuigreet → Sway+foot+Xwayland; Arch
+  image uses KDE plasmalogin + Plasma Wayland/KWin (running on device; user
+  logged in), Chrome/Chromium/browser playback and desktop audio tested.
 
 ## Hardware / scope
 
@@ -109,10 +127,12 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   `tas2563_cal_0x4c..4f.bin` files are absent in both our rootfs and ChromeOS
   ROOT-A; instead `navi-audio-init.service` applies the factory per-unit
   calibration read from `/sys/firmware/vpd/ro/dsm_calib_*` and selects the
-  normal DSP program/config/profile 0 at boot. Boot now starts muted/off via
-  safe defaults; manually unmuting still requires conservative gains.
-  `navi-audio-status` reports `mode=per-unit-vpd` (exit 0) or `safe-defaults`
-  (exit 10) with source/package hash/reason.
+  normal DSP program/config/profile 0 at boot. Boot starts muted/off via safe
+  defaults; approved UCM ceilings are Speaker Digital Volume 231 (-6 dB),
+  DAC1 127 (0 dB), CBJ Boost 28 (+30 dB), STO1 ADC 24,24, with stock PipeWire
+  cubic volume and software default 0.40. `navi-audio-status` reports
+  `mode=per-unit-vpd` (exit 0) or `safe-defaults` (exit 10) with source/package
+  hash/reason.
 - Camera/fingerprint/EC hardware: internal USB UVC camera `30c9:00fa` on
   `xhci-mtk`; fingerprint MCU on `spi5` (`cros_ec_fp`, pio12 IRQ/pio26 reset/
   pio27 boot0, pp3300_fp; Nuvoton NPCX99FP, Elan sensor); EC light sensors
@@ -266,8 +286,9 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   PipeWire/WirePlumber + Navi UCM2 profile are installed: default sink/source,
   software volume/mute via Sway `wpctl` keys capped at 100%, hardware ceilings
   fixed by UCM; `aplay`, `paplay`, `pw-play`, `parec` tested. Headphone/headset
-  physical UCM paths await a plugged headset; BT audio profiles untested; all
-  remaining audio production-release gates are deferred — do not start now.
+  physical UCM paths were unplugged then; BT audio profiles untested at that
+  point (see 2026-12-28 audio/BT validation in status at a glance and
+  `REMAINING_WORK.md` for remaining gates).
   Rootfs is on USB btrfs and auto-grows to fill the USB stick; rootfs
   provisioning is baked into the base image and **from-scratch full-disk flash
   of wip84 and wip88 is validated** (wip88 cold boot + generic first-boot VPD
@@ -414,7 +435,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 - wip89: audio userspace integration on generic refreshed base (historical): PipeWire
   1.4.2/WirePlumber 0.5.8 (trixie `pipewire-audio`), PulseAudio removed/masked,
   Navi UCM2 profile (Speaker 4ch, Headphones, DMIC, headset mic) with fixed
-  conservative hardware ceilings (Speaker 160 / DAC1 60), software volume
+  conservative hardware ceilings at that time (Speaker 160 / DAC1 60;
+  superseded by 2026-12-28 231/127), software volume
   default 0.40, Sway `wpctl` volume/mute keys capped at 100%; `sway --validate`,
   `pw-play`/parec 660 Hz & 4 kHz speaker/DMIC tests (both sides), `aplay`/
   `paplay`, volume/mute semantics, s2idle resume and reboot auto-start validated
