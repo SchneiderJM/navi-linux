@@ -5,10 +5,11 @@ project keeps the validated Debian wip95 checkpoint/fallback. The prior Arch
 image (`3a4ba671...`) was **hardware-booted/validated 2026-12-27** (Plasma
 Wayland login + Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety
 defaults, battery service, automatic idle s2idle `success=1 fail=0`). Current
-cleanup rebuild (`c8381f47...`) adds built-in FUSE/CUSE/overlayfs + modules-load
-masks and was **reflash-validated 2026-12-27 (kernel #53)**; on SanDisk
-3.2Gen1 flash (2026-12-28) I/O pressure is <1% and RTC-wake suspend/resume
-passed (`success=1 fail=0`, sync 0.549s, lockscreen on resume). Logs in
+cleanup rebuild (`c8381f47...`) was **reflash-validated 2026-12-27 (kernel
+#53)** and SanDisk-validated 2026-12-28 (I/O <1%, RTC suspend/resume
+`success=1 fail=0`, sync 0.549s, lockscreen on resume); it is archived under
+`work/archive/navi-arch-c8381f47/`. **Latest image `cd3816a6...`** (2026-12-28,
+kernel #56/#28 VCP fix, preflight passed) awaits reflash validation. Logs in
 `logs/arch-cleanup-validation/`.
 
 ## Layout
@@ -17,9 +18,10 @@ passed (`success=1 fail=0`, sync 0.549s, lockscreen on resume). Logs in
   parent worktree gitdir link) of branch `audio_bringup` at `4e4275742122`
   (28 logical commits on baseline `f767ef494187`, clean;
   kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
-  offsets). Existing validated Arch cleanup image (`c8381f47...`, kernel #53)
-  was built from parent `2536fc4603c5`; rebuild to carry #28. Config and build
-  metadata: `kernel/kernel.config-wip95`, `kernel/wip95-build/`.
+  offsets). Latest Arch image `cd3816a6...` (kernel #56) includes #28; previous
+  validated image `c8381f47...` (kernel #53) is archived and built from parent
+  `2536fc4603c5`. Config and build metadata: `kernel/kernel.config-wip95`,
+  `kernel/wip95-build/`.
 - `kernel/patch-series-audio_bringup/` — 28 patches + README (content matches
   branch; trailing git-version signature ignored by checker).
 - `kernel/UPSTREAM_STATUS.md` — per-commit upstream classification/tracking

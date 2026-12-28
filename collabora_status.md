@@ -7,7 +7,8 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > commits; **Debian wip95 full-flash validated 2026-12-26**; **Arch ARM + KDE
 > Plasma image built/offline-verified and hardware-validated 2026-12-27;
 > cleanup rebuild `c8381f47...` reflash-validated 2026-12-27 (FUSE/portal/
-> modules-load cleanup confirmed)**):
+> modules-load cleanup confirmed); latest image `cd3816a6...` built 2026-12-28
+> with kernel #56/#28, awaiting reflash validation**):
 > 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
@@ -21,7 +22,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > RGB IIO and standard Linux charge-threshold sysfs are not implemented by
 > decision (battery sustainer works via userspace boot service 78/82).
 > Navi is `s2idle`-only; production suspend/lid/RTC soak validated. Audio
-> production-release gates remain explicitly deferred — do not start.
+> production-release gates selectively un-deferred 2026-12-28: safe
+> autonomous subset after reflash, physical/safety/sign-off with user; keep
+> conservative ceilings.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
 | -                 | ------------- | ----------------- | -------------- | ------------- |

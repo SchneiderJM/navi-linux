@@ -38,11 +38,14 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   wip88 (VPD audio service + speaker/DMIC; logs
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
-- **Arch Linux ARM + KDE Plasma image (built 2026-12-27, offline preflight
-  passed, hardware-booted/validated 2026-12-27):** `arch-navi/arch-rootfs/navi-arch-kde.img`
-  sha256 `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`,
+- **Arch Linux ARM + KDE Plasma image (latest built 2026-12-28, kernel #56
+  incl. #28 VCP fix; offline preflight passed; awaiting reflash validation):**
+  `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+  `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`,
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`, details/credentials
-  `arch-navi/ARCH_KDE.md`. Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
+  `arch-navi/ARCH_KDE.md`. Previous validated `c8381f47...` (kernel #53,
+  validated 2026-12-27/28) is archived under `work/archive/navi-arch-c8381f47/`.
+  Includes Plasma 6.8.4/Gear 26.08 + Firefox, KDE
   plasmalogin, NetworkManager only (networkd disabled), PipeWire, canonical
   overlay (`arch-navi/overlay/`), audio VPD/UCM + battery services, btrfs
   auto-grow (`btrfs-progs` + `navi-grow-rootfs.service`), logind/journald
@@ -52,26 +55,28 @@ are archived under `work/archive/`; Debian checkpoint/pruning summary is
   camera/JPEG HW encode/VCP, audio safety defaults (no playback), battery
   78/82, automatic idle s2idle `success=1 fail=0`; logs
   `arch-navi/logs/arch-first-boot-validation/` (validated build `3a4ba671...`).
-  Cleanup rebuild `c8381f47...` adds FUSE/CUSE/overlayfs built-in +
-  modules-load masks and was reflashed/validated 2026-12-27 (kernel #53):
-  `/dev/fuse` present, xdg-document-portal active + `/run/user/1000/doc`
-  fuse.portal mount, modules-load clean, 0 failed units, navi-smoke pass;
-  see `arch-navi/ARCH_KDE.md`. Remaining: Discover UI no-backend log,
-  DRM vblank/pam_lastlog2 follow-ups; UVC node numbering varies by probe
-  order (identify via `v4l2-ctl --list-devices`).
+  Previous cleanup rebuild `c8381f47...` (kernel #53) validated 2026-12-27/28
+  FUSE/CUSE/overlayfs, portal mount, modules-load clean, 0 failed units,
+  navi-smoke pass, SanDisk I/O <1% + RTC suspend/resume; archived. Latest
+  `cd3816a6...` keeps those changes + VCP #28 and adds audio validation target.
+  Remaining: Discover UI no-backend log, DRM vblank/pam_lastlog2 follow-ups;
+  UVC node numbering varies by probe order (`v4l2-ctl --list-devices`).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
   WirePlumber + Navi UCM2 with interim hardware ceilings Speaker Digital
-  Volume 160 / DAC1 60 and software default 0.40/Sway cap 1.0. **All remaining
-  audio validation/hardening is explicitly deferred — do not start now:** see
+  Volume 160 / DAC1 60 and software default 0.40/Sway cap 1.0. Audio
+  production-release gates were **selectively un-deferred 2026-12-28**: safe
+  autonomous subset after reflash with `cd3816a6...`; physical headset/BT/DP,
+  physical media keys, speaker stress/full-scale and final policy/sign-off
+  wait until user is available. Safety ceilings stay in force; see
   `REMAINING_WORK.md` → *Audio production-release gates*.
 - **MT8196 media acceleration:** JPEG HW enc/dec, H.264 HW enc/dec, H.265 HW
   dec validated; VCP firmware `mediatek/mt8196/vcp.img` in initrd/rootfs; VCP
   feature-release + cached query fixes keep s2idle working
   (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
-  use), VCP suspend logs non-fatal timeout warning, VP9/AV1/GStreamer MM21
-  conversion coverage. Logs `work/logs-wip90-media/`.
+  use), VP9/AV1/GStreamer MM21 conversion coverage. VCP suspend timeout fixed
+  by #28 (in latest image cd3816a6). Logs `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
   swap between boots — identify by device name/caps); SKU5 DT enables fingerprint MCU

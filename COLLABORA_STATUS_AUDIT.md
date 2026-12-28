@@ -10,9 +10,9 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (27 C/header/Makefile/Kconfig + 4 DTS) = **28 logical commits** on local
   branch `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP + 1 fingerprint
   DT), clean at `4e4275742122`; full diff sha256 `c0d6cfe84e50b4d...`; see
-  `KERNEL_PATCHES.md`. Existing images remain built from parent `2536fc4603c5`.
-  Commit #28 fixes VCP suspend status register offsets (experimental #55
-  warning-free).
+  `KERNEL_PATCHES.md`. Latest Arch image `cd3816a6...` built 2026-12-28 with
+  #28, awaiting reflash; previous `c8381f47...` archived/validated. Commit #28
+  fixes VCP suspend status register offsets (experimental #55 warning-free).
 - **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
   battery service 78/82/media tools/VCP rootfs firmware + desktop login; logs
   `work/logs-wip95-fullflash-validation/`; manifest `work/builds/wip95/`).

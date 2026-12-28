@@ -64,10 +64,11 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **wip95** (`work/builds/wip95/`, built from 27-commit
-  parent `2536fc4603c5` / kernel #53 as Arch cleanup; #28 VCP register-offset
-  fix is source-tested in experimental kernel #55 and awaits next image
-  rebuild; same kernel as wip93 for media/audio; refreshed rootfs base adds battery service 78/82, media tools, VCP
+- Current image build: **Arch image `cd3816a6...`** built 2026-12-28 with
+  kernel #56 / commit #28 VCP fix, preflight passed, awaiting reflash; Debian
+  **wip95** remains the validated fallback built from 27-commit parent
+  `2536fc4603c5` / old diff `5f815cb9...` (same kernel as wip93 for media/
+  audio; refreshed rootfs base adds battery service 78/82, media tools, VCP
   rootfs firmware, and greetd/tuigreet/Xwayland desktop login; **full-flash
   validated 2026-12-26**; logs `work/logs-wip95-fullflash-validation/`; wip94
   superseded before flashing). Previous wip93

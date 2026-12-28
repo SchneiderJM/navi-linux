@@ -14,9 +14,12 @@ under `arch-navi/`.
   `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
   Commit #28 (`remoteproc: mediatek: vcp: fix suspend/resume status register
   offsets`) eliminates the VCP suspend/core-stop timeout warnings; hardware
-  tested in experimental kernel #55 (no VCP timeout warnings). Existing Arch
-  cleanup image `c8381f47...` / kernel #53 and Debian wip95 remain built from
-  parent 27-commit `2536fc4603c5`; the next image rebuild carries #28.
+  tested in experimental kernel #55 (no VCP timeout warnings). Latest Arch
+  image `cd3816a6...` built 2026-12-28 contains #28 (Image `42ae89ef...`,
+  preflight passed) and awaits reflash validation; previous validated Arch
+  cleanup image `c8381f47...` / kernel #53 (and Debian wip95) remain built from
+  parent 27-commit `2536fc4603c5` and are archived under
+  `work/archive/navi-arch-c8381f47/`.
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/` (now a
   standalone clone, no parent worktree dependency). Config assertion
   `arch-navi/tools/check-navi-config.sh` passes (100 Navi-required built-ins).
@@ -30,12 +33,15 @@ under `arch-navi/`.
   Validated: 0 failed units, VPD `chromeos-vpd` + cache/first/second boot,
   battery 78/82 hold, greetd/tuigreet → Sway+foot+Xwayland, media/camera/FP/EC,
   s2idle `success=1 fail=0`.
-- Arch Linux ARM + KDE Plasma image: `arch-navi/arch-rootfs/navi-arch-kde.img`
-  sha256 `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
-  (5,555,355,136 B); manifest
-  `arch-navi/arch-rootfs/navi-arch-manifest.env`; full build/flash/preflight
-  commands in `arch-navi/ARCH_KDE.md`; **hardware-booted/validated
-  2026-12-27**: Plasma Wayland login + Xwayland, grow-rootfs, WiFi/SSH,
+- Arch Linux ARM + KDE Plasma image: **latest built 2026-12-28**,
+  `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+  `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`
+  (5,555,355,136 B, kernel #56 incl. #28 VCP fix; preflight passed; **reflash
+  validation pending**); manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`;
+  full build/flash/preflight commands in `arch-navi/ARCH_KDE.md`. Previous
+  validated image `c8381f47...` (5,555,355,136 B, kernel #53; archived) was
+  **hardware-booted/validated 2026-12-27**: Plasma Wayland login + Xwayland,
+  grow-rootfs, WiFi/SSH,
   camera/JPEG/VCP, audio safety defaults, battery service, automatic idle
   s2idle `success=1 fail=0`; logs
   `arch-navi/logs/arch-first-boot-validation/` (validated build

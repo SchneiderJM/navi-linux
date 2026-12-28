@@ -1,6 +1,6 @@
 # Navi handoff — next session
 
-Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains parent build).
+Date: 2026-12-28 (kernel #28 VCP fix; latest Arch image cd3816a6 built, awaiting reflash; audio safe-subset validation un-deferred).
 
 ## Current truth
 
@@ -9,9 +9,11 @@ Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains par
   `7.3.0-rc5-next-20260928+`; diff sha256
   `c0d6cfe84e50b4d585789c2e7b803cd22857f1ff0f7704c23e4362b2d3e7fbad`.
   Commit #28 fixes VCP suspend/resume status register offsets (source-tested on
-  hardware in experimental #55; no VCP timeout warnings). Existing Arch cleanup
-  image `c8381f47...` / kernel #53 and Debian wip95 were built from parent
-  `2536fc4603c5`; rebuild image to carry #28.
+  hardware in experimental #55; no VCP timeout warnings). Latest Arch image
+  `cd3816a6...` built 2026-12-28 with kernel #56/#28 and preflight passed;
+  awaiting user reflash/validation. Previous validated Arch cleanup image
+  `c8381f47...` / kernel #53 is archived under `work/archive/navi-arch-c8381f47/`;
+  Debian wip95 remains parent `2536fc4603c5`.
   Standalone self-contained git copy at `arch-navi/kernel/linux-mtk-wip/`
   (verified synced). Config assertion: all 100 Navi-required symbols are built-in
   (`arch-navi/tools/check-navi-config.sh`); no module tree is shipped.
@@ -31,11 +33,13 @@ Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains par
     second-boot `source=cache`, battery service 78/82 holding ~80%/0 uA on AC,
     greetd/tuigreet → Sway+foot+Xwayland, camera/media/FP/EC tests, s2idle
     `success=1 fail=0`.
-- **Arch Linux ARM + KDE Plasma image (built 2026-12-26, fixed/refreshed
-  2026-12-27; hardware-booted/validated 2026-12-27):**
+- **Arch Linux ARM + KDE Plasma image (latest built 2026-12-28, kernel #56
+  with #28 VCP fix; preflight passed; awaiting reflash validation):**
   - full image `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-    `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
+    `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`
     (5,555,355,136 B)
+  - previous validated image `c8381f47...` (kernel #53) archived in
+    `work/archive/navi-arch-c8381f47/`
   - manifest `arch-navi/arch-rootfs/navi-arch-manifest.env` (all hashes/sizes)
   - flash/verify/preflight: `arch-navi/tools/flash-navi-arch-image.sh`,
     `verify-navi-arch-usb.sh`, `preflight-arch.sh`
@@ -72,9 +76,10 @@ Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains par
     Discover still logs no-backend at startup (flathub remote present; UI
     verification pending). Known remaining: DRM vblank warning, rare
     pam_lastlog2 SQLite lock, portal registration warning noise.
-- Current device: booted from the Arch cleanup image (`c8381f47...`, kernel
-  #53) on SanDisk 3.2Gen1 flash (113.9 GiB btrfs) at <device-ip>; Debian
-  wip95 fallback remains in `work/`. SanDisk validation 2026-12-28: I/O
+- Current device: user is reflashing the SanDisk 3.2Gen1 flash with the
+  latest Arch image `cd3816a6...` (kernel #56/#28); until then it was booted
+  from cleanup image `c8381f47...` / kernel #53 at <device-ip>. Debian wip95
+  fallback remains in `work/`. SanDisk validation 2026-12-28: I/O
   pressure <1% (vs ~97% old DataTraveler), 0 D-state tasks, RTC-wake
   suspend/resume `success=1 fail=0`, `Filesystems sync: 0.549s`,
   `LockedHint=yes`, post-resume smoke/camera/WiFi/portal/VCP pass; logs
@@ -98,8 +103,12 @@ Date: 2026-12-28 (kernel #28 VCP register-offset fix; Arch image #53 remains par
    (currently raw-only by decision), EC RGB IIO backport (unexposed by
    decision), desktop camera app test, user-changeable battery-limit UI,
    lower-power s2idle/GPUEB, long soak, WiFi regdomain.
-5. **Deferred — do not start:** all audio production-release gates in
-   `REMAINING_WORK.md`.
+5. **Audio validation (selectively un-deferred 2026-12-28):** after reflash
+   with `cd3816a6...`, run the safe autonomous subset of `REMAINING_WORK.md`
+   audio gates (image/software checks, quiet low-gain CLI/desktop playback+
+   capture, repeated s2idle soak, volume-clamp hardening); leave physical
+   headset/BT/DP, physical media keys, speaker stress/full-scale, and final
+   safety policy/sign-off until user is available. Keep safety ceilings.
 
 ## Cautions / constraints
 

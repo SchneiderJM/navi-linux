@@ -1,15 +1,16 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **cleanup rebuild built, offline-verified, and hardware-validated
-2026-12-27 (sha256 `c8381f47...`).** The prior build (`3a4ba671...`) validated
-first boot, KDE Plasma Wayland login, Xwayland, camera/JPEG/VCP, network, audio
-safety defaults, grow-rootfs, automatic idle s2idle, and post-resume lockscreen.
-The cleanup rebuild (FUSE/CUSE/overlayfs built-in + modules-load masks) has now
-been flashed and validated: **kernel #53**, 0 failed system units, `/dev/fuse`
-present, `xdg-document-portal` active with `fuse.portal` mounted at
-`/run/user/1000/doc`, modules-load logs clean, Plasma Wayland + Xwayland,
-`navi-smoke` FAIL=0/WARN=0. Debian wip95 remains the known-good Debian fallback
-in the parent `work/` tree.
+Status: **latest image built and offline-verified 2026-12-28 (sha256
+`cd3816a6...`)** with kernel #56 / 28-commit branch including the #28 VCP
+suspend/resume register-offset fix. **Awaiting reflash/hardware validation.**
+The previous cleanup rebuild (`c8381f47...`, kernel #53) was hardware-validated
+2026-12-27 (FUSE/CUSE/overlayfs built-in + modules-load masks, 0 failed system
+units, `/dev/fuse`, portal `fuse.portal` mount, Plasma Wayland + Xwayland,
+`navi-smoke` FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; it is archived
+under `work/archive/navi-arch-c8381f47/`. The prior `3a4ba671...` build
+validated first boot/Plasma/Xwayland/camera/JPEG/VCP/network/audio defaults/
+grow-rootfs/idle s2idle. Debian wip95 remains the known-good Debian fallback in
+the parent `work/` tree.
 
 ## Artifacts (current build)
 
@@ -18,15 +19,15 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — see manifest (`IMAGE_SHA256`);
   current: 5,555,355,136 B, sha256
-  `c8381f4789a1b34232570fb9cfc1b790b45355963f4167246f03528fb567cfab`
+  `cd3816a68272d84e90e9f24caecb576156a8b87aaa5d9b809f90129d2442d6a3`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `bbfb3599bc88345f77f8ce1b752b11a1ea99b9d638ef69fe085fc05265c3d778`
+  sha256 `f852c0715f6856194797f084e6a106958d2bbe1c00ed18557ce494837b0a0f56`
   (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `e6e46fbb0e3474ad11c8a1eca2e04fb737fa1ab8898973f34d0b7f97fb754701`
-  (wip95 kernel Image + Arch graphical-target cmdline + debug initrd)
+  `6b90cd67c3e4c8fec2420b79a8e4b81d182ab6a58368adb8532f6700bafdbce0`
+  (20,451,328 B; kernel #56 / #28 VCP fix + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `97fa85b5cb1ef4f3b012a2557788be8e41da5f31736cf6f6e0f467b1316c90ce`
+  `356134fc53aee4f04bf865c124aafe163bf15c24bb126b455be8e5bf364f8676`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Manifest/checksums: `navi-arch-manifest.env`,
   `navi-arch-kde.img.sha256`, `navi-arch-rootfs.btrfs.sha256`
@@ -189,7 +190,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   xdg-document-portal still active with fuse.portal mount, VCP running,
   audio guardrails unchanged (Speaker 160 / DAC1 0), and post-resume camera
   capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
-  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (source-tested; next image rebuild carries it).
+  valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28 (now included in latest image cd3816a6; reflash pending).
   Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
   `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG

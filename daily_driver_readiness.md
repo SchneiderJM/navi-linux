@@ -149,10 +149,14 @@ regenerate it with `work/render-daily-driver-readiness.py`.
 | Patch history / reproducibility | Working | 28 logical commits on `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP offset fix + 1 fingerprint DT); standalone git copy `arch-navi/kernel/linux-mtk-wip`; patch series in `work/` and `arch-navi/`; `UPSTREAM_STATUS.md`; `check-kernel.sh` validates tree/config/patch sync; `check-navi-config.sh` asserts 100 Navi built-ins; Debian wip95 validated; Arch build reproducible via `build-arch-image.sh`/`bootstrap-arch-rootfs.sh` with manifest/preflight. Build config also enables UVC/`CROS_EC_CHARDEV` (no git commit). |
 | Documentation accuracy | Working | Active docs audited/refreshed 2026-12-27; old snapshot `work/archive/docs-arch-audit-20261226/`; `arch-navi/tools/check-docs.sh` checks stale terms/sync. |
 
-## Audio production-release gates (deferred — do not start now)
+## Audio production-release gates (selectively un-deferred 2026-12-28)
 
-Explicitly deferred by the user on 2026-12-26; canonical checklist in
-`REMAINING_WORK.md`. No audio follow-up work is active or to be started now.
+Canonical checklist in `REMAINING_WORK.md`. User authorized the safe
+autonomous subset after reflash with `cd3816a6...` (image/software checks,
+quiet low-gain playback/capture, repeated s2idle soak, volume-clamp hardening);
+physical headset/BT/DP, physical media keys, speaker stress/full-scale and
+final safety policy/sign-off wait until user is available. Keep conservative
+ceilings; never raise gains without explicit approval.
 The core stack is working/live-tested, but these remain open before a full
 production release:
 

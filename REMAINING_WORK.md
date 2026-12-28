@@ -8,12 +8,14 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC; audio playback gates remain deferred).
-Previous validated: wip93/wip88 (logs/archives retained). Current device runs
-the **Arch Linux ARM + KDE Plasma cleanup image** (`c8381f47...`, kernel #53,
-reflashed/validated 2026-12-27; logs
-`arch-navi/logs/arch-first-boot-validation/` and
-`arch-navi/logs/arch-cleanup-validation/`); Debian wip95 remains the
-full-flash-validated fallback in `work/`. Details: `arch-navi/ARCH_KDE.md`.
+Previous validated: wip93/wip88 (logs/archives retained). Latest **Arch Linux
+ARM + KDE Plasma image `cd3816a6...`** (kernel #56/#28, built 2026-12-28,
+preflight passed) awaits reflash/hardware validation; previous validated
+cleanup image `c8381f47...` (kernel #53) is archived under
+`work/archive/navi-arch-c8381f47/` and logs
+`arch-navi/logs/arch-first-boot-validation/`, `.../arch-cleanup-validation/`;
+Debian wip95 remains full-flash-validated fallback in `work/`. Details:
+`arch-navi/ARCH_KDE.md`.
 Hashes and artifacts:
 see `NAVI_BRINGUP.md`,
 `work/builds/wip84/`, `work/builds/wip87/`, `work/builds/wip88/`,
@@ -246,13 +248,19 @@ For the full per-feature laptop readiness checklist, see
 - [ ] **MFG workaround:** replace `GENPD_FLAG_ALWAYS_ON` when proper GPUEB
   sleep sequencing lands; remeasure power.
 
-## Audio production-release gates (deferred — do not start now)
+## Audio production-release gates (selectively un-deferred 2026-12-28)
 
-Status: **explicitly deferred by the user on 2026-12-26 — do not start any of
-these now.** Core audio hardware bring-up and the wip89 PipeWire/WirePlumber/
-UCM stack are working in live tests, but these items must be closed (or an
-explicit release decision recorded) before a full production release. Nothing
-in this section is considered complete or signed off.
+Status: **selectively un-deferred by the user on 2026-12-28.** User will
+reflash the latest Arch image (`cd3816a6...`, kernel #56/#28) and the safe
+autonomous subset (image/software checks, quiet low-gain CLI/desktop playback+
+capture, repeated s2idle/audio soak, volume-clamp hardening) will be run
+remotely; physical headset/BT/DP tests, physical media-key presses, speaker
+stress/full-scale validation, final safety-ceiling decisions and production
+sign-off wait until the user is available. **Safety guardrails remain:
+Speaker Digital Volume 160 / DAC1 60 UCM ceilings, software default 0.40,
+never raise hardware gains without explicit user approval; no full-scale/loud
+speaker tests autonomously.** Nothing in this section is considered complete or
+signed off yet.
 
 - [ ] **Full-flash validate the final image containing the audio stack**
   (Debian wip95 / Arch+KDE image): cold-flash boot/VPD cache/s2idle/0-failed
