@@ -37,7 +37,7 @@ patch at the next baseline refresh.
 | 28 | `4e4275742122` | remoteproc: mediatek: vcp: fix suspend/resume status register offsets | upstream candidate | pending; fixes s2idle VCP timeout warnings |
 | 29 | `bdea7e9470d6` | drm/mediatek: keep EXDMA device runtime-resumed while active | upstream candidate | pending; fixes EXDMA LARB runtime PM for hardware cursor layer |
 | 30 | `011883ea9c60` | arm64: dts: mediatek: fix MT8196 Rauru I2S3 off-state bias | upstream DT | pending; pre-existing Rauru R1R0 pull arg bug |
-| 31 | `16946b3ca275` | drm/mediatek: allocate CMDQ slot lazily on CRTC enable | upstream candidate | pending; fixes active CRTCs (external path) falling back to unsynchronized CPU register-update fallback when the display graph has more paths than mutex slots |
+| 31 | `7b069dbfe45c` | drm/mediatek: allocate CMDQ slot lazily on CRTC enable | upstream candidate | pending; fixes active CRTCs (external path) falling back to unsynchronized CPU register-update fallback when the display graph has more paths than mutex slots |
 
 Policy: keep upstream-ready commits first and local-only workarounds last so
 dropping workarounds on a new baseline is simple. Before rebasing, run

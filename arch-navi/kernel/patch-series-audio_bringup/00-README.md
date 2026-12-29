@@ -6,7 +6,7 @@ Authoritative source is the local git branch `audio_bringup` in
 The branch tree is the navi-wip80 source delta plus the audio bring-up commits
 the MT8196 media enablement/fixes, Navi SKU5 fingerprint MCU DT enablement, and the VCP suspend/resume register-offset fix
 (full diff sha256
-`807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`).
+`1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`).
 These files were generated with `git format-patch --no-signature`; apply them
 with `git am` (or use the branch directly). They are documentation/rebase
 units; the git branch is authoritative and the build manifest full diff is
@@ -51,7 +51,7 @@ equivalent upstream fix lands. Temporary workarounds are separate commits.
 | 29 | `bdea7e9470d6` drm/mediatek: keep EXDMA device runtime-resumed while active | `0029-drm-mediatek-keep-EXDMA-device-runtime-resumed-while.patch` | drivers/gpu/drm/mediatek/mtk_disp_exdma.c | Runtime-resume each EXDMA layer device in clk_enable and release in clk_disable so its SMI LARB supplier stays active while the CRTC is active; fixes hardware-cursor corruption/SMMU faults when an external monitor sharing a LARB is unplugged; drop when upstream manages EXDMA layer runtime PM |
 
 | 30 | `011883ea9c60` arm64: dts: mediatek: fix MT8196 Rauru I2S3 off-state bias | `0030-arm64-dts-mediatek-fix-MT8196-Rauru-I2S3-off-state-bi.patch` | arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi | Pre-existing Rauru base DT bug: GPIO226/227/229 are PUPD/R1R0 pins, bare `bias-pull-down` passes invalid generic arg 1 -> I2S3 off-state transition fails -22 and pins stay active after playback; use explicit `MTK_PUPD_SET_R1R0_10` with DT comment; drop when upstream Rauru DT/pinctrl handles this |
-| 31 | `16946b3ca275` drm/mediatek: allocate CMDQ slot lazily on CRTC enable | `0031-drm-mediatek-allocate-CMDQ-slot-lazily-on-CRTC-enabl.patch` | drivers/gpu/drm/mediatek/mtk_crtc.c | Allocate CMDQ channel/stream-done event only when a CRTC is first enabled, so inactive output paths do not consume all mutex slots and active external CRTCs do not fall back to CPU register updates (fixes external hardware-cursor cursor-plane mid-scan corruption); drop when upstream allocates per-active-stream CMDQ resources or only creates CRTCs for active outputs |
+| 31 | `7b069dbfe45c` drm/mediatek: allocate CMDQ slot lazily on CRTC enable | `0031-drm-mediatek-allocate-CMDQ-slot-lazily-on-CRTC-enabl.patch` | drivers/gpu/drm/mediatek/mtk_crtc.c | Allocate CMDQ channel/stream-done event only when a CRTC is first enabled, so inactive output paths do not consume all mutex slots and active external CRTCs do not fall back to CPU register updates (fixes external hardware-cursor cursor-plane mid-scan corruption); drop when upstream allocates per-active-stream CMDQ resources or only creates CRTCs for active outputs |
 
 ## Verification
 
@@ -60,7 +60,7 @@ From the baseline commit in a clean worktree:
 ```sh
 git -C linux-mtk-wip am work/patch-series-audio_bringup/*.patch
 git -C linux-mtk-wip diff f767ef494187f094c484e73756e1e54b49d86a6d..HEAD | sha256sum
-# expected 807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751
+# expected 1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564
 ```
 
 ## Future workflow

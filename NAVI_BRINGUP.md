@@ -11,10 +11,10 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
   `arch-navi/kernel/linux-mtk-wip/`) — **31 logical commits** clean at
-  `16946b3ca275212d5105cf0634bd8fbdf3776908` on baseline
+  `7b069dbfe45c6f61ff85f08cb940c35177d8286d` on baseline
   `origin/wip/mtk/mtk-staging` `f767ef494187`, kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`.
+  `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`.
   Commit #28 fixes VCP suspend/resume status register offsets (no VCP timeout
   warnings since boot); commit #29 keeps each EXDMA layer device
   runtime-resumed while active so shared SMI LARBs stay powered (fixes
@@ -50,16 +50,16 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
 - **Arch Linux ARM + KDE Plasma image (latest built 2026-12-29, kernel build
-  #59 Image rebuilt / 31 commits incl. DTB #30 + #31; offline preflight passed;
+  #60 Image rebuilt / 31 commits incl. DTB #30 + #31; offline preflight passed;
   current image bakes DP audio overlay + DTB #30 + Vulkan + #31 lazy CMDQ):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `ac944bf237aa70e05019987f22dc5ca67ad2abe48166fc488eaefabcc53e7e43`
+  `91607fc7821c05977c35e82f9c9155288a9a67388839c1993f7e384c62a3069f`
   (5,563,743,744 B); rootfs
-  `8952b488761cd492b75d1eec1116ba50901f353e371bfbad55a615ceab83610d`;
-  kpart `4d55fa7ccef63a12acc2a6fa345c960205696d2599ab174eafdb629e9d336b9f`;
-  bootpart `3c9e066b47297f83aae0543fc95f8868de26cb0cc2f14888fc9208a066e5352a`;
+  `9a060ef80ee946ef4744a64e10cf93efd4281108e569e4b1ceae0cc7d1dcfbe1`;
+  kpart `d767dbe5dff66f6b8b0a7cd838c9f3496f89906ceff13c5649c6bb5cb233306b`;
+  bootpart `cbebe36f698722b04a7f59f92ef631edad28293c6e49272f09f160cede714a18`;
   kernel `arch-navi/boot/Image-wip95` sha256
-  `3c7609b71fb9aa30082bfdb2c525150255498e910db87e689bfba78445ea3151`;
+  `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`;
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`. Previous image
   `83ef5209...` (kernel build #58, 30 commits) booted cleanly 2026-12-29:
   0 failed units, #30 pinctrl boot warning absent, Vulkan `vulkaninfo` reports
@@ -76,13 +76,13 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   (DP audio overlay before DTB #30) archived under
   `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio + DTB #30,
   before Vulkan bake) archived under `work/archive/navi-arch-95227762/`. The
-  current `ac944bf2...` rebuild (2026-12-29) bakes the validated UCM HDMI +
+  current `91607fc7...` rebuild (2026-12-29) bakes the validated UCM HDMI +
   WirePlumber `S24_32LE` overlay changes, DTB commit #30 (I2S3 off-state bias
-  fix), #31 lazy CMDQ slot allocation (Image rebuilt, kernel build #59), and
+  fix), #31 lazy CMDQ slot allocation (Image rebuilt, kernel build #60), and
   `vulkan-panfrost` + `vulkan-mesa-implicit-layers` (ICD rootfs present);
   preflight passed, reflash pending. #30 boot warning absence and Vulkan
   enumerate were confirmed on `83ef5209...`; post-playback #30 check, `vkcube`,
-  and #31 external hardware-cursor fix await `ac944bf2...` reflash.
+  and #31 external hardware-cursor fix await `91607fc7...` reflash.
   Logs `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Earlier image `9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan
@@ -100,11 +100,11 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   28, STO1 ADC 24,24; stock PipeWire cubic curve, no extra service; software
   default 0.40) and built-in BT RFCOMM/UINPUT. Audio/BT/Vulkan validation
   below was collected on `9ca0e2fa...` with the same rootfs/audio/BT config;
-  the current `ac944bf2...` rebuild adds the validated DP/ANX7625 audio UCM +
+  the current `91607fc7...` rebuild adds the validated DP/ANX7625 audio UCM +
   WirePlumber overlay changes, DTB #30, and baked `vulkan-panfrost` +
-  `vulkan-mesa-implicit-layers` (baked in #58 build; current #59 Image adds #31). Display/DP
+  `vulkan-mesa-implicit-layers` (baked in #58 build; current #60 Image adds #31). Display/DP
   audio was live-validated on `e33431b0...`; Vulkan packages were live-tested
-  on `9ca0e2fa...` and are now baked into current image `ac944bf2...` (runtime
+  on `9ca0e2fa...` and are now baked into current image `91607fc7...` (runtime
   enumerate/cube check pending reflash).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
@@ -114,7 +114,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   CBJ / STO1 24). User tested speakers/headphones and accepted stock PipeWire
   curve at max ceilings (25% reasonable; no extra volume-curve service).
   Validated on reflashed `cd3816a6...` and `9ca0e2fa...` (previous images;
-  same rootfs/audio/BT config carried in current `ac944bf2...`): autonomous
+  same rootfs/audio/BT config carried in current `91607fc7...`): autonomous
   playback/capture,
   safe-defaults fallbacks, s2idle audio, sustained quiet loop, wired
   headphones/headset-mic physical, s2idle with headset, unplug restore,
@@ -133,7 +133,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   (card defaults to A2DP after resume). Vulkan live-tested on `9ca0e2fa...`:
   installed `vulkan-panfrost`, `vulkaninfo` sees Mali-G925/PanVK and `vkcube`
   rc=0; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
-  1:26.3.3-1 are now baked into current image `ac944bf2...` (ICD
+  1:26.3.3-1 are now baked into current image `91607fc7...` (ICD
   `/usr/share/vulkan/icd.d/panfrost_icd.json`; runtime verify pending reflash).
   Volume-safety policy accepted as-is
   2026-12-28 (no clamp service; raw ALSA/over-100% residual documented).
@@ -142,8 +142,8 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   quiet cue rc=0 (`width 24`, no ASoC errors), audible confirmation on the
   monitor's 3.5 mm audio jack, physical unplug/replug re-enumerated the sink
   and cue played, RTC s2idle `success=2 fail=0` with post-resume playback
-  rc=0; overlay changes baked into current `ac944bf2...` image. DT #30 fixes
-  the pre-existing pinctrl I2S3 off-state bias (compiled into `ac944bf2...`;
+  rc=0; overlay changes baked into current `91607fc7...` image. DT #30 fixes
+  the pre-existing pinctrl I2S3 off-state bias (compiled into `91607fc7...`;
   runtime confirmation after playback awaits reflash). Remaining: optional
   longer soak, final audio sign-off. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
@@ -156,7 +156,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   feature-release + cached query fixes keep s2idle working
   (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
   use), VP9/AV1/GStreamer MM21 conversion coverage. VCP suspend timeout fixed
-  by #28 (included in current image `ac944bf2...` / kernel builds #57/#58). Logs
+  by #28 (included in current image `91607fc7...` / kernel builds #57/#58). Logs
   `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
@@ -254,7 +254,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   2 audio + 3 media + 1 VCP + 1 fingerprint DT + 1 EXDMA runtime PM;
   **33 files** = 29 C/header/Makefile/Kconfig + 4 DTS); full diff
   `work/builds/wip95/kernel-source.patch` sha256
-  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`;
+  `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`;
   generated patches `work/patch-series-audio_bringup/` (30).
   Earlier 21-commit `navi-wip80` baseline: `work/builds/wip80/kernel-source.patch`,
   `work/patch-series-wip80/`. Full inventory/upstream checks:
@@ -532,7 +532,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   external-monitor unplug hardware-cursor corruption root-caused and fixed by
   commit #29; DP audio validated audible/unplug-replug/post-s2idle and baked;
   DTB #30 Rauru I2S3 off-state bias fix (pre-existing base DT bug) and baked
-  Vulkan packages in final image `ac944bf2...` (2026-12-29).
+  Vulkan packages in final image `91607fc7...` (2026-12-29).
 - wip92–wip93: camera/fingerprint/EC bring-up: enabled built-in UVC and
   cros_ec chardev; UVC camera `/dev/video5` at that boot (node can renumber) live capture (1280x720 MJPG / 640x480
   YUYV) validated; SKU5 fingerprint MCU DT enabled (commit #27) -> `/dev/cros_fp`

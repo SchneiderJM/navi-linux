@@ -528,7 +528,7 @@ index b55c325e3460..5824b7ea65d5 100644
  			compatible = "mediatek,mt8196-lvts-mcu";
  			reg = <0 0x0c230000 0 0x1000>;
 diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
-index d70656333889..c8ba67144e9b 100644
+index d70656333889..500080132d9b 100644
 --- a/drivers/gpu/drm/mediatek/mtk_crtc.c
 +++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
 @@ -11,6 +11,7 @@
@@ -578,7 +578,7 @@ index d70656333889..c8ba67144e9b 100644
  	for (i = 0; i < mtk_crtc->num_conn_routes; i++) {
  		const struct mtk_drm_route *conn_route = &mtk_crtc->conn_routes[i];
  		struct mtk_ddp_comp *comp;
-@@ -990,6 +990,72 @@ void mtk_crtc_async_update(struct drm_crtc *crtc, struct drm_plane *plane,
+@@ -990,6 +990,73 @@ void mtk_crtc_async_update(struct drm_crtc *crtc, struct drm_plane *plane,
  	mtk_crtc_update_config(mtk_crtc, false);
  }
  
@@ -629,15 +629,16 @@ index d70656333889..c8ba67144e9b 100644
 +			continue;
 +		}
 +
++		mtk_crtc->cmdq_client.chan = chan;
 +		ret = cmdq_pkt_create(&mtk_crtc->cmdq_client,
 +				      &mtk_crtc->cmdq_handle,
 +				      PAGE_SIZE);
 +		if (ret) {
++			mtk_crtc->cmdq_client.chan = NULL;
 +			mbox_free_channel(chan);
 +			continue;
 +		}
 +
-+		mtk_crtc->cmdq_client.chan = chan;
 +		mtk_crtc->cmdq_event = event;
 +		init_waitqueue_head(&mtk_crtc->cb_blocking_queue);
 +		return;
@@ -651,7 +652,7 @@ index d70656333889..c8ba67144e9b 100644
  static void mtk_crtc_atomic_enable(struct drm_crtc *crtc,
  				   struct drm_atomic_commit *state)
  {
-@@ -1001,6 +1067,10 @@ static void mtk_crtc_atomic_enable(struct drm_crtc *crtc,
+@@ -1001,6 +1068,10 @@ static void mtk_crtc_atomic_enable(struct drm_crtc *crtc,
  
  	drm_dbg_driver(dev, "%s %d\n", __func__, crtc->base.id);
  
@@ -662,7 +663,7 @@ index d70656333889..c8ba67144e9b 100644
  	ret = pm_runtime_resume_and_get(priv->mmsys_dev);
  	if (ret)
  		dev_warn(dev->dev, "Could not enable MMSYS device!\n");
-@@ -1055,8 +1125,12 @@ static void mtk_crtc_atomic_disable(struct drm_crtc *crtc,
+@@ -1055,8 +1126,12 @@ static void mtk_crtc_atomic_disable(struct drm_crtc *crtc,
  				   mtk_crtc->cmdq_vblank_cnt == 0,
  				   msecs_to_jiffies(500));
  #endif
@@ -677,7 +678,7 @@ index d70656333889..c8ba67144e9b 100644
  
  	drm_crtc_vblank_off(crtc);
  	mtk_crtc_ddp_hw_fini(mtk_crtc);
-@@ -1556,6 +1630,7 @@ int mtk_crtc_create(struct drm_device *drm_dev,
+@@ -1556,6 +1631,7 @@ int mtk_crtc_create(struct drm_device *drm_dev,
  
  	mtk_crtc->ddp_comp_nr = output_path_len;
  	mtk_crtc->mmsys_dev = priv->mmsys_dev;
@@ -685,7 +686,7 @@ index d70656333889..c8ba67144e9b 100644
  
  	/*
  	 * Reusing path_len to initialize the structure in the next loop to
-@@ -1742,47 +1817,6 @@ int mtk_crtc_create(struct drm_device *drm_dev,
+@@ -1742,47 +1818,6 @@ int mtk_crtc_create(struct drm_device *drm_dev,
  	mutex_init(&mtk_crtc->hw_lock);
  	spin_lock_init(&mtk_crtc->config_lock);
  

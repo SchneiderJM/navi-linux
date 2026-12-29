@@ -18,7 +18,7 @@ duplicating detail.
 ## Current state (2026-12-29)
 
 - **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **31 commits**
-  `16946b3ca275` on baseline `f767ef494187`; diff sha256 `807f4a96...`.
+  `7b069dbfe45c` on baseline `f767ef494187`; diff sha256 `1ad055d6...`.
   #28 fixes VCP suspend register offsets; #29 keeps EXDMA layer devices
   runtime-resumed for shared SMI LARBs (fixes external-monitor unplug
   hardware-cursor corruption/SMMU faults); #30 fixes a pre-existing Rauru base
@@ -31,8 +31,8 @@ duplicating detail.
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `ac944bf237aa70e05019987f22dc5ca67ad2abe48166fc488eaefabcc53e7e43`
-  (kernel build #59 Image rebuilt / 31 commits; other artifact hashes in
+  `91607fc7821c05977c35e82f9c9155288a9a67388839c1993f7e384c62a3069f`
+  (kernel build #60 Image rebuilt / 31 commits; other artifact hashes in
   `CHECKPOINT.md`). Built 2026-12-29 from the validated overlay; **bakes
   DP/ANX7625 audio** (UCM HDMI + WirePlumber `S24_32LE` rule) + **Vulkan**
   (`vulkan-panfrost` 1:26.3.3-1, `vulkan-mesa-implicit-layers` 1:26.3.3-1,
@@ -52,7 +52,8 @@ duplicating detail.
 - **Previous images:** `e33431b0...` (kernel build #58/#29; display #29 + live
   DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
   `83ef5209...` (kernel #58/30 commits; #30 + Vulkan) archived under
-  `work/archive/navi-arch-83ef5209/`;
+  `work/archive/navi-arch-83ef5209/`; superseded #31 build `ac944bf2...`
+  archived under `work/archive/navi-arch-ac944bf2/`;
   `20d71ad5...` (DP audio overlay before DTB #30) archived under
   `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio + DTB #30 before
   Vulkan bake) archived under `work/archive/navi-arch-95227762/`;
@@ -62,9 +63,11 @@ duplicating detail.
   pending reflash).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
-  User is reflashing `ac944bf2...`; previous device state was running
+  User is reflashing `91607fc7...`; previous device state was running
   `83ef5209...` (booted to Plasma Wayland/KWin with external monitor connected).
-  Use monitor 3.5 mm audio jack for DP audio audible checks.
+  First #31 build `ac944bf2...` was flashed and black-screened (NULL
+  `client->chan` in `cmdq_pkt_create()`); fixed in amended #31 and rebuilt as
+  `91607fc7...`. Use monitor 3.5 mm audio jack for DP audio audible checks.
 - **Debian fallback:** `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`),
   full-flash validated 2026-12-26.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
@@ -88,18 +91,18 @@ duplicating detail.
    (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
    unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
    with post-resume cue rc=0. Overlay changes are baked into current
-   `ac944bf2...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
+   `91607fc7...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
    (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
-   compiled into `ac944bf2...`; runtime confirmation (no `Invalid pull
+   compiled into `91607fc7...`; runtime confirmation (no `Invalid pull
    argument`/`POST_PMD` warning) awaits reflash. Logs
    `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Reflash current image `ac944bf2...`** to persist baked DP audio overlay +
+2. **Reflash current image `91607fc7...`** to persist baked DP audio overlay +
    DTB #30 + Vulkan packages + #31 CMDQ fix; verify external-monitor hardware
    cursor with no bottom band/cursor stretch, no pinctrl `Invalid pull
    argument` warning after playback, `HDMI Jack`/sink/cue on monitor audio jack,
    and `vulkaninfo --summary`/`vkcube --c 180` (ICD present). #30 boot warning
    absence and Vulkan enumerate were already confirmed on `83ef5209...`.
-3. **Optional audio/BT re-validation + soak:** current `ac944bf2...` carries
+3. **Optional audio/BT re-validation + soak:** current `91607fc7...` carries
    the same audio/BT config but Bluetooth pairing resets on reflash;
    re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
    s2idle soak remain optional; final audio sign-off after optional soak/Vulkan

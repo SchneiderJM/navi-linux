@@ -9,7 +9,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > validation and is archived; validation live on `e33431b0...` (archived);
 > `83ef5209...` booted 2026-12-29 (Vulkan enumerate + #30 boot warning check
 > passed) and is archived; intermediate `20d71ad5...` and `95227762...`
-> archived; **latest image `ac944bf2...` built 2026-12-29 with kernel build
+> archived; **latest image `91607fc7...` built 2026-12-29 with kernel build
 > #59 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) + config-only
 > `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP audio
 > overlay + DTB #30 + Vulkan packages, reflash pending**): 27 working,
@@ -26,14 +26,14 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > BT/HFP s2idle, wired headset mic clean). Vulkan live-tested on `9ca0e2fa...`:
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
 > packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` now baked into
-> current `ac944bf2...` (runtime check pending reflash).
+> current `91607fc7...` (runtime check pending reflash).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor
 > plug/unplug clean. External hardware-cursor bottom-band/right-stretch artifact
 > on `83ef5209...` root-caused to external CRTC-4 lacking a CMDQ slot (CPU
 > fallback writes) and fixed by #31 lazy CMDQ slot allocation; runtime
-> validation pending `ac944bf2...` reflash. JPEG/H.264/H.265 media validated;
+> validation pending `91607fc7...` reflash. JPEG/H.264/H.265 media validated;
 > HEVC encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
 > status-register timeout fixed by #28 (included current #59). Camera UVC and
 > raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
@@ -45,7 +45,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > (UCM HDMI + WirePlumber S24_32LE rule; HDMI Jack/sink on, cue rc=0 width 24
 > no ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
 > re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
-> current `ac944bf2...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
+> current `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
 > image (runtime confirmation pending reflash). Pending audio gates: optional
 > longer soak; runtime Vulkan check after reflash.
 

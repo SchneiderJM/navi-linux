@@ -50,12 +50,12 @@ appears.
   `7.3.0-rc5-next-20260928+`.
 - Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **31 logical
   commits** based on the baseline, clean at
-  `16946b3ca275212d5105cf0634bd8fbdf3776908`; working tree clean.
+  `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; working tree clean.
   `wip-mtk-staging` remains the baseline branch at `f767ef494187`;
   `navi-wip80` remains at `4979ca11438f` (first 21 commits).
 - Source delta: **33 files** = 29 C/header/Makefile/Kconfig + 4 DTS;
   full diff sha256
-  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`
+  `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`
   (synced to `work/builds/wip95/kernel-source.patch`; wip95 image payloads
   remain built from parent 27-commit `2536fc4603c5` / old diff
   `5f815cb94ec9...`).
@@ -67,8 +67,8 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `ac944bf2...`** built 2026-12-29 with
-  kernel build #59 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
+- Current image build: **Arch image `91607fc7...`** built 2026-12-29 with
+  kernel build #60 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
   allocation, plus #28 VCP fix, #29 EXDMA runtime PM, #30 Rauru I2S3 off-state
   bias fix (DTBs unchanged), config-only `CONFIG_BT_RFCOMM=y` /
   `CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP/ANX7625 audio UCM +
@@ -105,7 +105,7 @@ appears.
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
   suspend timeout warnings are fixed by commit #28 (included in current image
-  `ac944bf2...` / kernel builds #57/#58 and validated warning-free on
+  `91607fc7...` / kernel builds #57/#58 and validated warning-free on
   `cd3816a6...` and #56/#57/#58 boots).
 - Display hardware-cursor unplug fix: commit #29 keeps each EXDMA layer device
   runtime-resumed in `mtk_exdma_clk_enable()` / released in
@@ -189,7 +189,7 @@ Related non-kernel cleanup in wip78–wip91:
 - Audio/BT config-only enablement (2026-12-28, no kernel patch):
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
   tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
-  included in current Arch image `ac944bf2...` (kernel build #59, 102
+  included in current Arch image `91607fc7...` (kernel build #60, 102
   built-ins) and validated on previous image `9ca0e2fa...`; DP audio overlay
   changes are rootfs-only (no kernel source change).
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
@@ -244,12 +244,12 @@ Related non-kernel cleanup in wip78–wip91:
 ## Patch files / references
 
 - Local git branch: `audio_bringup` in `linux-mtk-wip` (31 commits at
-  `16946b3ca275212d5105cf0634bd8fbdf3776908`; baseline
+  `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; baseline
   `f767ef494187f094c484e73756e1e54b49d86a6d`; tree clean); `navi-wip80`
   retains the first 21 commits at `4979ca11438f`
 - `work/builds/wip95/kernel-source.patch` — current 31-commit full diff relative
   to baseline (sha256
-  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`);
+  `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`);
   wip95 image artifacts remain built from parent 27-commit diff
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
   (also in `work/builds/wip93/kernel-source.patch`)

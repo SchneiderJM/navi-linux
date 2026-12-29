@@ -15,8 +15,11 @@ under `arch-navi/`.
   fine; software cursor removes it). Root cause: active external CRTC-4 had
   `chan = NULL` / `cmdq_event = 0` because the 5 display-path CRTCs consumed the
   mutex's 2 CMDQ/mbox slots, forcing unsynchronized CPU register writes from the
-  outproc vblank IRQ; fixed by #31. Current image `ac944bf2...` adds #31;
-  reflash/runtime validation pending. Fresh image has no persisted Bluetooth
+  outproc vblank IRQ; fixed by #31. The first #31 image `ac944bf2...` was
+  flashed and black-screened because `cmdq_pkt_create()` dereferenced NULL
+  `client->chan` (channel was assigned after the call); amended #31 fixes this
+  and rebuilt image `91607fc7...` is current; reflash/runtime validation
+  pending. Fresh image has no persisted Bluetooth
   pairing; #30 post-playback pinctrl and `vkcube` runtime checks remain pending.
   Previous `e33431b0...` (kernel build #58, 29 commits) was validated live
   2026-12-28/29 for #29 hardware-cursor plug/unplug clean (no SMMU faults/vblank
@@ -24,9 +27,9 @@ under `arch-navi/`.
   unplug/replug, RTC s2idle post-resume playback rc=0, `navi-audio-status`
   `per-unit-vpd`/outputs muted-safe-defaults.
 - Kernel: `linux-mtk-wip` branch `audio_bringup`, **31 logical commits**, clean
-  at `16946b3ca275` on baseline `f767ef494187`; kernel
+  at `7b069dbfe45c` on baseline `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`.
+  `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`.
   Commit #28 (`remoteproc: mediatek: vcp: fix suspend/resume status register
   offsets`) fixes VCP suspend/core-stop timeout warnings (hardware-tested in
   experimental #55 and warning-free since boot on #56/#57/#58). Commit #29
@@ -55,13 +58,13 @@ under `arch-navi/`.
   `83ef5209...` boot confirmed #30 boot warning absence and Vulkan enumerate;
   external monitor cursor artifact root-caused and fixed in #31. Previous
   `e33431b0...` live validation covered #29 and DP audio. `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `ac944bf237aa70e05019987f22dc5ca67ad2abe48166fc488eaefabcc53e7e43`
-  (5,563,743,744 B); rootfs `8952b488761cd492b75d1eec1116ba50901f353e371bfbad55a615ceab83610d`
-  (4,753,195,008 B); kpart `4d55fa7ccef63a12acc2a6fa345c960205696d2599ab174eafdb629e9d336b9f`
-  (20,475,904 B); bootpart `3c9e066b47297f83aae0543fc95f8868de26cb0cc2f14888fc9208a066e5352a`;
+  `91607fc7821c05977c35e82f9c9155288a9a67388839c1993f7e384c62a3069f`
+  (5,563,743,744 B); rootfs `9a060ef80ee946ef4744a64e10cf93efd4281108e569e4b1ceae0cc7d1dcfbe1`
+  (4,753,195,008 B); kpart `d767dbe5dff66f6b8b0a7cd838c9f3496f89906ceff13c5649c6bb5cb233306b`
+  (20,475,904 B); bootpart `cbebe36f698722b04a7f59f92ef631edad28293c6e49272f09f160cede714a18`;
   kernel `Image-wip95` sha256
-  `3c7609b71fb9aa30082bfdb2c525150255498e910db87e689bfba78445ea3151`
-  (kernel build #59 / 31 commits, includes #29 EXDMA runtime
+  `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
+  (kernel build #60 / 31 commits, includes #29 EXDMA runtime
   PM + #30 Rauru I2S3 off-state DT fix + #31 lazy CMDQ slot allocation,
   `CONFIG_BT_RFCOMM=y`, `CONFIG_INPUT_UINPUT=y`; Image rebuilt, DTBs unchanged).
   Manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`; preflight passed.
@@ -79,7 +82,9 @@ under `arch-navi/`.
   Previous images: `e33431b0...` (kernel #58/29 commits; #29 + DP audio)
   archived under `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30
   commits; DP audio + DTB #30 + Vulkan; booted/reflashed 2026-12-29)
-  archived under `work/archive/navi-arch-83ef5209/`; intermediate `20d71ad5...` (DP audio
+  archived under `work/archive/navi-arch-83ef5209/`; superseded #31-image
+  `ac944bf2...` archived under `work/archive/navi-arch-ac944bf2/`; intermediate
+  `20d71ad5...` (DP audio
   overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
   `95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
   `work/archive/navi-arch-95227762/`; earlier `9ca0e2fa...` (kernel build
@@ -107,7 +112,7 @@ under `arch-navi/`.
   missing RFCOMM, then proven on live device with temporary `rfcomm.ko`
   (MSBC + CVSD profiles appear, HFP capture non-silent, HFP playback rc=0);
   permanent built-in config is in previous image `9ca0e2fa...` (same config
-  in current `ac944bf2...`), reflashed and validated 2026-12-28 (see validation
+  in current `91607fc7...`), reflashed and validated 2026-12-28 (see validation
   below).
   **New-image validation (2026-12-28, on previous image `9ca0e2fa...`):**
   kernel build #57 config verified
@@ -122,7 +127,7 @@ under `arch-navi/`.
   enumerates `Mali-G925-Immortalis MC11` / `panvk` / Mesa 26.3.3 / API 1.4.363
   (non-conformant warning), `vkcube --c 180` on Wayland rc=0 with no panthor
   errors; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
-  1:26.3.3-1 are now baked into current image `ac944bf2...` (ICD rootfs
+  1:26.3.3-1 are now baked into current image `91607fc7...` (ICD rootfs
   present; runtime verify pending reflash). Logs
   `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
@@ -142,10 +147,10 @@ under `arch-navi/`.
   on, quiet cue rc=0 (`width 24`, no ASoC errors), **audible confirmation on
   monitor 3.5 mm audio jack**, physical unplug/replug re-enumerated sink and
   cue worked, RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
-  Overlay changes baked into current image `ac944bf2...`; reflash pending.
+  Overlay changes baked into current image `91607fc7...`; reflash pending.
   DT fix #30 (`MTK_PUPD_SET_R1R0_10` on `aud_gpio_i2s3_off`, documented in
   DT as pre-existing base Rauru R1/R0 bug) is compiled into current image
-  `ac944bf2...`; runtime confirmation (no pinctrl warning) pending reflash.
+  `91607fc7...`; runtime confirmation (no pinctrl warning) pending reflash.
   **Still pending:** runtime verify DT #30 + Vulkan after reflash, final
   production audio sign-off, optional long stress/s2idle soak. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
@@ -166,7 +171,7 @@ under `arch-navi/`.
   migration and update/rollback workflow not built; fingerprint enrolment
   userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; dock/DP
   audio and post-s2idle resume/replug tests pending; Vulkan packages are baked
-  into current `ac944bf2...` (runtime verify pending reflash).
+  into current `91607fc7...` (runtime verify pending reflash).
 
 ## Preserved Debian checkpoint artifacts
 
@@ -188,7 +193,7 @@ under `arch-navi/`.
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-29 for image `ac944bf2...` (#31 lazy CMDQ fix +
+- Active docs updated 2026-12-29 for image `91607fc7...` (#31 lazy CMDQ fix +
   #30 + Vulkan); pre-update snapshot: `work/archive/docs-pre-cmdq-lazy-20261229/`;
   earlier snapshots: `work/archive/docs-pre-vulkan-20261229/`,
   `work/archive/docs-pre-dt-bias-20261229/`,

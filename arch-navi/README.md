@@ -17,13 +17,16 @@ physical unplug/replug, RTC s2idle post-resume playback; archived under
 `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58 / 30 commits;
 DP audio + DTB #30 + Vulkan; booted 2026-12-29, verified Vulkan enumerate and
 #30 boot warning absence, exposed external hardware-cursor artifact) archived
-under `work/archive/navi-arch-83ef5209/`; intermediate `20d71ad5...` (DP audio
+under `work/archive/navi-arch-83ef5209/`; first #31 build `ac944bf2...`
+(black-screened from NULL `client->chan` in `cmdq_pkt_create()`, fixed in
+amended #31) archived under `work/archive/navi-arch-ac944bf2/`; intermediate
+`20d71ad5...` (DP audio
 overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
 `95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
 `work/archive/navi-arch-95227762/`. Earlier `9ca0e2fa...` (kernel build #57 /
 28 commits) carried audio/BT/Vulkan validation and is archived under
-`work/archive/navi-arch-9ca0e2fa/`. **Latest image `ac944bf2...`** (built
-2026-12-29, kernel build #59 Image rebuilt / 31 commits, commit #29 EXDMA
+`work/archive/navi-arch-9ca0e2fa/`. **Latest image `91607fc7...`** (built
+2026-12-29, kernel build #60 Image rebuilt / 31 commits, commit #29 EXDMA
 runtime PM + #30 Rauru I2S3 off-state bias DTB + #31 lazy CMDQ slot fix +
 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio + DP
 audio overlay + baked `vulkan-panfrost` + `vulkan-mesa-implicit-layers`,
@@ -35,14 +38,14 @@ preflight passed) awaits reflash. Logs in
 ## Layout
 
 - `kernel/linux-mtk-wip/` — **standalone** git clone (`.git` directory, no
-  parent worktree gitdir link) of branch `audio_bringup` at `16946b3ca275`
+  parent worktree gitdir link) of branch `audio_bringup` at `7b069dbfe45c`
   (31 logical commits on baseline `f767ef494187`, clean;
   kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
   offsets; #29 keeps EXDMA layer devices runtime-resumed for shared LARB
   activity; #30 fixes pre-existing Rauru I2S3 off-state bias with DT comment;
   #31 allocates CMDQ mbox/event slots lazily on CRTC enable, fixing external
   hardware-cursor fallback).
-  Latest Arch image `ac944bf2...` (kernel build #59) includes
+  Latest Arch image `91607fc7...` (kernel build #60) includes
   #28+#29+#30 DTBs + #31 + config-only `CONFIG_BT_RFCOMM=y` /
   `CONFIG_INPUT_UINPUT=y` (102 built-in symbols); previous images
   `83ef5209...` (kernel #58/30 commits), `e33431b0...` (kernel build #58/#29),
@@ -119,8 +122,8 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current display/audio/BT/Vulkan status (2026-12-29): image `ac944bf2...`
-(kernel build #59, #29 EXDMA runtime PM + #30 Rauru I2S3
+Current display/audio/BT/Vulkan status (2026-12-29): image `91607fc7...`
+(kernel build #60, #29 EXDMA runtime PM + #30 Rauru I2S3
 off-state bias DTB + #31 lazy CMDQ slot fix) bakes the validated DP/ANX7625
 audio overlay (UCM HDMI + WirePlumber `S24_32LE`) + Vulkan packages
 (`vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD
@@ -143,13 +146,13 @@ reconnect, s2idle + post-resume HFP switch/capture; card defaults to A2DP after
 suspend). Vulkan was live-tested on `9ca0e2fa...` with `vulkan-panfrost`
 (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); packages
 `vulkan-panfrost` + `vulkan-mesa-implicit-layers` are now baked into current
-`ac944bf2...` (runtime check pending reflash). Current image boots with
+`91607fc7...` (runtime check pending reflash). Current image boots with
 `per-unit-vpd` audio status and outputs muted-safe-defaults; Bluetooth pairing
 resets on reflash.
 
 Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
 ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
-Open items: reflash `ac944bf2...`; verify external hardware cursor with #31
+Open items: reflash `91607fc7...`; verify external hardware cursor with #31
 (no band/stretch), #30 post-playback pinctrl, and `vkcube`; production audio
 sign-off/optional soak; internal UFS
 rootfs/boot migration; update/rollback workflow; HEVC
