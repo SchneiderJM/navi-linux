@@ -1,7 +1,7 @@
 From b7e61022ce591bbab2303ead3ef410e47393e174 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:51 -0500
-Subject: [PATCH 09/29] irqchip: mtk-vdisp: enable AO module interrupt merge
+Subject: [PATCH 09/30] irqchip: mtk-vdisp: enable AO module interrupt merge
 
 ---
  drivers/irqchip/irq-mtk-vdisp.c | 6 ++++--

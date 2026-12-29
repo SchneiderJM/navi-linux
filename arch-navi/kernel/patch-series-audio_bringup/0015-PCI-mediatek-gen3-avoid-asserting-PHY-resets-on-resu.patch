@@ -1,7 +1,7 @@
 From c811efaa34df27fc67e9f24de9452683bc4bab2b Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:52 -0500
-Subject: [PATCH 15/29] PCI: mediatek-gen3: avoid asserting PHY resets on
+Subject: [PATCH 15/30] PCI: mediatek-gen3: avoid asserting PHY resets on
  resume
 
 ---

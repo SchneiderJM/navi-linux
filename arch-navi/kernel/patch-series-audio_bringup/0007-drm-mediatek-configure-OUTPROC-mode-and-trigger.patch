@@ -1,7 +1,7 @@
 From 23e9ab4038f65dfea7c61dd10d765b8d17b35053 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Thu, 24 Dec 2026 10:45:51 -0500
-Subject: [PATCH 07/29] drm/mediatek: configure OUTPROC mode and trigger
+Subject: [PATCH 07/30] drm/mediatek: configure OUTPROC mode and trigger
 
 ---
  drivers/gpu/drm/mediatek/mtk_disp_outproc.c | 11 +++++++++++

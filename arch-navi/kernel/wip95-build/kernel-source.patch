@@ -470,7 +470,7 @@ index f8fc24df4b47..654e33125b2f 100644
  };
  
 diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
-index 56c2e17e059c..d12252c08d1d 100644
+index 56c2e17e059c..89200f641011 100644
 --- a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
 +++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
 @@ -328,12 +328,12 @@ disp1_dp_intf0_out: endpoint@1 {
@@ -488,6 +488,22 @@ index 56c2e17e059c..d12252c08d1d 100644
  };
  
  &dsc1_out {
+@@ -1090,7 +1090,14 @@ pins-clk-dat {
+ 			pinmux = <PINMUX_GPIO226__FUNC_GPIO226>,
+ 				 <PINMUX_GPIO227__FUNC_GPIO227>,
+ 				 <PINMUX_GPIO229__FUNC_GPIO229>;
+-			bias-pull-down;
++			/*
++			 * GPIO226/227/229 are PUPD/R1/R0-type pins. Bare
++			 * bias-pull-down passes the generic enable value (1),
++			 * which is not a valid MTK R1/R0 pull code and makes
++			 * the I2S3 off-state transition fail with -EINVAL.
++			 * Use an explicit pull-down R1/R0 setting instead.
++			 */
++			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+ 			input-enable;
+ 		};
+ 	};
 diff --git a/arch/arm64/boot/dts/mediatek/mt8196.dtsi b/arch/arm64/boot/dts/mediatek/mt8196.dtsi
 index b55c325e3460..5824b7ea65d5 100644
 --- a/arch/arm64/boot/dts/mediatek/mt8196.dtsi

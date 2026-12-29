@@ -14,12 +14,14 @@ was reflashed and used for the 2026-12-28 audio/BT validation; archived under
 (2026-12-28/29, kernel build #58 / 29 commits): hardware-cursor
 external-monitor plug/unplug, DP audio audible on monitor 3.5 mm jack,
 physical unplug/replug, RTC s2idle post-resume playback; archived under
-`work/archive/navi-arch-e33431b0/`. Earlier `9ca0e2fa...` (kernel build #57 /
-28 commits) carried audio/BT/Vulkan validation and is archived under
-`work/archive/navi-arch-9ca0e2fa/`. **Latest image `20d71ad5...`** (built
-2026-12-29, kernel build #58 / 29 commits, commit #29 EXDMA runtime PM +
-`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio +
-baked DP audio overlay, preflight passed) awaits reflash. Logs in
+`work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...` (DP audio
+overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`.
+Earlier `9ca0e2fa...` (kernel build #57 / 28 commits) carried audio/BT/Vulkan
+validation and is archived under `work/archive/navi-arch-9ca0e2fa/`.
+**Latest image `95227762...`** (built 2026-12-29, kernel build #58 Image
+unchanged / 30 commits, commit #29 EXDMA runtime PM + #30 Rauru I2S3 off-state
+bias DTB + `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM
+audio + baked DP audio overlay, preflight passed) awaits reflash. Logs in
 `logs/display-unplug-20261228/new-image-verification*.txt`,
 `logs/audio-validation-20261228/`, `logs/audio-stress-20261228/`,
 `logs/vulkan-test-20261228/`.
@@ -27,17 +29,19 @@ baked DP audio overlay, preflight passed) awaits reflash. Logs in
 ## Layout
 
 - `kernel/linux-mtk-wip/` — **standalone** git clone (`.git` directory, no
-  parent worktree gitdir link) of branch `audio_bringup` at `bdea7e9470d6`
-  (29 logical commits on baseline `f767ef494187`, clean;
+  parent worktree gitdir link) of branch `audio_bringup` at `011883ea9c60`
+  (30 logical commits on baseline `f767ef494187`, clean;
   kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
   offsets; #29 keeps EXDMA layer devices runtime-resumed for shared LARB
-  activity). Latest Arch image `20d71ad5...` (kernel build #58) includes
-  #28+#29 plus config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`
-  (102 built-in symbols); previous images `9ca0e2fa...` (kernel build #57),
-  `cd3816a6...` (kernel build #56), and `c8381f47...` (kernel #53) are
-  archived. Config and build metadata: `kernel/kernel.config-wip95`,
+  activity; #30 fixes pre-existing Rauru I2S3 off-state bias with DT comment).
+  Latest Arch image `95227762...` (kernel build #58 Image unchanged) includes
+  #28+#29+#30 DTBs plus config-only `CONFIG_BT_RFCOMM=y` /
+  `CONFIG_INPUT_UINPUT=y` (102 built-in symbols); previous images
+  `e33431b0...` (kernel build #58/#29), `20d71ad5...` (kernel #58, pre-DTB
+  #30), `9ca0e2fa...` (kernel build #57), `cd3816a6...` (kernel build #56),
+  and `c8381f47...` (kernel #53) are archived. Config and build metadata: `kernel/kernel.config-wip95`,
   `kernel/wip95-build/`.
-- `kernel/patch-series-audio_bringup/` — 29 patches + README (content matches
+- `kernel/patch-series-audio_bringup/` — 30 patches + README (content matches
   branch; trailing git-version signature ignored by checker).
 - `kernel/UPSTREAM_STATUS.md` — per-commit upstream classification/tracking
   table (upstream candidates vs temporary local workarounds).
@@ -106,10 +110,11 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current display/audio/BT/Vulkan status (2026-12-29): image `20d71ad5...`
-(kernel build #58, #29 EXDMA runtime PM) bakes the validated DP/ANX7625 audio
-overlay (UCM HDMI + WirePlumber `S24_32LE`) on top of display #29; reflash
-pending. Validation was live on previous `e33431b0...`: hardware cursor +
+Current display/audio/BT/Vulkan status (2026-12-29): image `95227762...`
+(kernel build #58 Image unchanged, #29 EXDMA runtime PM + #30 Rauru I2S3
+off-state bias DTB) bakes the validated DP/ANX7625 audio overlay (UCM HDMI +
+WirePlumber `S24_32LE`) on top of display #29; reflash pending; runtime
+confirmation of #30 (no pinctrl warning after playback) awaits reflash. Validation was live on previous `e33431b0...`: hardware cursor +
 external monitor plug/unplug clean (no SMMU/vblank faults, LARB21 active,
 cursor EXDMA active while external EXDMA suspended); DP audio audible via
 monitor 3.5 mm jack, physical unplug/replug re-enumerated sink/playback, RTC
@@ -122,16 +127,16 @@ BT RFCOMM/UINPUT works (HFP mSBC/CVSD profiles, capture, cue playback, A2DP
 reconnect, s2idle + post-resume HFP switch/capture; card defaults to A2DP after
 suspend). Vulkan was live-tested on `9ca0e2fa...` with `vulkan-panfrost`
 (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); package is
-live-only and absent from current `20d71ad5...`, needs baking into the next
+live-only and absent from current `95227762...`, needs baking into the next
 image. Current image boots with `per-unit-vpd` audio status and outputs
 muted-safe-defaults; Bluetooth pairing and live Vulkan install reset on
 reflash.
 
 Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
 ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
-Open items: reflash `20d71ad5...`; bake `vulkan-panfrost` into image;
-production audio sign-off/optional soak; optional pinctrl I2S3 off-state DT
-fix; internal UFS rootfs/boot migration; update/rollback workflow; HEVC
+Open items: reflash `95227762...`; bake `vulkan-panfrost` into image;
+production audio sign-off/optional soak; runtime verify DT #30 pinctrl fix
+after reflash; internal UFS rootfs/boot migration; update/rollback workflow; HEVC
 hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint enrolment
 and EC RGB IIO deferred/raw-only by decision; lower-power s2idle; combined
 dock xHCI/Ethernet/PD post-s2idle stability.

@@ -7,9 +7,10 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > commits; **Debian wip95 full-flash validated 2026-12-26**; Arch ARM + KDE
 > image `cd3816a6...` archived; previous `9ca0e2fa...` carried audio/BT/Vulkan
 > validation and is archived; validation live on previous `e33431b0...`
-> (archived); **latest image `20d71ad5...` built 2026-12-29 with kernel build
-> #58 / commits #28+#29 + config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`
-> (102 built-ins) and baked DP audio overlay, reflash pending**): 27 working,
+> (archived); intermediate `20d71ad5...` archived; **latest image `95227762...`
+> built 2026-12-29 with kernel build #58 Image unchanged / commits #28+#29+#30
+> DT fix + config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102
+> built-ins), baked DP audio overlay + DTB #30, reflash pending**): 27 working,
 > 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
@@ -22,9 +23,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > reflashed/validated 2026-12-28 (HFP mSBC/CVSD + capture, A2DP reconnect,
 > BT/HFP s2idle, wired headset mic clean). Vulkan live-tested on `9ca0e2fa...`:
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0), not
-> yet baked into image (absent from current `20d71ad5...`).
+> yet baked into image (absent from current `95227762...`).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
-> #29 (EXDMA layer runtime PM) and validated on current image `20d71ad5...`:
+> #29 (EXDMA layer runtime PM) and validated on current image `95227762...`:
 > hardware cursor active, LARB21 active, no SMMU faults/vblank timeout;
 > external monitor plug/unplug clean. JPEG/H.264/H.265 media validated; HEVC
 > encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
@@ -38,8 +39,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > (UCM HDMI + WirePlumber S24_32LE rule; HDMI Jack/sink on, cue rc=0 width 24
 > no ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
 > re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
-> current `20d71ad5...`. Pending audio gates: pinctrl I2S3 off-state cleanup,
-> optional longer soak; bake Vulkan package into next image.
+> current `95227762...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
+> image (runtime confirmation pending reflash). Pending audio gates: optional
+> longer soak; bake Vulkan package into next image.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
 | -                 | ------------- | ----------------- | -------------- | ------------- |

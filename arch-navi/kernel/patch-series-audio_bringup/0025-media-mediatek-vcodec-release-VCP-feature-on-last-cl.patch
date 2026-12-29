@@ -1,7 +1,7 @@
 From 2ff35f6b00bb4c0b123323232ceb2c99a75895c9 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Sat, 26 Dec 2026 10:15:24 -0500
-Subject: [PATCH 25/29] media: mediatek: vcodec: release VCP feature on last
+Subject: [PATCH 25/30] media: mediatek: vcodec: release VCP feature on last
  close
 
 The vcodec driver only called mtk_vcodec_fw_release() from platform remove, so VCP kept VDEC/VENC features registered after userspace opened and closed a codec. That made mtk_vcp_suspend() fail s2idle with 'Feature 1 still active' and genpd_suspend_noirq return -EBUSY.

@@ -17,19 +17,24 @@ duplicating detail.
 
 ## Current state (2026-12-29)
 
-- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **29 commits**
-  `bdea7e9470d6` on baseline `f767ef494187`; diff sha256 `e3983e08...`.
+- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **30 commits**
+  `011883ea9c60` on baseline `f767ef494187`; diff sha256 `5de7c5ba...`.
   #28 fixes VCP suspend register offsets; #29 keeps EXDMA layer devices
   runtime-resumed for shared SMI LARBs (fixes external-monitor unplug
-  hardware-cursor corruption/SMMU faults). Standalone clone synced at
+  hardware-cursor corruption/SMMU faults); #30 fixes a pre-existing Rauru base
+  DT I2S3 off-state bias bug (`MTK_PUPD_SET_R1R0_10` + DT comment, fixes
+  pinctrl `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed`). Standalone
+  clone synced at
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `20d71ad5a9adee57e9e44285b44326185d602675ab62529282f0ecd65237fd12`
-  (kernel build #58 / 29 commits; other artifact hashes in `CHECKPOINT.md`).
+  `95227762d2bc43c98b549072bfe383343fddf64f19f9451f157778636698e436`
+  (kernel build #58 / 30 commits; other artifact hashes in `CHECKPOINT.md`).
   Built 2026-12-29 from the validated overlay; **bakes DP/ANX7625 audio** (UCM
-  HDMI + WirePlumber `S24_32LE` rule) on top of the display #29 fix. Preflight
-  passed; reflash pending. Validation was performed live on previous image
+  HDMI + WirePlumber `S24_32LE` rule) on top of the display #29 fix and DTB
+  commit #30 (Rauru I2S3 off-state bias; Image unchanged from #58). Preflight
+  passed; reflash pending. Runtime verification of #30 (no pinctrl warning
+  after playback) awaits reflash. Validation was performed live on previous image
   `e33431b0...`: hardware cursor/plug-unplug clean (no SMMU/vblank faults,
   LARB21 active), DP audio audible on monitor 3.5 mm jack, physical
   unplug/replug re-enumerated sink and playback worked, RTC s2idle
@@ -38,23 +43,26 @@ duplicating detail.
   at boot. Evidence/logs:
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-- **Previous images:** `e33431b0...` (kernel build #58; display #29 + live DP
-  audio validation) archived under `work/archive/navi-arch-e33431b0/`;
-  `9ca0e2fa...` (kernel build #57; audio/BT/Vulkan validation) archived under
-  `work/archive/navi-arch-9ca0e2fa/`. Fresh reflash has no baked Vulkan ICD
-  (`vulkan-panfrost` absent) and no persisted Bluetooth pairing.
+- **Previous images:** `e33431b0...` (kernel build #58/#29; display #29 + live
+  DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
+  `20d71ad5...` (DP audio overlay before DTB #30) archived under
+  `work/archive/navi-arch-20d71ad5/`; `9ca0e2fa...` (kernel build #57;
+  audio/BT/Vulkan validation) archived under `work/archive/navi-arch-9ca0e2fa/`.
+  Fresh reflash has no baked Vulkan ICD (`vulkan-panfrost` absent) and no
+  persisted Bluetooth pairing.
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
   Still running previous image `e33431b0...` with live DP-audio overlay changes;
   booted to Plasma Wayland/KWin with external monitor connected (Samsung
   Odyssey G5 via dock; use monitor 3.5 mm audio jack for DP audio audible
-  checks). Reflash to `20d71ad5...` pending.
+  checks). Reflash to `95227762...` pending.
 - **Debian fallback:** `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`),
   full-flash validated 2026-12-26.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-bake snapshot at
+- **Docs archive:** pre-DT snapshot at
+  `work/archive/docs-pre-dt-bias-20261229/`; pre-bake snapshot
   `work/archive/docs-pre-dp-audio-bake-20261229/`; earlier pre-audit snapshot
   `work/archive/docs-pre-display-runtimepm-20261228/`; pre-trim handoff at
   `work/archive/docs-handoff-minimal-20261228/`.
@@ -69,19 +77,19 @@ duplicating detail.
    (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
    unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
    with post-resume cue rc=0. Overlay changes are baked into current
-   `20d71ad5...` image; reflash pending. Optional follow-up: pinctrl
-   `aud_gpio_i2s3_off` DT fix (`bias-pull-down = <MTK_PUPD_SET_R1R0_10>`;
-   bare `bias-pull-down` on R1R0 pins logs `Invalid pull argument`/`POST_PMD:
-   I2S3_PIN event failed: -22` but does not block playback). Logs
+   `95227762...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
+   (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
+   compiled into `95227762...`; runtime confirmation (no `Invalid pull
+   argument`/`POST_PMD` warning) awaits reflash. Logs
    `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Reflash current image `20d71ad5...`** to persist baked DP audio overlay
-   changes (or keep it for planned image update); verify `HDMI Jack`/sink and
-   cue on monitor audio jack after boot.
+2. **Reflash current image `95227762...`** to persist baked DP audio overlay +
+   DTB #30; verify `HDMI Jack`/sink/cue on monitor audio jack and no pinctrl
+   `Invalid pull argument` warning after playback.
 3. **Bake Vulkan package:** add `vulkan-panfrost` +
    `vulkan-mesa-implicit-layers` to Arch rootfs/package manifest, rebuild
    image, update manifest/docs. Live test passed on `9ca0e2fa...`; current
-   `20d71ad5...` lacks the package/ICD.
-4. **Optional audio/BT re-validation + soak:** current `20d71ad5...` carries
+   `95227762...` lacks the package/ICD.
+4. **Optional audio/BT re-validation + soak:** current `95227762...` carries
    the same audio/BT config but pairing/Vulkan install reset on reflash;
    re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
    s2idle soak remain optional; final audio sign-off after optional soak/Vulkan
@@ -90,7 +98,7 @@ duplicating detail.
    partitions/boot with depthcharge; keep recovery USB; never modify
    firmware/SPI/GBB/VPD.
 6. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
-   hardcoded KREL/baseline/29-commit/diff-hash checks; add KernelA/B slot
+   hardcoded KREL/baseline/30-commit/diff-hash checks; add KernelA/B slot
    update/rollback helper (pacman handles userspace; watch UCM/firmware
    ownership).
 7. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
@@ -99,8 +107,9 @@ duplicating detail.
    battery-limit UI, portal warnings, lower s2idle power.
 8. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
-   LARBs; regenerate patch series/manifests; keep 29 commits/config sync if
-   still needed.
+   LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;
+   regenerate patch series/manifests; keep 30 commits/config sync if still
+   needed.
 
 ## Constraints / gotchas
 

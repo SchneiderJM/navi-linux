@@ -173,7 +173,7 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   kernel suspend path. The VCP suspend timeout warning was traced to wrong
   cfg-sec register offsets (0x8/0xc vs 0x28/0x2c) and fixed by kernel commit
   #28 (`4e4275742122`; hardware-tested warning-free in experimental #55 and
-  #56/#57/#58; included in current Arch image `20d71ad5...`).
+  #56/#57/#58; included in current Arch image `95227762...`).
 - 2026-12-28 s2idle power experiments (temporary test kernel #55, reverted):
   removing MFG `GENPD_FLAG_ALWAYS_ON` + late/early GPUEB sequencing enabled
   runtime MFG gating, but 10-min RTC soak energy delta was identical to old

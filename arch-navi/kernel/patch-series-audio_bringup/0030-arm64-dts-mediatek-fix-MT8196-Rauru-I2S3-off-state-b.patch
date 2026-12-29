@@ -1,0 +1,31 @@
+From 011883ea9c60ee0dd2cb5ee669e9ff8bb97498dd Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Mon, 28 Dec 2026 19:47:22 -0500
+Subject: [PATCH 30/30] arm64: dts: mediatek: fix MT8196 Rauru I2S3 off-state
+ bias
+
+GPIO226/227/229 are PUPD/R1/R0-type pins, but the pre-existing Rauru base DT aud_gpio_i2s3_off state uses bare bias-pull-down. The generic pinconf parser passes argument 1 for bias-pull-down, which is not a valid MTK R1/R0 code; mtk_pinconf_bias_set_pupd_r1_r0() rejects it, so the I2S3 off-state transition fails with -22 (Invalid pull argument / POST_PMD: I2S3_PIN event failed) and the pins do not return to their intended pulled-down GPIO state after playback. Use an explicit MTK_PUPD_SET_R1R0_10 pull-down value and document why in the DT.
+---
+ arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
+index d12252c08d1d..89200f641011 100644
+--- a/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt8196-rauru.dtsi
+@@ -1090,7 +1090,14 @@ pins-clk-dat {
+ 			pinmux = <PINMUX_GPIO226__FUNC_GPIO226>,
+ 				 <PINMUX_GPIO227__FUNC_GPIO227>,
+ 				 <PINMUX_GPIO229__FUNC_GPIO229>;
+-			bias-pull-down;
++			/*
++			 * GPIO226/227/229 are PUPD/R1/R0-type pins. Bare
++			 * bias-pull-down passes the generic enable value (1),
++			 * which is not a valid MTK R1/R0 pull code and makes
++			 * the I2S3 off-state transition fail with -EINVAL.
++			 * Use an explicit pull-down R1/R0 setting instead.
++			 */
++			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+ 			input-enable;
+ 		};
+ 	};

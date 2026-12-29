@@ -1,7 +1,7 @@
 From bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Mon, 28 Dec 2026 16:26:34 -0500
-Subject: [PATCH 29/29] drm/mediatek: keep EXDMA device runtime-resumed while
+Subject: [PATCH 29/30] drm/mediatek: keep EXDMA device runtime-resumed while
  active
 
 A multi-layer CRTC path can contain multiple EXDMA platform devices, each with its own SMI LARB supplier (and some LARBs are shared between layers of different CRTCs, e.g. the cursor layer and external-DP layer on MT8196). mtk_crtc only runtime-resumes its main path component; other EXDMA layer devices stayed runtime-suspended, allowing their shared LARB supplier to suspend when another CRTC using that LARB was disabled. That caused the hardware cursor plane to fetch through a suspended LARB, producing tiled corruption and SMMU faults when the external monitor was unplugged.

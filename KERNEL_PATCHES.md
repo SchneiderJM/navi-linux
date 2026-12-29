@@ -43,23 +43,23 @@ appears.
    truth; the logical git commits and split patches are the units of review
    and removal.
 
-## Current state (audio_bringup, 2026-12-28)
+## Current state (audio_bringup, 2026-12-29)
 
 - Baseline: `origin/wip/mtk/mtk-staging`
   `f767ef494187f094c484e73756e1e54b49d86a6d`, kernel
   `7.3.0-rc5-next-20260928+`.
-- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **29 logical
+- Active local branch: **`audio_bringup`** in `linux-mtk-wip`, **30 logical
   commits** based on the baseline, clean at
-  `bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46`; working tree clean.
+  `011883ea9c60ee0dd2cb5ee669e9ff8bb97498dd`; working tree clean.
   `wip-mtk-staging` remains the baseline branch at `f767ef494187`;
   `navi-wip80` remains at `4979ca11438f` (first 21 commits).
 - Source delta: **33 files** = 29 C/header/Makefile/Kconfig + 4 DTS;
   full diff sha256
-  `e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297`
+  `5de7c5ba31a12255fc87bbc0a352d4c98f51019f8c63e730adb24b01739a1130`
   (synced to `work/builds/wip95/kernel-source.patch`; wip95 image payloads
   remain built from parent 27-commit `2536fc4603c5` / old diff
   `5f815cb94ec9...`).
-- Split patch series: `work/patch-series-audio_bringup/` — 29 `git format-patch`
+- Split patch series: `work/patch-series-audio_bringup/` — 30 `git format-patch`
   files + `00-README.md`. Previous 21-patch series for `navi-wip80`:
   `work/patch-series-wip80/` (verified by applying to a clean baseline worktree);
   previous 11-patch split archived at `work/archive/patch-series-wip80-11/`.
@@ -67,14 +67,17 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `20d71ad5...`** built 2026-12-29 with
-  kernel build #58 / commits #28 VCP fix + #29 EXDMA runtime PM + config-only
+- Current image build: **Arch image `95227762...`** built 2026-12-29 with
+  kernel build #58 (Image unchanged) / commits #28 VCP fix + #29 EXDMA runtime
+  PM + #30 Rauru I2S3 off-state bias fix (DTBs rebuilt) + config-only
   `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-ins) and baked
   DP/ANX7625 audio UCM + WirePlumber `S24_32LE` overlay changes, preflight
   passed, reflash pending; validation was live on previous `e33431b0...`
   (kernel build #58/#29; display hotplug + DP audio audible/unplug-replug/
-  post-s2idle), archived in `work/archive/navi-arch-e33431b0/`; earlier
-  `9ca0e2fa...` (kernel build #57/#28, audio/BT/Vulkan validation) archived in
+  post-s2idle), archived in `work/archive/navi-arch-e33431b0/`; previous
+  `20d71ad5...` (DP audio overlay before DTB #30) archived in
+  `work/archive/navi-arch-20d71ad5/`; earlier `9ca0e2fa...` (kernel build
+  #57/#28, audio/BT/Vulkan validation) archived in
   `work/archive/navi-arch-9ca0e2fa/`; `cd3816a6...` archived in
   `work/archive/navi-arch-cd3816a6/`;
   Debian
@@ -96,13 +99,13 @@ appears.
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
   suspend timeout warnings are fixed by commit #28 (included in current image
-  `20d71ad5...` / kernel builds #57/#58 and validated warning-free on
+  `95227762...` / kernel builds #57/#58 and validated warning-free on
   `cd3816a6...` and #56/#57/#58 boots).
 - Display hardware-cursor unplug fix: commit #29 keeps each EXDMA layer device
   runtime-resumed in `mtk_exdma_clk_enable()` / released in
   `mtk_exdma_clk_disable()`, so shared SMI LARBs (e.g. LARB21 shared by cursor
   `ovl0_exdma5` and external `ovl0_exdma8`) stay active while the CRTC is
-  active; validated on Arch image `20d71ad5...` (kernel #58) with hardware
+  active; validated on Arch image `95227762...` (kernel #58) with hardware
   cursor and external monitor plug/unplug.
 
 Breakdown by category:
@@ -115,6 +118,7 @@ Breakdown by category:
 - Elan 150 ms power-up delay
 - MCUPM handshake driver + Kconfig/Makefile + `mt8196.dtsi` node
 - Rauru DSC relay DTS fix
+- Rauru I2S3 off-state pull bias fix (#30; pre-existing R1R0 DT bug)
 - Navi board DTSI bring-up
 - Audio bring-up (2: Navi audio DT, machine-driver dead pin-switch cleanup)
 - Media enablement/fixes (3: Navi JPEG/vcodec DT enablement; release VCP
@@ -177,7 +181,7 @@ Related non-kernel cleanup in wip78–wip91:
 - Audio/BT config-only enablement (2026-12-28, no kernel patch):
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
   tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
-  included in current Arch image `20d71ad5...` (kernel build #58, 102
+  included in current Arch image `95227762...` (kernel build #58, 102
   built-ins) and validated on previous image `9ca0e2fa...`; DP audio overlay
   changes are rootfs-only (no kernel source change).
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
@@ -193,7 +197,7 @@ Related non-kernel cleanup in wip78–wip91:
   Navi** (external USB ports behind onboard Parade PS5511 hub on `ssusb0`;
   `ssusb1` is internal camera; no exposed direct DRD/role-switch port).
 
-## Logical patch inventory (29 commits on `audio_bringup`)
+## Logical patch inventory (30 commits on `audio_bringup`)
 
 | # | Commit subject / patch | Files | Why needed | Upstream supersession / drop check |
 |---|---|---|---|---|
@@ -226,16 +230,17 @@ Related non-kernel cleanup in wip78–wip91:
 | 27 | `arm64: dts: mediatek: enable fingerprint MCU on Navi SKU5` | `mt8196-rauru-navi-sku5.dts` | Enable `spi5`/`cros_ec_fp` on SKU5 with vendor 40 ns CS setup delay; detects Fingerprint MCU and exposes `/dev/cros_fp` raw chardev | Drop when upstream SKU5 DT enables fingerprint node (or if extension not desired); no in-kernel `cros_fp`/biometric driver yet; verify raw FP commands only |
 | 28 | `remoteproc: mediatek: vcp: fix suspend/resume status register offsets` | `drivers/remoteproc/mtk_vcp_common.h` | Correct cfg-sec status offsets (`R_GPR2_SEC` 0x0008→0x0028, `R_GPR3_SEC` 0x000C→0x002C) to match MT8196 layout; eliminates 100 ms suspend handshake timeout and core-stop warnings | Drop when upstream fixes offsets; verify no `vcp suspend timeout`/core-stop warnings after s2idle |
 | 29 | `drm/mediatek: keep EXDMA device runtime-resumed while active` | `drivers/gpu/drm/mediatek/mtk_disp_exdma.c` | Runtime-resume each EXDMA layer device in `mtk_exdma_clk_enable()` and release in `mtk_exdma_clk_disable()`, keeping its SMI LARB supplier active for the CRTC lifetime; fixes hardware-cursor corruption/SMMU faults when external monitor sharing a LARB is unplugged | Drop when upstream runtime-resumes all EXDMA layer devices/shared LARBs; validate hardware cursor + external monitor unplug |
+| 30 | `arm64: dts: mediatek: fix MT8196 Rauru I2S3 off-state bias` | `mt8196-rauru.dtsi` | Pre-existing Rauru base DT bug: GPIO226/227/229 are PUPD/R1R0-type pins; bare `bias-pull-down` passes generic arg 1 (not a valid MTK R1/R0 code), so I2S3 off-state transition fails with -22 and pins stay active after playback. Use explicit `MTK_PUPD_SET_R1R0_10` with explanatory DT comment | Drop when upstream Rauru DT uses a valid R1/R0 bias code or pinctrl maps generic bias-pull-down on R1R0 pins; verify no `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed` after audio playback |
 
 ## Patch files / references
 
-- Local git branch: `audio_bringup` in `linux-mtk-wip` (29 commits at
-  `bdea7e9470d6f3e4577e4c4f6a42fe44d8233e46`; baseline
+- Local git branch: `audio_bringup` in `linux-mtk-wip` (30 commits at
+  `011883ea9c60ee0dd2cb5ee669e9ff8bb97498dd`; baseline
   `f767ef494187f094c484e73756e1e54b49d86a6d`; tree clean); `navi-wip80`
   retains the first 21 commits at `4979ca11438f`
-- `work/builds/wip95/kernel-source.patch` — current 29-commit full diff relative
+- `work/builds/wip95/kernel-source.patch` — current 30-commit full diff relative
   to baseline (sha256
-  `e3983e086270ab0268c90ffad1f697c40a759e0f111b4e441f93c011f291c297`);
+  `5de7c5ba31a12255fc87bbc0a352d4c98f51019f8c63e730adb24b01739a1130`);
   wip95 image artifacts remain built from parent 27-commit diff
   `5f815cb94ec948766d4ed7c17c1922f8822c06815a356e639bfed58f22392854`
   (also in `work/builds/wip93/kernel-source.patch`)
@@ -246,7 +251,7 @@ Related non-kernel cleanup in wip78–wip91:
   `5a5fb7bdd25c082fbeb0288bc451117af9120a1c53060d1b579ea129b046fd81`)
 - `work/builds/wip80/kernel-source.patch` — earlier wip80 diff (sha256
   `bf7c634ac86ba3ead4dbd988d19532b87ab5f31e936f3c4844553fb5968b84ad`)
-- `work/patch-series-audio_bringup/` — 29 generated patches + `00-README.md`
+- `work/patch-series-audio_bringup/` — 30 generated patches + `00-README.md`
   (mirror: `arch-navi/kernel/patch-series-audio_bringup/`; standalone self-
   contained kernel clone: `arch-navi/kernel/linux-mtk-wip/`)
 - `work/patch-series-wip80/` — 21 generated patches + `00-README.md`
@@ -297,7 +302,7 @@ Related non-kernel cleanup in wip78–wip91:
   runtime-resumes all EXDMA layer devices / keeps shared SMI LARBs active.
 - When 7.4-based Collabora staging appears, expected stale items are
   #04/#10/#11 (drop), #08 (rebase/recheck), and #29 (recheck/drop once upstream
-  handles layer EXDMA runtime PM); keep config sync at 29 commits unless
+  handles layer EXDMA runtime PM); keep config sync at 30 commits unless
   obsoleted.
 - MT6373 OCP IRQ (#13), cros_ec S0ix (#14), PCIe resume reset (#15), SPMI/PMIC
   wake (#16): check official fixes; keep only rebased local versions if absent.
@@ -307,8 +312,9 @@ Related non-kernel cleanup in wip78–wip91:
   slots/`TASK_STA=3` before removing local driver/DT.
 - Elan (#18): replace local delay with upstream sequencing/property if it
   appears.
-- Board/Rauru DT (#21–22): check official Navi/Rauru DT; drop duplicate nodes
-  but never drop hardware-proven PMIC/panel/input/ANX/audio fixes blindly.
+- Board/Rauru DT (#20–22, #30): check official Navi/Rauru DT; drop duplicate
+  nodes but never drop hardware-proven PMIC/panel/input/ANX/audio fixes blindly.
+  Drop #30 when upstream Rauru DT/pinctrl handles R1/R0 bias on pins 226/227/229.
 - Media (#24–#26): drop DT #24 when official Navi DT enables image/video codec
   nodes; drop #25 if upstream vcodec properly releases VCP features on idle;
   drop #26 when firmware answers query or driver removes/caches it. VCP

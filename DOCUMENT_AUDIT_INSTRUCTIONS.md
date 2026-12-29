@@ -127,7 +127,7 @@ suspend soak figures, and pending validation items must agree.
   `work/render-daily-driver-readiness.py` (green=Working, yellow=Partial/
   Untested, red=Not implemented, grey=Deferred/Disabled/N/A). Never update one
   without the other.
-- Verify kernel git tree status is clean (`audio_bringup`, 29 commits) and docs
+- Verify kernel git tree status is clean (`audio_bringup`, 30 commits) and docs
   don't claim uncommitted changes. Run `arch-navi/tools/check-kernel.sh`,
   `arch-navi/tools/check-navi-config.sh`, `arch-navi/tools/check-docs.sh`, and
   `arch-navi/tools/preflight-arch.sh` before calling docs/artifacts current.
