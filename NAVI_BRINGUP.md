@@ -7,6 +7,11 @@ workspace is the self-contained **Arch Linux ARM + KDE Plasma** image under
 checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 `arch-navi/ARCH_KDE.md`.
 
+> **Unofficial project:** not affiliated with/endorsed by Google, Lenovo,
+> MediaTek, Collabora, or upstream kernel maintainers. Report issues with this
+> repository here only — do **not** contact Collabora/upstream maintainers
+> about it. See `SUPPORT.md`.
+
 ## Status at a glance (2026-12-29)
 
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy

@@ -12,13 +12,15 @@ Check that each file has one job; merge/trim overlap:
 
 | File | Scope |
 |---|---|
+| `README.md` | Public entry point, unofficial-project disclaimer, issue-reporting policy, doc map, safety warning |
+| `SUPPORT.md` | Issue-reporting scope and explicit "do not contact Collabora/upstream" guidance |
 | `NAVI_BRINGUP.md` | Entry point: current image/state, hardware scope, feature summary, build/flash/device workflow, paths, doc map |
 | `REMAINING_WORK.md` | Prioritized open work, deferred items, completed/known limitations, constraints |
 | `daily_driver_readiness.md` | Daily-driver feature matrix: every laptop feature with status (Working/Partial/Untested/Not implemented/Deferred/N/A) and short note |
 | `SUSPEND_RESEARCH.md` | s2idle technical reference: supported states, root cause, required commits, validation/soak, lid/touchpad/digitizer, remaining issues |
 | `DISPLAY_BRINGUP.md` | Display chain, DT facts, display commit list, external DP policy, remaining display work |
 | `COLLABORA_STATUS_AUDIT.md` | Navi-specific per-row Collabora audit and hardware N/A/blocked exceptions |
-| `collabora_status.md` | Upstream Collabora snapshot; keep its table intact, only update the short local Navi note |
+| `collabora_status.md` | Upstream Collabora snapshot (reference only; do not contact them); keep its table intact, only update the short local Navi note |
 | `KERNEL_PATCHES.md` | Logical patch inventory, upstream-supersession checks, future patch workflow |
 | `DOCUMENT_AUDIT_INSTRUCTIONS.md` | This process guide |
 | `HANDOFF_NEXT.md` | Current next-session handoff/checklist and device/artifact state |

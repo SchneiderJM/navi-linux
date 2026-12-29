@@ -1,6 +1,13 @@
 MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 ======================================
 
+> **UNOFFICIAL REFERENCE SNAPSHOT — DO NOT CONTACT COLLABORA OR UPSTREAM
+> AUTHORS ABOUT THIS REPOSITORY.** This table is preserved only as an upstream
+> status reference. Navi bring-up here is an independent project, not a
+> Collabora/upstream project. For issues with this repository's images,
+> scripts, local patches, or configuration, use **this repository's issues
+> only** (see `SUPPORT.md`).
+
 > **Local Navi audit note:** this file is the upstream Collabora status-table
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
 > caveats, see `COLLABORA_STATUS_AUDIT.md` (branch **audio_bringup**, 31

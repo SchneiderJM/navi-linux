@@ -1,5 +1,11 @@
 # Collabora Dev-Ready audit for Navi (MT8196)
 
+> **UNOFFICIAL REFERENCE ONLY — DO NOT CONTACT COLLABORA OR UPSTREAM
+> MAINTAINERS ABOUT THIS REPOSITORY.** This project is independent and not
+> affiliated with or endorsed by Collabora. The table audit below is a
+> reference snapshot; for issues with this repository, use **this
+> repository's issues only** (see `SUPPORT.md`).
+
 Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
