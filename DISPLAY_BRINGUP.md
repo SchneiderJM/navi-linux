@@ -19,7 +19,7 @@ policy, and validation. Historical failure trails are archived in
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
   External hardware-cursor artifact (bottom band + right-edge cursor stretch
   only when cursor moves) found on `83ef5209...`; root-caused to missing CMDQ
-  slot on external CRTC-4 and fixed by #31 (runtime validation pending
+  slot on external CRTC-4 and fixed by #31 (validated live 2026-12-29
   `91607fc7...` reflash). ANX7625 `analogix,audio-enable` and
   `I2SOUT3_BE`/`TDM_DPTX_BE` are present in the Navi audio DT; **external DP
   audio validated 2026-12-28/29** (UCM HDMI + WirePlumber `S24_32LE`, audible
@@ -98,9 +98,11 @@ updates land mid-scan and corrupt the external frame.
 
 Fix: commit #31 allocates the mbox channel / stream-done event only when a
 CRTC is first enabled; internal gets slot 0 (event 0x57), external gets slot 1
-(event 0x58), and inactive paths consume nothing. Runtime validation pending
-reflash of `91607fc7...`. Logs/traces in
-`arch-navi/logs/display-artifact-20261229/`.
+(event 0x58), and inactive paths consume nothing. Validated live on
+`91607fc7...` (kernel #60): both CRTCs have valid channels/events in kprobe
+trace, external hardware cursor shows no bottom band/right-edge stretch.
+Logs/traces in `arch-navi/logs/display-artifact-20261229/` (including
+`new-image-31-trace.txt`).
 
 ## Working display path
 

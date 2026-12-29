@@ -18,8 +18,10 @@ under `arch-navi/`.
   outproc vblank IRQ; fixed by #31. The first #31 image `ac944bf2...` was
   flashed and black-screened because `cmdq_pkt_create()` dereferenced NULL
   `client->chan` (channel was assigned after the call); amended #31 fixes this
-  and rebuilt image `91607fc7...` is current; reflash/runtime validation
-  pending. Fresh image has no persisted Bluetooth
+  and rebuilt image `91607fc7...` is current; booted cleanly 2026-12-29 and
+  #31 validated live (external hardware cursor no longer shows bottom band /
+  right-edge stretching; trace shows internal `crtc-0` event `0x57`, external
+  `crtc-4` event `0x58` with valid channels). Fresh image has no persisted Bluetooth
   pairing; #30 post-playback pinctrl and `vkcube` runtime checks remain pending.
   Previous `e33431b0...` (kernel build #58, 29 commits) was validated live
   2026-12-28/29 for #29 hardware-cursor plug/unplug clean (no SMMU faults/vblank
@@ -45,7 +47,7 @@ under `arch-navi/`.
   (`drm/mediatek: allocate CMDQ slot lazily on CRTC enable`) allocates the CMDQ
   mbox channel and stream-done event only when a CRTC is first enabled, so
   inactive output paths no longer consume the 2 available slots; fixes the
-  external hardware-cursor artifact (runtime validation pending reflash).
+  external hardware-cursor artifact (validated live 2026-12-29).
   **Config-only update 2026-12-28:**
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (previously `=m` with no
   module tree, so HFP/HSP had no RFCOMM AT channel and BlueZ AVRCP `uinput`
@@ -53,7 +55,7 @@ under `arch-navi/`.
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
 - **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-29 with kernel #31;
-  runtime validation pending reflash.** It bakes the DP audio overlay +
+  validated live 2026-12-29.** It bakes the DP audio overlay +
   DTB #30 + Vulkan packages + #31 lazy CMDQ allocation on top of #29. Live
   `83ef5209...` boot confirmed #30 boot warning absence and Vulkan enumerate;
   external monitor cursor artifact root-caused and fixed in #31. Previous
@@ -147,7 +149,7 @@ under `arch-navi/`.
   on, quiet cue rc=0 (`width 24`, no ASoC errors), **audible confirmation on
   monitor 3.5 mm audio jack**, physical unplug/replug re-enumerated sink and
   cue worked, RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
-  Overlay changes baked into current image `91607fc7...`; reflash pending.
+  Overlay changes baked into current image `91607fc7...`; booted and validated live 2026-12-29.
   DT fix #30 (`MTK_PUPD_SET_R1R0_10` on `aud_gpio_i2s3_off`, documented in
   DT as pre-existing base Rauru R1/R0 bug) is compiled into current image
   `91607fc7...`; runtime confirmation (no pinctrl warning) pending reflash.

@@ -74,7 +74,7 @@ appears.
   `CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP/ANX7625 audio UCM +
   WirePlumber `S24_32LE` overlay and Vulkan packages (`vulkan-panfrost`
   1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1); preflight passed,
-  reflash pending. Validation: `e33431b0...` (kernel #58/29; display #29 +
+  booted and validated live 2026-12-29. Validation: `e33431b0...` (kernel #58/29; display #29 +
   DP audio audible/unplug-replug/post-s2idle) archived in
   `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30; booted
   2026-12-29 cleanly, #30 pinctrl boot warning absent, Vulkan `vulkaninfo` sees

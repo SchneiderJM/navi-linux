@@ -12,7 +12,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > archived; **latest image `91607fc7...` built 2026-12-29 with kernel build
 > #59 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) + config-only
 > `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP audio
-> overlay + DTB #30 + Vulkan packages, reflash pending**): 27 working,
+> overlay + DTB #30 + Vulkan packages, booted and validated live 2026-12-29**): 27 working,
 > 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
@@ -32,8 +32,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor
 > plug/unplug clean. External hardware-cursor bottom-band/right-stretch artifact
 > on `83ef5209...` root-caused to external CRTC-4 lacking a CMDQ slot (CPU
-> fallback writes) and fixed by #31 lazy CMDQ slot allocation; runtime
-> validation pending `91607fc7...` reflash. JPEG/H.264/H.265 media validated;
+> fallback writes) and fixed by #31 lazy CMDQ slot allocation; validated live
+> on `91607fc7...` (external hardware cursor artifact gone; internal event 0x57
+> / external event 0x58). JPEG/H.264/H.265 media validated;
 > HEVC encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
 > status-register timeout fixed by #28 (included current #59). Camera UVC and
 > raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,

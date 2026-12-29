@@ -11,7 +11,7 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
 **Latest Arch Linux ARM + KDE Plasma image `91607fc7...`** (kernel build #60
-Image rebuilt / 31 commits, built 2026-12-29, preflight passed, reflash pending)
+Image rebuilt / 31 commits, built 2026-12-29, preflight passed, booted and validated live 2026-12-29)
 bakes the validated DP/ANX7625 audio overlay changes (UCM HDMI + WirePlumber
 `S24_32LE` rule), DTB #30 (Rauru I2S3 off-state bias fix, pre-existing base-DT
 R1/R0 bug), and #31 lazy CMDQ slot allocation (fixes external hardware-cursor
@@ -23,7 +23,7 @@ stock PipeWire curve, no extra service) + config-only `CONFIG_BT_RFCOMM=y` +
 `panfrost_icd.json` in rootfs). Previous image `83ef5209...` (kernel #58/30
 commits) booted cleanly 2026-12-29 (0 failed units, #30 boot pinctrl warning
 absent, Vulkan `vulkaninfo` sees Mali-G925/panvk) and exposed the external-only
-hardware-cursor artifact now fixed by #31 (runtime validation pending reflash).
+hardware-cursor artifact now fixed by #31 (validated live 2026-12-29).
 Validation on `e33431b0...` (kernel build #58/#29): display hardware-cursor
 plug/unplug clean; DP audio audible on monitor 3.5 mm jack, physical
 unplug/replug re-enumerated sink and played, RTC s2idle post-resume playback

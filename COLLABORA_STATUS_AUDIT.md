@@ -16,12 +16,13 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   `KERNEL_PATCHES.md`. Latest Arch image `91607fc7...` built 2026-12-29
   (kernel build #60 Image rebuilt with #31 lazy CMDQ slot fix + #28/#29/#30 +
   config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins,
-  baked DP audio overlay + Vulkan packages; reflash pending). Previous image
+  baked DP audio overlay + Vulkan packages; booted and validated live 2026-12-29). Previous image
   `83ef5209...` booted cleanly 2026-12-29 (0 failed units, #30 boot warning
   absent, Vulkan `vulkaninfo` sees Mali-G925/panvk) and exposed external-only
   hardware-cursor bottom-band/right-stretch artifact; root-caused to external
-  CRTC-4 missing CMDQ channel (CPU fallback writes) and fixed by #31 (runtime
-  validation pending). Previous `e33431b0...` validation live (kernel build
+  CRTC-4 missing CMDQ channel (CPU fallback writes) and fixed by #31; validated
+  live on `91607fc7...` (external hardware cursor artifact gone; internal event
+  0x57 / external event 0x58). Previous `e33431b0...` validation live (kernel build
   #58/#29; display #29 hotplug + DP audio audible/unplug-replug/post-s2idle)
   archived under `work/archive/navi-arch-e33431b0/`; `83ef5209...` archived
   under `work/archive/navi-arch-83ef5209/`; intermediate `20d71ad5...`

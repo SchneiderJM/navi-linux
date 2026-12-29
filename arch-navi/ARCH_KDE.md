@@ -16,7 +16,7 @@ cursor bottom-band/right-stretch artifact; root-caused to external CRTC-4
 lacking a CMDQ channel (CPU fallback writes) and fixed by #31. Earlier
 `e33431b0...` validation: hardware-cursor external-monitor plug/unplug clean,
 DP audio audible on monitor 3.5 mm jack, physical unplug/replug, RTC s2idle
-post-resume playback. `91607fc7...` is offline-verified and reflash pending.
+post-resume playback. `91607fc7...` is offline-verified and booted and validated live 2026-12-29.
 It carries the ChromeOS-parity audio UCM ceilings and stock PipeWire curve;
 previous `e33431b0...` is archived under `work/archive/navi-arch-e33431b0/`;
 `83ef5209...` (kernel #58/30 commits; DP audio + DTB #30 + Vulkan) is archived
@@ -358,11 +358,11 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   fixed by DT #30 (`aud_gpio_i2s3_off` `bias-pull-down =
   <MTK_PUPD_SET_R1R0_10>`, with DT comment documenting pre-existing base Rauru
   R1/R0 bug), compiled into current `91607fc7...`; boot warning absence
-  confirmed on `83ef5209...`, post-playback confirmation awaits reflash. Remaining: runtime verify #30 + Vulkan after reflash, optional long
+  confirmed on `83ef5209...`, post-playback confirmation booted and validated live 2026-12-29. Remaining: runtime verify #30 + Vulkan after reflash, optional long
   stress/s2idle soak, production audio sign-off. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 
-## Display hardware-cursor / external-monitor validation 2026-12-28/29 (on `e33431b0...`; #31 fix in `91607fc7...` pending reflash)
+## Display hardware-cursor / external-monitor validation 2026-12-28/29 (on `e33431b0...`; #31 fix validated live on `91607fc7...`)
 
 **Update 2026-12-29:** on `83ef5209...` the external monitor alone showed a
 corrupted bottom band + cursor right-edge stretching while the hardware cursor

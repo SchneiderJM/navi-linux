@@ -30,7 +30,7 @@ overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
 runtime PM + #30 Rauru I2S3 off-state bias DTB + #31 lazy CMDQ slot fix +
 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio + DP
 audio overlay + baked `vulkan-panfrost` + `vulkan-mesa-implicit-layers`,
-preflight passed) awaits reflash. Logs in
+preflight passed) booted and validated live 2026-12-29. Logs in
 `logs/display-unplug-20261228/new-image-verification*.txt`,
 `logs/display-artifact-20261229/`, `logs/audio-validation-20261228/`,
 `logs/audio-stress-20261228/`, `logs/vulkan-test-20261228/`.
@@ -127,11 +127,11 @@ Current display/audio/BT/Vulkan status (2026-12-29): image `91607fc7...`
 off-state bias DTB + #31 lazy CMDQ slot fix) bakes the validated DP/ANX7625
 audio overlay (UCM HDMI + WirePlumber `S24_32LE`) + Vulkan packages
 (`vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD
-rootfs); reflash pending. Previous image `83ef5209...` booted 2026-12-29:
+rootfs); booted and validated live 2026-12-29. Previous image `83ef5209...` booted 2026-12-29:
 0 failed units, #30 pinctrl boot warning absent, `vulkaninfo --summary` sees
 Mali-G925/PanVK; external monitor hardware-cursor bottom-band/right-stretch
 artifact root-caused to external CRTC-4 having no CMDQ slot (CPU fallback
-writes) and fixed by #31 (runtime validation pending reflash). Validation was
+writes) and fixed by #31 (validated live 2026-12-29). Validation was
 live on previous `e33431b0...`: hardware cursor +
 external monitor plug/unplug clean (no SMMU/vblank faults, LARB21 active,
 cursor EXDMA active while external EXDMA suspended); DP audio audible via

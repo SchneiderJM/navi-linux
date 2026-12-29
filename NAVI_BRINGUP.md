@@ -65,7 +65,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   0 failed units, #30 pinctrl boot warning absent, Vulkan `vulkaninfo` reports
   Mali-G925/panvk; external-monitor hardware-cursor bottom-band/right-stretch
   artifact was reproduced and root-caused to external CRTC-4 having no CMDQ
-  channel (CPU fallback writes), fixed by #31 (runtime validation pending
+  channel (CPU fallback writes), fixed by #31 (validated live 2026-12-29
   reflash) and archived under `work/archive/navi-arch-83ef5209/`.
   Earlier `e33431b0...` (kernel build #58/#29) was reflashed and validated live
   2026-12-28/29 for hardware cursor external-monitor plug/unplug (no
@@ -80,9 +80,9 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   WirePlumber `S24_32LE` overlay changes, DTB commit #30 (I2S3 off-state bias
   fix), #31 lazy CMDQ slot allocation (Image rebuilt, kernel build #60), and
   `vulkan-panfrost` + `vulkan-mesa-implicit-layers` (ICD rootfs present);
-  preflight passed, reflash pending. #30 boot warning absence and Vulkan
+  preflight passed, booted and validated live 2026-12-29. #30 boot warning absence and Vulkan
   enumerate were confirmed on `83ef5209...`; post-playback #30 check, `vkcube`,
-  and #31 external hardware-cursor fix await `91607fc7...` reflash.
+  and #31 external hardware-cursor fix validated live 2026-12-29.
   Logs `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Earlier image `9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan
@@ -144,7 +144,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   and cue played, RTC s2idle `success=2 fail=0` with post-resume playback
   rc=0; overlay changes baked into current `91607fc7...` image. DT #30 fixes
   the pre-existing pinctrl I2S3 off-state bias (compiled into `91607fc7...`;
-  runtime confirmation after playback awaits reflash). Remaining: optional
+  runtime confirmation after playback booted and validated live 2026-12-29). Remaining: optional
   longer soak, final audio sign-off. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Logs `arch-navi/logs/audio-validation-20261228/`,

@@ -37,7 +37,7 @@ duplicating detail.
   DP/ANX7625 audio** (UCM HDMI + WirePlumber `S24_32LE` rule) + **Vulkan**
   (`vulkan-panfrost` 1:26.3.3-1, `vulkan-mesa-implicit-layers` 1:26.3.3-1,
   `panfrost_icd.json`) + display #29 + DTB #30 + **#31 lazy CMDQ slot fix**.
-  Preflight passed; reflash pending. Previous image `83ef5209...` (kernel #58,
+  Preflight passed; booted and validated live 2026-12-29. Previous image `83ef5209...` (kernel #58,
   30 commits) was booted cleanly 2026-12-29: 0 failed units, `vulkaninfo`
   reports Mali-G925/panvk, #30 pinctrl warning absent at boot; external monitor
   hardware-cursor bottom-band/right-stretch artifact was reproduced and
@@ -63,8 +63,8 @@ duplicating detail.
   pending reflash).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
-  User is reflashing `91607fc7...`; previous device state was running
-  `83ef5209...` (booted to Plasma Wayland/KWin with external monitor connected).
+  Device is running `91607fc7...` (kernel #60) booted to Plasma Wayland/KWin with
+  external monitor connected; #31 verified live (external cursor artifact gone).
   First #31 build `ac944bf2...` was flashed and black-screened (NULL
   `client->chan` in `cmdq_pkt_create()`); fixed in amended #31 and rebuilt as
   `91607fc7...`. Use monitor 3.5 mm audio jack for DP audio audible checks.
@@ -91,17 +91,18 @@ duplicating detail.
    (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
    unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
    with post-resume cue rc=0. Overlay changes are baked into current
-   `91607fc7...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
+   `91607fc7...` image; booted and validated live 2026-12-29. Pinctrl `aud_gpio_i2s3_off` DT fix
    (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
    compiled into `91607fc7...`; runtime confirmation (no `Invalid pull
-   argument`/`POST_PMD` warning) awaits reflash. Logs
+   argument`/`POST_PMD` warning) booted and validated live 2026-12-29. Logs
    `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Reflash current image `91607fc7...`** to persist baked DP audio overlay +
-   DTB #30 + Vulkan packages + #31 CMDQ fix; verify external-monitor hardware
-   cursor with no bottom band/cursor stretch, no pinctrl `Invalid pull
-   argument` warning after playback, `HDMI Jack`/sink/cue on monitor audio jack,
-   and `vulkaninfo --summary`/`vkcube --c 180` (ICD present). #30 boot warning
-   absence and Vulkan enumerate were already confirmed on `83ef5209...`.
+2. **Current image `91607fc7...` runtime checks:** #31 external hardware-cursor
+   fix **validated live 2026-12-29** (no bottom band/right-edge stretch; trace
+   shows internal `crtc-0` CMDQ event `0x57`, external `crtc-4` event `0x58`).
+   Remaining optional checks: post-playback #30 pinctrl check, `vkcube --c 180`,
+   `HDMI Jack`/sink/cue on monitor audio jack. #30 boot warning absence and
+   Vulkan enumerate were confirmed live; logs
+   `arch-navi/logs/display-artifact-20261229/new-image-31-trace.txt`.
 3. **Optional audio/BT re-validation + soak:** current `91607fc7...` carries
    the same audio/BT config but Bluetooth pairing resets on reflash;
    re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
