@@ -1,20 +1,23 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
 Status: **latest image built and offline-verified 2026-12-29 (sha256
-`95227762...`)** with kernel build #58 Image unchanged / 30-commit branch
+`83ef5209...`)** with kernel build #58 Image unchanged / 30-commit branch
 including #28 VCP suspend/resume register-offset fix, #29 EXDMA layer
 runtime-PM fix, #30 Rauru I2S3 off-state bias DT fix (pre-existing base-DT
 R1/R0 bug; DTBs rebuilt), plus config-only `CONFIG_BT_RFCOMM=y` and
-`CONFIG_INPUT_UINPUT=y` (102 built-in symbols). It bakes the validated DP/ANX7625
-audio UCM + WirePlumber `S24_32LE` rule on top of the display #29 fix. **Live validation was on
+`CONFIG_INPUT_UINPUT=y` (102 built-in symbols). It bakes the validated
+DP/ANX7625 audio UCM + WirePlumber `S24_32LE` rule, DTB #30, and Vulkan packages
+(`vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD
+`panfrost_icd.json`) on top of the display #29 fix. **Live validation was on
 previous image `e33431b0...`** (2026-12-28/29; display hardware-cursor
 external-monitor plug/unplug clean, DP audio audible on monitor 3.5 mm jack,
-physical unplug/replug, RTC s2idle post-resume playback); `95227762...` is
+physical unplug/replug, RTC s2idle post-resume playback); `83ef5209...` is
 offline-verified and reflash pending. It carries the ChromeOS-parity audio
 UCM ceilings and stock PipeWire curve; previous `e33431b0...` is archived
 under `work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...` (DP audio
 overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
-earlier `9ca0e2fa...` (kernel build
+`95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
+`work/archive/navi-arch-95227762/`; earlier `9ca0e2fa...` (kernel build
 #57/#28; audio/BT/Vulkan validation) archived under
 `work/archive/navi-arch-9ca0e2fa/`. Older `cd3816a6...` (kernel build
 #56/#28) archived under `work/archive/navi-arch-cd3816a6/`. The earlier cleanup rebuild
@@ -32,18 +35,18 @@ idle s2idle. Debian wip95 remains the known-good Debian fallback in the parent
 Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
-  `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,555,355,136 B, sha256
-  `95227762d2bc43c98b549072bfe383343fddf64f19f9451f157778636698e436`
+  `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,563,743,744 B, sha256
+  `83ef52094877e05692b8dc152b57da89449a3d9a786df0d89101b27420af22dd`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `6cd23edad7ba5b8517d3bea20cd0ad1b5e429a3588e015706336d37f1b89a283`
-  (4,744,806,400 B; btrfs zstd:3; `btrfs check` clean)
+  sha256 `87ba543231dc06903deeb344e636f1781e26f3df03ad44af2f6c24eb13ece7a3`
+  (4,753,195,008 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `d0d4751fe0d32486b97c7a5c6a7a6709197068a5be0f1167609330a81a2cdefd`
+  `909dd54477bb2854b28f1ae5143efd166bcd0be945b7517d4c98bca851f6d431`
   (20,471,808 B; kernel build #58 / #28 VCP fix + #29 EXDMA runtime PM +
   #30 Rauru I2S3 bias DTB + `BT_RFCOMM=y`/`INPUT_UINPUT=y` config + Arch
   cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `31e7cbae92c82ffc6b76cc26e3943c5f4a00a908eb01927fb496df89d36776a6`
+  `0d7afa0c888b80c8f1460c38122c09cebe3a266287b79e0ca14429834c807cca`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Kernel `arch-navi/boot/Image-wip95` sha256
   `0d275c3ed99a5772f29664ff5aa86fc408ce38909c70926141af2830d29c8e49`
@@ -57,6 +60,7 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Previous image archives: `work/archive/navi-arch-e33431b0/` (kernel build
   #58/#29; display #29 + live DP audio validation),
   `work/archive/navi-arch-20d71ad5/` (DP audio overlay before DTB #30),
+  `work/archive/navi-arch-95227762/` (DP audio + DTB #30 before Vulkan bake),
   `work/archive/navi-arch-9ca0e2fa/`
   (kernel build #57, #28; audio/BT/Vulkan validation),
   `work/archive/navi-arch-cd3816a6/` (kernel build #56, #28),
@@ -223,7 +227,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   capture passed on dynamically detected UVC node (`/dev/video5`, 20,117 B
   valid 1280×720 JPEG). VCP suspend timeout warning fixed by kernel #28
   (validated warning-free on cd3816a6 and #56/#57/#58; included in current
-  image `95227762...`).
+  image `83ef5209...`).
   Logs `arch-navi/logs/arch-cleanup-validation/suspend-sandisk.txt` and
   `sandisk-boot.txt`.
   Camera capture **verified on `/dev/video4`** (46,789 B valid 1280×720 MJPEG
@@ -243,7 +247,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
   known TAS/VCP benign messages; audio production-release gates remain deferred.
 
-## Audio / Bluetooth validation 2026-12-28 (images `cd3816a6` + `9ca0e2fa`; same config in current `95227762`)
+## Audio / Bluetooth validation 2026-12-28 (images `cd3816a6` + `9ca0e2fa`; same config in current `83ef5209`)
 
 - **Current audio policy:** ChromeOS ROOT-A audio config extracted read-only:
   `/etc/cras/navi/sof-mt8196_tas2563_5682.card_settings` gives Speaker max
@@ -293,7 +297,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   capture non-silent (peak 0.187/RMS 0.0053), HFP playback rc=0. Logs
   `bt-hfp-profiles.txt`, `bt-hfp-test.txt`.
   **Permanent fix in previous image `9ca0e2fa...` (same config in current
-  `95227762...`):** `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` built-in
+  `83ef5209...`):** `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` built-in
   (no module tree; 102 built-ins; also fixes BlueZ AVRCP `uinput` failure).
   **Reflash validation 2026-12-28 (on `9ca0e2fa...`):** config and
   `/dev/uinput` verified; no RFCOMM error; Soundcore A3i re-paired; mSBC/CVSD
@@ -309,15 +313,16 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   second normal-speech sample clean (peak 3551, 0 clipped, 10.24 s active);
   first sample had brief loud/close clipping (34 samples/channel, 0.007%) —
   keep ChromeOS parity gains.
-- **Vulkan live test (2026-12-28 on `9ca0e2fa...`; package not baked):**
-  installed `vulkan-panfrost` + `vulkan-mesa-implicit-layers` live; current
-  `95227762...` has no `/usr/share/vulkan/icd.d` / `vulkan-panfrost`.
-  `vulkaninfo --summary`
-  reports Mali-G925-Immortalis MC11, `panvk`, Mesa 26.3.3, API 1.4.363 (expected
-  non-conformant warning; initial speculative empty-device warning); `vkcube
-  --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel errors. Logs
-  `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`. Must add package
-  to rootfs/package list + rebuild for persistence across future reflash.
+- **Vulkan live test then baked (2026-12-28/29):** live test on `9ca0e2fa...`
+  installed `vulkan-panfrost` + `vulkan-mesa-implicit-layers`; `vulkaninfo
+  --summary` reported Mali-G925-Immortalis MC11, `panvk`, Mesa 26.3.3, API
+  1.4.363 (expected non-conformant warning; initial speculative empty-device
+  warning); `vkcube --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel
+  errors. Packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
+  1:26.3.3-1 are now baked into current `83ef5209...` (`panfrost_icd.json` in
+  rootfs; package manifests updated); runtime `vulkaninfo`/`vkcube` check
+  pending reflash. Logs
+  `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`.
 - **Volume-safety policy (accepted 2026-12-28):** leave as-is — fixed
   ChromeOS-parity UCM ceilings + stock PipeWire curve, no extra service/clamp.
   Documented residual risk: `>100%` PipeWire software volume unclamped; raw
@@ -326,7 +331,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   controls; headphone DAC1 raw max 127 equals ChromeOS max 0 dB. Normal
   UI/buttons stay at ChromeOS ceilings.
 - **DP/ANX7625 audio path validated 2026-12-28/29 (live on `e33431b0...`,
-  baked into current `95227762...`):** dock+monitor connected (Samsung Odyssey
+  baked into current `83ef5209...`):** dock+monitor connected (Samsung Odyssey
   G5; use monitor 3.5 mm audio jack — no built-in speakers). UCM
   `SectionDevice."HDMI"` + verb-level DL2→I2SOUT3 csets (`PlaybackPCM
   hw:${CardId},1`, `JackControl "HDMI Jack"`) exposes the HDMI sink (`HDMI
@@ -339,12 +344,12 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   Pinctrl `I2S3` off-state warning (`Invalid pull argument`/`POST_PMD`) is
   fixed by DT #30 (`aud_gpio_i2s3_off` `bias-pull-down =
   <MTK_PUPD_SET_R1R0_10>`, with DT comment documenting pre-existing base Rauru
-  R1/R0 bug), compiled into current `95227762...`; runtime confirmation awaits
-  reflash. Remaining: bake `vulkan-panfrost` into next image, optional long
+  R1/R0 bug), compiled into current `83ef5209...`; runtime confirmation awaits
+  reflash. Remaining: runtime verify #30 + Vulkan after reflash, optional long
   stress/s2idle soak, production audio sign-off. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 
-## Display hardware-cursor / external-monitor validation 2026-12-28/29 (on `e33431b0...`; baked into `95227762...` with #30 DTB)
+## Display hardware-cursor / external-monitor validation 2026-12-28/29 (on `e33431b0...`; baked into `83ef5209...` with #30 DTB)
 
 - Commit #29 `drm/mediatek: keep EXDMA device runtime-resumed while active`
   fixes internal-eDP tiled cursor corruption/SMMU faults on external monitor

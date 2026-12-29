@@ -22,6 +22,8 @@ plasma-meta
 python
 python-pip
 sudo
+vulkan-mesa-implicit-layers
+vulkan-panfrost
 which
 wireplumber
 wpa_supplicant

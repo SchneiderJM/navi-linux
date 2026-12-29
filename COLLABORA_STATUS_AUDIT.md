@@ -4,7 +4,7 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 30 commits; wip95 validated; Arch+KDE image `95227762...` built with DTB #30, validation on `e33431b0...`; 2026-12-29)
+## Current status (branch audio_bringup 30 commits; wip95 validated; Arch+KDE image `83ef5209...` built with DTB #30, validation on `e33431b0...`; 2026-12-29)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **30 logical commits** on local
@@ -12,14 +12,15 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   fingerprint DT + 1 EXDMA runtime PM), clean at
   `011883ea9c60ee0dd2cb5ee669e9ff8bb97498dd`; full diff sha256
   `5de7c5ba31a12255fc87bbc0a352d4c98f51019f8c63e730adb24b01739a1130`; see
-  `KERNEL_PATCHES.md`. Latest Arch image `95227762...` built 2026-12-29
+  `KERNEL_PATCHES.md`. Latest Arch image `83ef5209...` built 2026-12-29
   (kernel build #58 Image unchanged / #28+#29+#30 DT fix + config-only
   `CONFIG_BT_RFCOMM=y` /
-  `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP audio overlay; reflash
-  pending); validation live on previous `e33431b0...` (kernel build #58/#29;
-  display hotplug + DP audio audible/unplug-replug/post-s2idle) archived under
-  `work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...` (DP audio
-  overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
+  `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP audio overlay + Vulkan
+  packages; reflash pending); validation live on previous `e33431b0...` (kernel
+  build #58/#29; display hotplug + DP audio audible/unplug-replug/post-s2idle)
+  archived under `work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...`
+  archived under `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio +
+  DTB #30 before Vulkan bake) archived under `work/archive/navi-arch-95227762/`;
   earlier `9ca0e2fa...` (kernel build #57; audio/BT/Vulkan validation) archived
   under `work/archive/navi-arch-9ca0e2fa/`;
   `cd3816a6...` archived under `work/archive/navi-arch-cd3816a6/`;
@@ -41,7 +42,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
   sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
   **Arch Linux ARM + KDE image built/offline-verified and hardware-validated
-  2026-12-27**, then current image `95227762...` (kernel build #58 / 29
+  2026-12-27**, then current image `83ef5209...` (kernel build #58 / 29
   commits) reflashed and validated 2026-12-28 for hardware-cursor external
   monitor plug/unplug (`arch-navi/ARCH_KDE.md`; Plasma Wayland login +
   Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety defaults,
@@ -89,22 +90,24 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   `CONFIG_BT_RFCOMM` (`=m`, no module tree), proven with temporary `rfcomm.ko`
   (mSBC/CVSD profiles, capture/playback work); permanent `CONFIG_BT_RFCOMM=y`
   + `CONFIG_INPUT_UINPUT=y` in previous image `9ca0e2fa...` (same config in
-  current `95227762...`), reflashed and validated 2026-12-28 (built-in config +
+  current `83ef5209...`), reflashed and validated 2026-12-28 (built-in config +
   `/dev/uinput`; HFP mSBC/CVSD switch,
   capture, cue playback, A2DP reconnect/playback, s2idle BT/HFP with post-resume
   HFP switch/capture; card defaults to A2DP after resume; one non-fatal SCO
   unknown-handle line). Wired headset mic re-test clean (0 clipped on normal
   speech; CBJ 28/STO1 24 kept). Vulkan live-tested via `vulkan-panfrost`
-  (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0; package not yet baked and
-  absent from current `95227762...`). Volume-safety policy accepted as-is
+  (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0); packages
+  `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1 are
+  now baked into current `83ef5209...` (runtime check pending reflash).
+  Volume-safety policy accepted as-is
   2026-12-28 (no extra clamp service; raw ALSA and >100% software residual
   documented). DP/ANX7625 audio validated 2026-12-28/29 with dock+monitor
   (UCM HDMI + WirePlumber S24_32LE; HDMI Jack/sink on, cue rc=0 width 24 no
   ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
   re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
-  current `95227762...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
+  current `83ef5209...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
   image (runtime confirmation pending reflash). Pending: production sign-off,
-  bake Vulkan package. wip90–wip91 add MT8196 JPEG/video
+  runtime Vulkan check after reflash. wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated
   JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP idle release fixes s2idle and
   cached query stops repeat timeouts. Open: HEVC hardware encode fails
@@ -122,7 +125,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   built-in + modules-load masks and is reflash-validated 2026-12-27 with
   `/dev/fuse`, active xdg-document-portal + portal mount, clean modules-load).
   Validation on `e33431b0...` (kernel build #58 / 29 commits) / baked into
-  current `95227762...` (30 commits incl. DTB #30): hardware cursor + external
+  current `83ef5209...` (30 commits incl. DTB #30): hardware cursor + external
   monitor plug/unplug with commit #29:
   no internal-eDP corruption/SMMU faults; cursor EXDMA active, external EXDMA
   suspended, shared LARB21 active; 0 SMMU faults/vblank timeout. Logs
@@ -153,8 +156,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 | Bluetooth | Dev-Ready | Working | MT7925 BT firmware loaded, hci0 up errors=0; firmware synced (wip81+); clean across suspend cycles |
 | Clocks | Dev-Ready | Working | clk_summary populated; all subsystems clocked |
 | CPUFreq | Dev-Ready | Working | mtk-cpufreq-hw; policies 0/4/7, ~339 MHz–3.626 GHz |
-| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28 on current image `95227762...` (#29 hardware-cursor fix); right native DP disabled |
-| Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28/29; ANX7625 DP audio validated 2026-12-28/29 (UCM HDMI + S24_32LE rule, cue rc=0, audible on monitor 3.5 mm jack, physical unplug/replug, post-s2idle playback rc=0; baked into `95227762...`) |
+| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28 on current image `83ef5209...` (#29 hardware-cursor fix); right native DP disabled |
+| Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28/29; ANX7625 DP audio validated 2026-12-28/29 (UCM HDMI + S24_32LE rule, cue rc=0, audible on monitor 3.5 mm jack, physical unplug/replug, post-s2idle playback rc=0; baked into `83ef5209...`) |
 | Disp - HDMI | Dev-Ready | N/A (hardware) | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode |
 | Disp - PWM | Dev-Ready | Working | GP PWM controllers registered; panel backlight via eDP AUX |
 | DVFS | Dev-Ready | Working | cpufreq + UFS devfreq + GPU devfreq + regulators |
@@ -192,7 +195,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   tested.
 - External monitor unplug hardware-cursor corruption is fixed by commit #29
   (EXDMA layer runtime PM) and validated on `e33431b0...`; baked into current
-  `95227762...`. Pinctrl I2S3 off-state bias bug fixed by #30 in current image
+  `83ef5209...`. Pinctrl I2S3 off-state bias bug fixed by #30 in current image
   (runtime confirmation pending reflash). See
   `DISPLAY_BRINGUP.md` and logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.

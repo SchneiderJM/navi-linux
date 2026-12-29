@@ -28,12 +28,13 @@ duplicating detail.
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `95227762d2bc43c98b549072bfe383343fddf64f19f9451f157778636698e436`
-  (kernel build #58 / 30 commits; other artifact hashes in `CHECKPOINT.md`).
-  Built 2026-12-29 from the validated overlay; **bakes DP/ANX7625 audio** (UCM
-  HDMI + WirePlumber `S24_32LE` rule) on top of the display #29 fix and DTB
-  commit #30 (Rauru I2S3 off-state bias; Image unchanged from #58). Preflight
-  passed; reflash pending. Runtime verification of #30 (no pinctrl warning
+  `83ef52094877e05692b8dc152b57da89449a3d9a786df0d89101b27420af22dd`
+  (kernel build #58 Image unchanged / 30 commits; other artifact hashes in
+  `CHECKPOINT.md`). Built 2026-12-29 from the validated overlay; **bakes
+  DP/ANX7625 audio** (UCM HDMI + WirePlumber `S24_32LE` rule) + **Vulkan**
+  (`vulkan-panfrost` 1:26.3.3-1, `vulkan-mesa-implicit-layers` 1:26.3.3-1,
+  `panfrost_icd.json`) on top of display #29 fix and DTB commit #30 (Rauru
+  I2S3 off-state bias). Preflight passed; reflash pending. Runtime verification of #30 (no pinctrl warning
   after playback) awaits reflash. Validation was performed live on previous image
   `e33431b0...`: hardware cursor/plug-unplug clean (no SMMU/vblank faults,
   LARB21 active), DP audio audible on monitor 3.5 mm jack, physical
@@ -46,22 +47,25 @@ duplicating detail.
 - **Previous images:** `e33431b0...` (kernel build #58/#29; display #29 + live
   DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
   `20d71ad5...` (DP audio overlay before DTB #30) archived under
-  `work/archive/navi-arch-20d71ad5/`; `9ca0e2fa...` (kernel build #57;
-  audio/BT/Vulkan validation) archived under `work/archive/navi-arch-9ca0e2fa/`.
-  Fresh reflash has no baked Vulkan ICD (`vulkan-panfrost` absent) and no
-  persisted Bluetooth pairing.
+  `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio + DTB #30 before
+  Vulkan bake) archived under `work/archive/navi-arch-95227762/`;
+  `9ca0e2fa...` (kernel build #57; audio/BT/Vulkan validation) archived under
+  `work/archive/navi-arch-9ca0e2fa/`. Fresh reflash has no persisted
+  Bluetooth pairing; Vulkan is now baked (`vulkaninfo`/`vkcube` runtime check
+  pending reflash).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
   Still running previous image `e33431b0...` with live DP-audio overlay changes;
   booted to Plasma Wayland/KWin with external monitor connected (Samsung
   Odyssey G5 via dock; use monitor 3.5 mm audio jack for DP audio audible
-  checks). Reflash to `95227762...` pending.
+  checks). Reflash to `83ef5209...` pending.
 - **Debian fallback:** `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`),
   full-flash validated 2026-12-26.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-DT snapshot at
+- **Docs archive:** pre-Vulkan snapshot
+  `work/archive/docs-pre-vulkan-20261229/`; pre-DT snapshot
   `work/archive/docs-pre-dt-bias-20261229/`; pre-bake snapshot
   `work/archive/docs-pre-dp-audio-bake-20261229/`; earlier pre-audit snapshot
   `work/archive/docs-pre-display-runtimepm-20261228/`; pre-trim handoff at
@@ -77,35 +81,32 @@ duplicating detail.
    (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
    unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
    with post-resume cue rc=0. Overlay changes are baked into current
-   `95227762...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
+   `83ef5209...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
    (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
-   compiled into `95227762...`; runtime confirmation (no `Invalid pull
+   compiled into `83ef5209...`; runtime confirmation (no `Invalid pull
    argument`/`POST_PMD` warning) awaits reflash. Logs
    `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Reflash current image `95227762...`** to persist baked DP audio overlay +
-   DTB #30; verify `HDMI Jack`/sink/cue on monitor audio jack and no pinctrl
-   `Invalid pull argument` warning after playback.
-3. **Bake Vulkan package:** add `vulkan-panfrost` +
-   `vulkan-mesa-implicit-layers` to Arch rootfs/package manifest, rebuild
-   image, update manifest/docs. Live test passed on `9ca0e2fa...`; current
-   `95227762...` lacks the package/ICD.
-4. **Optional audio/BT re-validation + soak:** current `95227762...` carries
-   the same audio/BT config but pairing/Vulkan install reset on reflash;
+2. **Reflash current image `83ef5209...`** to persist baked DP audio overlay +
+   DTB #30 + Vulkan packages; verify `HDMI Jack`/sink/cue on monitor audio jack,
+   no pinctrl `Invalid pull argument` warning after playback, and
+   `vulkaninfo --summary`/`vkcube --c 180` (ICD present).
+3. **Optional audio/BT re-validation + soak:** current `83ef5209...` carries
+   the same audio/BT config but Bluetooth pairing resets on reflash;
    re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
    s2idle soak remain optional; final audio sign-off after optional soak/Vulkan
    work.
-5. **Internal UFS rootfs/boot migration** (largest structural item): plan
+4. **Internal UFS rootfs/boot migration** (largest structural item): plan
    partitions/boot with depthcharge; keep recovery USB; never modify
    firmware/SPI/GBB/VPD.
-6. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
+5. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
    hardcoded KREL/baseline/30-commit/diff-hash checks; add KernelA/B slot
    update/rollback helper (pacman handles userspace; watch UCM/firmware
    ownership).
-7. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
+6. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
    DRM vblank warning, `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat,
    battery-limit UI, portal warnings, lower s2idle power.
-8. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
+7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;
    regenerate patch series/manifests; keep 30 commits/config sync if still

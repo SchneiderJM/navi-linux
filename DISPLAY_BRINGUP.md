@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 30 commits; Arch+KDE image `95227762...` built with DTB #30; validation on `e33431b0...`; 2026-12-29)
+## Current status (branch audio_bringup 30 commits; Arch+KDE image `83ef5209...` built with DTB #30; validation on `e33431b0...`; 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.
@@ -14,7 +14,7 @@ policy, and validation. Historical failure trails are archived in
   validated; Arch KDE Plasma image hardware-validated 2026-12-27 with eDP-1
   1920x1200, scale 1.3, Xwayland verified). **External monitor plug/unplug
   with hardware cursor validated 2026-12-28/29 on Arch+KDE image `e33431b0...`
-  (baked into current `95227762...` with DTB #30)
+  (baked into current `83ef5209...` with DTB #30)
   (kernel build #58 / commit #29):** no internal-eDP corruption or SMMU faults
   when the dock monitor is unplugged; logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
@@ -22,7 +22,7 @@ policy, and validation. Historical failure trails are archived in
   in the Navi audio DT; **external DP audio validated 2026-12-28/29** (UCM
   HDMI + WirePlumber `S24_32LE`, audible via monitor 3.5 mm audio jack,
   physical unplug/replug re-enumerated sink/playback, RTC s2idle post-resume
-  playback rc=0), baked into current `95227762...` image. Combined dock
+  playback rc=0), baked into current `83ef5209...` image. Combined dock
   xHCI/Ethernet/PD post-s2idle replug remains optional follow-up (earlier wip41
   failure predated MCUPM suspend fix).
 - **Right USB-C1 native DisplayPort is intentionally disabled/deferred.** It
@@ -66,7 +66,7 @@ Replugging resumed LARB21 and fixed it; forcing a software cursor disabled
 `exdma5` and avoided it.
 
 Fix: commit #29 keeps every EXDMA layer device runtime-resumed while its CRTC
-is active. Validated on image `95227762...`: hardware cursor plane active, no
+is active. Validated on image `83ef5209...`: hardware cursor plane active, no
 `KWIN_FORCE_SW_CURSOR`/software-cursor drop-in, `32880000.dma-controller`
 active while `328b0000.dma-controller` is suspended, `32a90000.larb` active,
 no `arm-smmu` faults/`F_TRANSLATION`/`iova` errors/vblank warnings. The

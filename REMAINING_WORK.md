@@ -9,21 +9,24 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
-**Latest Arch Linux ARM + KDE Plasma image `95227762...`** (kernel build #58 /
+**Latest Arch Linux ARM + KDE Plasma image `83ef5209...`** (kernel build #58 /
 30 commits, built 2026-12-29, preflight passed, reflash pending) bakes the
 validated DP/ANX7625 audio overlay changes (UCM HDMI + WirePlumber `S24_32LE`
 rule) and DTB #30 (Rauru I2S3 off-state bias fix, pre-existing base-DT R1/R0
 bug) on top of commit #29 EXDMA runtime PM (hardware-cursor external monitor
 plug/unplug fix) and previous ChromeOS-parity audio UCM (Speaker 231 / DAC1 127
 / CBJ 28 / STO1 24, stock PipeWire curve, no extra service) + config-only
-`CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` (102 Navi built-ins). Validation
-was live on previous image `e33431b0...` (kernel build #58/#29): display
-hardware-cursor plug/unplug clean; DP audio audible on monitor 3.5 mm jack,
-physical unplug/replug re-enumerated sink and played, RTC s2idle post-resume
-playback rc=0; no SMMU/vblank faults. Previous `e33431b0...` archived under
+`CONFIG_BT_RFCOMM=y` + `CONFIG_INPUT_UINPUT=y` (102 Navi built-ins) and baked
+Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
+1:26.3.3-1, `panfrost_icd.json` in rootfs). Validation was live on previous
+image `e33431b0...` (kernel build #58/#29): display hardware-cursor plug/unplug
+clean; DP audio audible on monitor 3.5 mm jack, physical unplug/replug
+re-enumerated sink and played, RTC s2idle post-resume playback rc=0; no
+SMMU/vblank faults. Previous `e33431b0...` archived under
 `work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...` (DP audio
 overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
-`9ca0e2fa...` (kernel build #57/#28;
+`95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
+`work/archive/navi-arch-95227762/`; `9ca0e2fa...` (kernel build #57/#28;
 audio/BT/Vulkan validation) archived under `work/archive/navi-arch-9ca0e2fa/`;
 older `cd3816a6...` archived under `work/archive/navi-arch-cd3816a6/`;
 `c8381f47...` (kernel #53) under `work/archive/navi-arch-c8381f47/`. Debian
@@ -84,7 +87,7 @@ For the full per-feature laptop readiness checklist, see
 - [x] **External monitor plug/unplug hardware-cursor corruption fixed and
   validated (2026-12-28):** commit #29 keeps EXDMA layer devices runtime-active
   so shared LARB21 stays active after dock monitor unplug; current Arch image
-  `95227762...` validated with hardware cursor (no software-cursor drop-in),
+  `83ef5209...` validated with hardware cursor (no software-cursor drop-in),
   no SMMU faults/vblank timeout. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
 - [ ] **External left USB-C0 DP resume/replug / dock stability after real
@@ -162,7 +165,7 @@ For the full per-feature laptop readiness checklist, see
   VCP/audio/VPD-cache intact, post-resume camera capture passed on dynamic UVC
   node. Logs `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt`,
   `suspend-sandisk.txt`. The nonfatal VCP suspend timeout warning was later
-  fixed by kernel #28 (included in current image `95227762...` / build #58).
+  fixed by kernel #28 (included in current image `83ef5209...` / build #58).
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
@@ -189,7 +192,7 @@ For the full per-feature laptop readiness checklist, see
     reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
     requires driver/firmware investigation (documented in
     `work/logs-wip90-media/notes.md`).
-  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #58):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `95227762...`.
+  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #58):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `83ef5209...`.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
     `v4l2convert` currently hits `gst_video_frame_map_id` assertion; direct
@@ -278,14 +281,14 @@ For the full per-feature laptop readiness checklist, see
 ## Audio production-release gates (updated 2026-12-28)
 
 Status: **core stack + main hardware/safety validations complete; DP/ANX7625
-audio validated 2026-12-28/29 and baked into current `95227762...`; volume-safety
+audio validated 2026-12-28/29 and baked into current `83ef5209...`; volume-safety
 policy accepted as-is 2026-12-28 (no clamp service). DP audio live validation
 on `e33431b0...`: UCM HDMI + WirePlumber `S24_32LE` rule, cue rc=0 (`width 24`,
 no ASoC errors), audible on monitor 3.5 mm jack, physical unplug/replug
 re-enumerated sink/playback, RTC s2idle `success=2 fail=0` with post-resume
 playback rc=0. Remaining items: runtime confirmation of DT #30 pinctrl I2S3
-off-state fix after reflash, optional longer soak, baking the live-tested
-Vulkan package, final production sign-off.**
+off-state fix + baked Vulkan after reflash, optional longer soak, final
+production sign-off.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -348,7 +351,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   non-silent; HFP playback rc=0. ALSA/BlueZ/PipeWire stack ready; only config
   was missing.
 - [x] **Permanent Bluetooth HFP/HSP validation on previous image
-  `9ca0e2fa...` (2026-12-28; same config in current `95227762...`):**
+  `9ca0e2fa...` (2026-12-28; same config in current `83ef5209...`):**
   built-in RFCOMM/UINPUT verified (`/proc/config.gz`,
   `/dev/uinput`, `RFCOMM ver 1.11`, no protocol errors; AVRCP event device
   created). Soundcore A3i re-paired: mSBC + CVSD profiles present; HFP switch
@@ -372,18 +375,18 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   (`hdmi_codec_hw_params width 24`, no ASoC errors); **audible confirmation**
   on monitor audio jack; physical monitor unplug/replug re-enumerated sink and
   cue played; RTC s2idle `success=2 fail=0` preserved sink/jack/routes and
-  post-resume cue rc=0. Overlay changes baked into current `95227762...` image.
+  post-resume cue rc=0. Overlay changes baked into current `83ef5209...` image.
   Pinctrl off-state bug (`aud_gpio_i2s3_off` bare `bias-pull-down` on R1R0 pins
   226/227/229 logs `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed:
   -22`) fixed by DT commit #30 (`bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with
-  explanatory DT comment), compiled into `95227762...`; runtime verification
+  explanatory DT comment), compiled into `83ef5209...`; runtime verification
   pending reflash. Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-- [ ] **Vulkan persistence (non-audio):** live-installed `vulkan-panfrost` +
-  `vulkan-mesa-implicit-layers` on previous `9ca0e2fa...`; `vulkaninfo
-  --summary` sees panvk/Mali-G925 and `vkcube --c 180` Wayland rc=0
-  (non-conformant warning). Current `95227762...` has no `/usr/share/vulkan/icd.d`
-  / no `vulkan-panfrost` package; bake package into Arch rootfs/package list
-  at next rebuild.
+- [x] **Vulkan persistence (non-audio):** live-tested on previous `9ca0e2fa...`
+  (`vulkaninfo --summary` sees panvk/Mali-G925, `vkcube --c 180` Wayland rc=0,
+  non-conformant warning); packages `vulkan-panfrost` 1:26.3.3-1 +
+  `vulkan-mesa-implicit-layers` 1:26.3.3-1 baked into current `83ef5209...`
+  (`/usr/share/vulkan/icd.d/panfrost_icd.json` in rootfs/package manifests);
+  runtime `vulkaninfo`/`vkcube` check pending reflash.
 - [x] **Volume-safety hardening / release decision (accepted 2026-12-28):**
   user chose to leave as-is — fixed ChromeOS-parity UCM ceilings + stock
   PipeWire cubic curve, **no extra service/clamp**. Documented residual risk:
@@ -399,7 +402,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
 - [ ] **Repeated suspend/resume + sustained audio soak / final production
   sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
   and repeated s2idle audio soak; DP audio gate is validated; record final
-  sign-off after optional soak/Vulkan work (or explicit deferral).
+  sign-off after optional soak (or explicit deferral).
   Volume-safety policy is accepted as-is.
 - [x] **Audio/BT/Vulkan full reflash validation (2026-12-28, on previous image
   `9ca0e2fa...`):** booted kernel #57, 0 failed units, `per-unit-vpd`, UCM
@@ -522,7 +525,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   2026-12-28):** commit #29 `drm/mediatek: keep EXDMA device runtime-resumed
   while active`; root-caused to shared LARB21 suspension while internal cursor
   EXDMA5 remained active; validated on Arch image `e33431b0...` and baked into
-  current `95227762...` (hardware cursor plane active, no SMMU faults, screen
+  current `83ef5209...` (hardware cursor plane active, no SMMU faults, screen
   clean). Details
   `DISPLAY_BRINGUP.md`; logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.

@@ -50,11 +50,11 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   reflashed validation was on previous image `e33431b0...`; new image bakes
   DP audio overlay + DTB #30):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `95227762d2bc43c98b549072bfe383343fddf64f19f9451f157778636698e436`
-  (5,555,355,136 B); rootfs
-  `6cd23edad7ba5b8517d3bea20cd0ad1b5e429a3588e015706336d37f1b89a283`;
-  kpart `d0d4751fe0d32486b97c7a5c6a7a6709197068a5be0f1167609330a81a2cdefd`;
-  bootpart `31e7cbae92c82ffc6b76cc26e3943c5f4a00a908eb01927fb496df89d36776a6`;
+  `83ef52094877e05692b8dc152b57da89449a3d9a786df0d89101b27420af22dd`
+  (5,563,743,744 B); rootfs
+  `87ba543231dc06903deeb344e636f1781e26f3df03ad44af2f6c24eb13ece7a3`;
+  kpart `909dd54477bb2854b28f1ae5143efd166bcd0be945b7517d4c98bca851f6d431`;
+  bootpart `0d7afa0c888b80c8f1460c38122c09cebe3a266287b79e0ca14429834c807cca`;
   kernel `arch-navi/boot/Image-wip95` sha256
   `0d275c3ed99a5772f29664ff5aa86fc408ce38909c70926141af2830d29c8e49`;
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`. Previous image
@@ -64,12 +64,15 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   shared LARB21 active, no SMMU/vblank faults) and DP/ANX7625 audio (audible
   on monitor 3.5 mm jack, physical unplug/replug, RTC s2idle post-resume cue);
   archived under `work/archive/navi-arch-e33431b0/`. Previous `20d71ad5...`
-  (built 2026-12-29 with DP audio overlay, before DTB #30) archived under
-  `work/archive/navi-arch-20d71ad5/`. The current `95227762...` rebuild
-  (2026-12-29) bakes the validated UCM HDMI + WirePlumber `S24_32LE` overlay
-  changes and DTB commit #30 (I2S3 off-state bias fix; Image unchanged from
-  build #58); preflight passed, reflash pending. Runtime confirmation of #30
-  (no pinctrl warning after playback) awaits reflash.
+  (DP audio overlay before DTB #30) archived under
+  `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio + DTB #30,
+  before Vulkan bake) archived under `work/archive/navi-arch-95227762/`. The
+  current `83ef5209...` rebuild (2026-12-29) bakes the validated UCM HDMI +
+  WirePlumber `S24_32LE` overlay changes, DTB commit #30 (I2S3 off-state bias
+  fix; Image unchanged from build #58), and `vulkan-panfrost` +
+  `vulkan-mesa-implicit-layers` (ICD rootfs present); preflight passed,
+  reflash pending. Runtime confirmation of #30 (no pinctrl warning) and
+  Vulkan enumerate/cube awaits reflash.
   Logs `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Earlier image `9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan
@@ -87,10 +90,12 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   28, STO1 ADC 24,24; stock PipeWire cubic curve, no extra service; software
   default 0.40) and built-in BT RFCOMM/UINPUT. Audio/BT/Vulkan validation
   below was collected on `9ca0e2fa...` with the same rootfs/audio/BT config;
-  the current `95227762...` rebuild adds the validated DP/ANX7625 audio UCM +
-  WirePlumber overlay changes (no kernel change from #58). Display/DP audio
-  was live-validated on `e33431b0...`; the live-installed `vulkan-panfrost`
-  package is not baked into either image.
+  the current `83ef5209...` rebuild adds the validated DP/ANX7625 audio UCM +
+  WirePlumber overlay changes, DTB #30, and baked `vulkan-panfrost` +
+  `vulkan-mesa-implicit-layers` (no kernel Image change from #58). Display/DP
+  audio was live-validated on `e33431b0...`; Vulkan packages were live-tested
+  on `9ca0e2fa...` and are now baked into current image `83ef5209...` (runtime
+  enumerate/cube check pending reflash).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
@@ -99,7 +104,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   CBJ / STO1 24). User tested speakers/headphones and accepted stock PipeWire
   curve at max ceilings (25% reasonable; no extra volume-curve service).
   Validated on reflashed `cd3816a6...` and `9ca0e2fa...` (previous images;
-  same rootfs/audio/BT config carried in current `95227762...`): autonomous
+  same rootfs/audio/BT config carried in current `83ef5209...`): autonomous
   playback/capture,
   safe-defaults fallbacks, s2idle audio, sustained quiet loop, wired
   headphones/headset-mic physical, s2idle with headset, unplug restore,
@@ -117,18 +122,20 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   reconnect/playback, s2idle BT/HFP with post-resume HFP switch/capture
   (card defaults to A2DP after resume). Vulkan live-tested on `9ca0e2fa...`:
   installed `vulkan-panfrost`, `vulkaninfo` sees Mali-G925/PanVK and `vkcube`
-  rc=0 (package not yet baked into image; current `95227762...` has no Vulkan
-  ICD). Volume-safety policy accepted as-is
+  rc=0; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
+  1:26.3.3-1 are now baked into current image `83ef5209...` (ICD
+  `/usr/share/vulkan/icd.d/panfrost_icd.json`; runtime verify pending reflash).
+  Volume-safety policy accepted as-is
   2026-12-28 (no clamp service; raw ALSA/over-100% residual documented).
   DP/ANX7625 audio path **validated 2026-12-28/29** with dock+monitor: UCM
   HDMI section + WirePlumber `S24_32LE` format rule; `HDMI Jack`/sink on,
   quiet cue rc=0 (`width 24`, no ASoC errors), audible confirmation on the
   monitor's 3.5 mm audio jack, physical unplug/replug re-enumerated the sink
   and cue played, RTC s2idle `success=2 fail=0` with post-resume playback
-  rc=0; overlay changes baked into current `95227762...` image. DT #30 fixes
-  the pre-existing pinctrl I2S3 off-state bias (compiled into `95227762...`;
+  rc=0; overlay changes baked into current `83ef5209...` image. DT #30 fixes
+  the pre-existing pinctrl I2S3 off-state bias (compiled into `83ef5209...`;
   runtime confirmation after playback awaits reflash). Remaining: optional
-  longer soak, bake Vulkan package, final audio sign-off. Logs
+  longer soak, final audio sign-off. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
   Logs `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
@@ -139,7 +146,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   feature-release + cached query fixes keep s2idle working
   (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
   use), VP9/AV1/GStreamer MM21 conversion coverage. VCP suspend timeout fixed
-  by #28 (included in current image `95227762...` / kernel builds #57/#58). Logs
+  by #28 (included in current image `83ef5209...` / kernel builds #57/#58). Logs
   `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
@@ -456,6 +463,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   `docs-wip91-media/`, `docs-wip93-camera-fp-ec/`, `docs-volume-policy-20261228/`,
   `docs-vcp-fix-20261228/`, `docs-pre-display-runtimepm-20261228/`,
   `docs-pre-dp-audio-bake-20261229/`, `docs-pre-dt-bias-20261229/`,
+  `docs-pre-vulkan-20261229/`,
   `initrd-init-debug-wip75.sh`, `initrd-init-wip78-provisioning.sh`,
   `patch-series-wip80-11/`.
 
@@ -509,14 +517,12 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   buffer-count mismatch), VCP suspend timeout later fixed by #28; wip91 built and
   live kernel-partition boot-tested; superseded by later full-flash-validated builds. Logs
   `work/logs-wip90-media/`.
-- 2026-12-28: ChromeOS-parity audio ceilings/volume policy; BT RFCOMM/UINPUT
-  config enablement; Vulkan live test (not baked); display external-monitor
-  unplug hardware-cursor corruption root-caused and fixed by commit #29;
-  Arch image `e33431b0...` reflashed/validated for display hotplug + DP audio
-  (audible on monitor jack, unplug/replug, post-s2idle); new images
-  `20d71ad5...` / `95227762...` (2026-12-29) bake DP audio overlay, with
-  `95227762...` adding DTB #30 Rauru I2S3 off-state bias fix (pre-existing
-  base DT bug).
+- 2026-12-28/29: ChromeOS-parity audio ceilings/volume policy; BT RFCOMM/UINPUT
+  config enablement; Vulkan live test then baked into image; display
+  external-monitor unplug hardware-cursor corruption root-caused and fixed by
+  commit #29; DP audio validated audible/unplug-replug/post-s2idle and baked;
+  DTB #30 Rauru I2S3 off-state bias fix (pre-existing base DT bug) and baked
+  Vulkan packages in final image `83ef5209...` (2026-12-29).
 - wip92–wip93: camera/fingerprint/EC bring-up: enabled built-in UVC and
   cros_ec chardev; UVC camera `/dev/video5` at that boot (node can renumber) live capture (1280x720 MJPG / 640x480
   YUYV) validated; SKU5 fingerprint MCU DT enabled (commit #27) -> `/dev/cros_fp`
