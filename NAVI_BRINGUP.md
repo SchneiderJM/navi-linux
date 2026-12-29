@@ -7,7 +7,7 @@ workspace is the self-contained **Arch Linux ARM + KDE Plasma** image under
 checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 `arch-navi/ARCH_KDE.md`.
 
-## Status at a glance (2026-12-28)
+## Status at a glance (2026-12-29)
 
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
   `arch-navi/kernel/linux-mtk-wip/`) — **31 logical commits** clean at
@@ -83,8 +83,16 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   preflight passed, booted and validated live 2026-12-29. #30 boot warning absence and Vulkan
   enumerate were confirmed on `83ef5209...`; post-playback #30 check, `vkcube`,
   and #31 external hardware-cursor fix validated live 2026-12-29.
+  Live validation on `91607fc7...` 2026-12-29: 0 failed units; #31 external
+  hardware cursor artifact gone (events `0x57` internal / `0x58` external);
+  HDMI quiet cue rc=0 with no pinctrl/ASoC warnings; `vulkaninfo` sees
+  Mali-G925-Immortalis MC11 / panvk and `vkcube --c 180` rc=0; 3/3 RTC s2idle
+  cycles passed (`success=3 fail=0`) with no SMMU faults; clamshell mode across
+  4 lid cycles (eDP disabled, DP active) clean except known cosmetic `vblank
+  wait timed out on crtc 0` on internal-panel disable (0 SMMU faults).
   Logs `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*`,
+  `arch-navi/logs/autonomous-20261229/`.
   Earlier image `9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan
   validation and is archived under `work/archive/navi-arch-9ca0e2fa/`; older
   `cd3816a6...` (kernel build #56/#28) archived under
@@ -105,7 +113,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   `vulkan-mesa-implicit-layers` (baked in #58 build; current #60 Image adds #31). Display/DP
   audio was live-validated on `e33431b0...`; Vulkan packages were live-tested
   on `9ca0e2fa...` and are now baked into current image `91607fc7...` (runtime
-  enumerate/cube check pending reflash).
+  enumerate/cube check validated live 2026-12-29).
 - **Audio:** RT5682S + quad TAS2563 + DMIC + ANX7625 hardware paths enabled in
   DT using existing mainline drivers + TAS2563 firmware; userspace safe muted
   boot defaults/VPD calibration (`navi-audio-init.service`), PipeWire/
@@ -134,7 +142,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   installed `vulkan-panfrost`, `vulkaninfo` sees Mali-G925/PanVK and `vkcube`
   rc=0; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
   1:26.3.3-1 are now baked into current image `91607fc7...` (ICD
-  `/usr/share/vulkan/icd.d/panfrost_icd.json`; runtime verify pending reflash).
+  `/usr/share/vulkan/icd.d/panfrost_icd.json`; validated live on 2026-12-29).
   Volume-safety policy accepted as-is
   2026-12-28 (no clamp service; raw ALSA/over-100% residual documented).
   DP/ANX7625 audio path **validated 2026-12-28/29** with dock+monitor: UCM
@@ -144,9 +152,10 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   and cue played, RTC s2idle `success=2 fail=0` with post-resume playback
   rc=0; overlay changes baked into current `91607fc7...` image. DT #30 fixes
   the pre-existing pinctrl I2S3 off-state bias (compiled into `91607fc7...`;
-  runtime confirmation after playback booted and validated live 2026-12-29). Remaining: optional
-  longer soak, final audio sign-off. Logs
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  boot pinctrl warning absent and post-playback check clean 2026-12-29).
+  Remaining: optional longer soak, final audio sign-off. Logs
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*` and
+  `arch-navi/logs/autonomous-20261229/`.
   Logs `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
   `arch-navi/logs/vulkan-test-20261228/`, `work/audio-validation-20261228/`,
@@ -156,7 +165,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   feature-release + cached query fixes keep s2idle working
   (`success=2 fail=0`). **Open:** HEVC HW encode broken (`cores=0 dpb=0`; do not
   use), VP9/AV1/GStreamer MM21 conversion coverage. VCP suspend timeout fixed
-  by #28 (included in current image `91607fc7...` / kernel builds #57/#58). Logs
+  by #28 (included in current image `91607fc7...` / kernel build #60). Logs
   `work/logs-wip90-media/`.
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
@@ -255,7 +264,9 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   **33 files** = 29 C/header/Makefile/Kconfig + 4 DTS); full diff
   `work/builds/wip95/kernel-source.patch` sha256
   `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`;
-  generated patches `work/patch-series-audio_bringup/` (30).
+  `work/patch-series-audio_bringup/` (31). Kernel baseline/release metadata:
+  `arch-navi/kernel/kernel-baseline`, `kernel-release`, refreshed by
+  `arch-navi/tools/refresh-kernel-metadata.sh`.
   Earlier 21-commit `navi-wip80` baseline: `work/builds/wip80/kernel-source.patch`,
   `work/patch-series-wip80/`. Full inventory/upstream checks:
   `KERNEL_PATCHES.md`.
@@ -271,7 +282,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   CRTC vblank skip, MCUPM init driver + `mcupm@c240000` DT node, MFG always-on
   workaround; media VCP idle feature release (commit #25) avoids VCP blocking
   s2idle after codec access; VCP suspend timeout warnings fixed by kernel #28
-  (included in current image #59).
+  (included in current image #60).
 - DTS: Navi board bring-up (eDP `samsung,atna33xc20` enable GPIO216, ANX7625
   bridge-only on i2c4 `0x58` GPIO14/81/86, DSI0 path, Elan/Goodix, keyboard
   backlight, GPU/UFS rails, nine PMIC `regulator-always-on` rails preventing
@@ -448,6 +459,10 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   - `DOCUMENT_AUDIT_INSTRUCTIONS.md` — repeatable documentation audit/trim
     checklist and doc scope rules.
   - `HANDOFF_NEXT.md` — current next-session handoff/checklist.
+  - `UFS_MIGRATION_PLAN.md` — read-only UFS inventory + staged internal-rootfs
+    migration plan (no internal writes yet).
+  - `UPDATE_ROLLBACK_PLAN.md` — back-up matrix and KernelA/B update/rollback
+    design (`update-usb-kernel.sh` + `refresh-kernel-metadata.sh`).
 - Artifacts: `work/patch-series-audio_bringup/` (31 generated patches + README),
   `work/patch-series-wip80/` (21 patches + README), `work/builds/wip80/`,
   `work/builds/wip83/`, `work/builds/wip84/`, `work/builds/wip85/`,

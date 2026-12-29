@@ -11,7 +11,7 @@
 #   - arch-navi/arch-rootfs/navi-arch-manifest.env
 #
 # Usage: build-arch-image.sh [--skip-overlay] [--generic] [--rootfs DIR]
-# Env: NAVI_ROOTFS=DIR (or --rootfs), NAVI_GENERIC=1
+# Env: NAVI_ROOTFS=DIR (or --rootfs), NAVI_GENERIC=1, NAVI_KREL=<release>
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -30,7 +30,8 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-KREL="7.3.0-rc5-next-20260928+"
+KREL="${NAVI_KREL:-$(tr -d "[:space:]" < "$ROOT/kernel/kernel-release")}"
+[ -n "$KREL" ] || { echo "ERROR: empty kernel release (arch-navi/kernel/kernel-release)" >&2; exit 1; }
 ROOTFS_IMG="$DIR/navi-arch-rootfs.btrfs"
 BOOTPART_IMG="$ROOT/boot/bootpart-arch.img"
 KPART="$ROOT/boot/navi-arch.kpart"

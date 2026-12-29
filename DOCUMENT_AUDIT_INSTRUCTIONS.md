@@ -24,6 +24,8 @@ Check that each file has one job; merge/trim overlap:
 | `HANDOFF_NEXT.md` | Current next-session handoff/checklist and device/artifact state |
 | `BATTERY_CHARGE_LIMIT.md` | EC charge-control protocol, userspace service, future UI requirement |
 | `CHECKPOINT.md` | Validated checkpoint + artifact/pruning inventory |
+| `UFS_MIGRATION_PLAN.md` | Internal UFS migration plan (read-only inventory + staged future plan) |
+| `UPDATE_ROLLBACK_PLAN.md` | Update/rollback design, A/B kernel slots, backup matrix |
 | `arch-navi/ARCH_KDE.md` | Arch ARM + KDE build, hashes, credentials/security, validation checklist |
 | `arch-navi/README.md` | Self-contained Arch workspace layout |
 | `arch-navi/kernel/UPSTREAM_STATUS.md` | Per-commit upstream classification/tracking table |

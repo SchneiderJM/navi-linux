@@ -26,7 +26,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > BT/HFP s2idle, wired headset mic clean). Vulkan live-tested on `9ca0e2fa...`:
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
 > packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` now baked into
-> current `91607fc7...` (runtime check pending reflash).
+> current `91607fc7...` (validated live on 2026-12-29).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor
@@ -36,7 +36,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > on `91607fc7...` (external hardware cursor artifact gone; internal event 0x57
 > / external event 0x58). JPEG/H.264/H.265 media validated;
 > HEVC encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
-> status-register timeout fixed by #28 (included current #59). Camera UVC and
+> status-register timeout fixed by #28 (included current #60). Camera UVC and
 > raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
 > EC RGB IIO and standard Linux charge-threshold sysfs are not implemented by
 > decision (battery sustainer works via userspace boot service 78/82). Navi is
@@ -47,8 +47,13 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > no ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
 > re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
 > current `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
-> image (runtime confirmation pending reflash). Pending audio gates: optional
-> longer soak; runtime Vulkan check after reflash.
+> image (validated live on 2026-12-29). Vulkan runtime (`vulkaninfo` +
+> `vkcube --c 180` rc=0) validated live on 2026-12-29; 3/3 RTC s2idle cycles
+> and 4 clamshell cycles clean (cosmetic crtc0 vblank timeout only, 0 SMMU
+> faults). Internal UFS migration and update/rollback workflow are planned
+> only (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`;
+> `update-usb-kernel.sh` image-copy verified). Pending audio gates: optional
+> longer soak and final sign-off.
 
 |                   | MT8196/MT8894 | Google Rauru/Navi | Genio Pro 5100 | Notes         |
 | -                 | ------------- | ----------------- | -------------- | ------------- |

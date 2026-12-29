@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 31 commits; Arch+KDE image `91607fc7...` built with DTB #30 + #31 lazy CMDQ; live validation on `e33431b0...`/`83ef5209...`; 2026-12-29)
+## Current status (branch audio_bringup 31 commits; current Arch+KDE image `91607fc7...` with DTB #30 + #31 lazy CMDQ; live-validated 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.
@@ -102,7 +102,12 @@ CRTC is first enabled; internal gets slot 0 (event 0x57), external gets slot 1
 `91607fc7...` (kernel #60): both CRTCs have valid channels/events in kprobe
 trace, external hardware cursor shows no bottom band/right-edge stretch.
 Logs/traces in `arch-navi/logs/display-artifact-20261229/` (including
-`new-image-31-trace.txt`).
+`new-image-31-trace.txt`). On current `91607fc7...` (2026-12-29): 3/3 RTC
+s2idle cycles passed (`success=3 fail=0`) with no SMMU faults; clamshell mode
+across 4 lid open/close cycles kept external DP active and disabled internal
+eDP cleanly, each internal disable logging the known cosmetic `vblank wait
+timed out on crtc 0` warning with 0 SMMU faults and 0 failed units (not
+patching). Logs `arch-navi/logs/autonomous-20261229/`.
 
 ## Working display path
 
@@ -157,3 +162,6 @@ Navi external path uses `dl_in_relay1_5`; internal DVO0 uses
 - Recheck #29 when upstream runtime-resumes all EXDMA layer devices/LARBs;
   recheck #30 when upstream Rauru DT/pinctrl handles R1/R0 bias on pins
   226/227/229.
+- Known harmless cosmetic warning: `vblank wait timed out on crtc 0` when
+  disabling internal eDP in clamshell/lid-close (no functional impact or SMMU
+  faults across 4 cycles; left unpatched).

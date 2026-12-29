@@ -6,28 +6,34 @@ under `arch-navi/`.
 
 ## Current status
 
-- Device: previous image `83ef5209...` (kernel build #58, 30 commits: #28/#29/#30
-  + baked DP audio + Vulkan) was reflashed and booted cleanly 2026-12-29
-  (0 failed system/user units; `vulkaninfo --summary` sees Mali-G925-Immortalis
-  MC11 / panvk; #30 pinctrl boot warning absent). Testing it exposed an
-  external-monitor-only hardware-cursor artifact (corrupted bottom band plus
-  cursor stretching toward the right edge while the pointer moves; internal eDP
-  fine; software cursor removes it). Root cause: active external CRTC-4 had
-  `chan = NULL` / `cmdq_event = 0` because the 5 display-path CRTCs consumed the
-  mutex's 2 CMDQ/mbox slots, forcing unsynchronized CPU register writes from the
-  outproc vblank IRQ; fixed by #31. The first #31 image `ac944bf2...` was
-  flashed and black-screened because `cmdq_pkt_create()` dereferenced NULL
-  `client->chan` (channel was assigned after the call); amended #31 fixes this
-  and rebuilt image `91607fc7...` is current; booted cleanly 2026-12-29 and
-  #31 validated live (external hardware cursor no longer shows bottom band /
-  right-edge stretching; trace shows internal `crtc-0` event `0x57`, external
-  `crtc-4` event `0x58` with valid channels). Fresh image has no persisted Bluetooth
-  pairing; #30 post-playback pinctrl and `vkcube` runtime checks remain pending.
-  Previous `e33431b0...` (kernel build #58, 29 commits) was validated live
-  2026-12-28/29 for #29 hardware-cursor plug/unplug clean (no SMMU faults/vblank
-  warnings), DP/ANX7625 audio audible on monitor 3.5 mm jack, physical
-  unplug/replug, RTC s2idle post-resume playback rc=0, `navi-audio-status`
-  `per-unit-vpd`/outputs muted-safe-defaults.
+- Device: current image `91607fc7...` (kernel build #60, 31 commits: #28/#29/
+  #30/#31 + baked DP audio + Vulkan) booted cleanly 2026-12-29 (0 failed
+  system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30
+  commits) exposed an external-monitor-only hardware-cursor artifact (corrupted
+  bottom band + cursor stretch to right edge while pointer moves; internal eDP
+  fine; software cursor removes it). Active external CRTC-4 had `chan = NULL` /
+  `cmdq_event = 0` because the 5 display-path CRTCs consumed the mutex's 2
+  CMDQ/mbox slots, forcing unsynchronized CPU register writes from the outproc
+  vblank IRQ; fixed by #31. First #31 image `ac944bf2...` black-screened (NULL
+  `client->chan` deref in `cmdq_pkt_create()`); amended #31 rebuilt
+  `91607fc7...`. Live validation on `91607fc7...` (2026-12-29): #31 external
+  hardware cursor no longer shows bottom band/right-edge stretching (kprobe
+  trace internal `crtc-0` event `0x57`, external `crtc-4` event `0x58`, both
+  valid channels); #30 boot pinctrl warning absent and quiet HDMI cue
+  post-playback check clean (rc=0, no pinctrl/ASoC warnings);
+  `vulkaninfo --summary` reports Mali-G925-Immortalis MC11 / panvk and
+  `vkcube --c 180` on Wayland rc=0; 3/3 RTC s2idle cycles passed (`success=3
+  fail=0`) with audio sinks/display preserved and no SMMU faults; clamshell
+  mode works (eDP disabled, DP active) across 4 lid open/close cycles, each
+  internal-panel disable logging the known cosmetic `vblank wait timed out on
+  crtc 0` warning with 0 SMMU faults and 0 failed units. Logs
+  `arch-navi/logs/autonomous-20261229/` and
+  `arch-navi/logs/display-artifact-20261229/`. Fresh image has no persisted
+  Bluetooth pairing. Previous `e33431b0...` (kernel build #58, 29 commits) was
+  validated live 2026-12-28/29 for #29 hardware-cursor plug/unplug clean (no
+  SMMU faults/vblank warnings), DP/ANX7625 audio audible on monitor 3.5 mm jack,
+  physical unplug/replug, RTC s2idle post-resume playback rc=0,
+  `navi-audio-status` `per-unit-vpd`/outputs muted-safe-defaults.
 - Kernel: `linux-mtk-wip` branch `audio_bringup`, **31 logical commits**, clean
   at `7b069dbfe45c` on baseline `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
@@ -43,7 +49,7 @@ under `arch-navi/`.
   GPIO226/227/229 are PUPD/R1/R0 pins and bare `bias-pull-down` passes invalid
   generic arg 1; use explicit `MTK_PUPD_SET_R1R0_10` with explanatory DT
   comment (compiled into current image; boot-time pinctrl warning absent on
-  `83ef5209...`, post-playback confirmation pending). Commit #31
+  `91607fc7...`, post-playback check clean 2026-12-29). Commit #31
   (`drm/mediatek: allocate CMDQ slot lazily on CRTC enable`) allocates the CMDQ
   mbox channel and stream-done event only when a CRTC is first enabled, so
   inactive output paths no longer consume the 2 available slots; fixes the
@@ -129,8 +135,8 @@ under `arch-navi/`.
   enumerates `Mali-G925-Immortalis MC11` / `panvk` / Mesa 26.3.3 / API 1.4.363
   (non-conformant warning), `vkcube --c 180` on Wayland rc=0 with no panthor
   errors; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
-  1:26.3.3-1 are now baked into current image `91607fc7...` (ICD rootfs
-  present; runtime verify pending reflash). Logs
+  1:26.3.3-1 are baked into current image `91607fc7...`; `vulkaninfo`
+  enum + `vkcube --c 180` rc=0 validated live 2026-12-29. Logs
   `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
   `arch-navi/logs/vulkan-test-20261228/`, `work/audio-stress-20261228/`,
@@ -152,10 +158,11 @@ under `arch-navi/`.
   Overlay changes baked into current image `91607fc7...`; booted and validated live 2026-12-29.
   DT fix #30 (`MTK_PUPD_SET_R1R0_10` on `aud_gpio_i2s3_off`, documented in
   DT as pre-existing base Rauru R1/R0 bug) is compiled into current image
-  `91607fc7...`; runtime confirmation (no pinctrl warning) pending reflash.
-  **Still pending:** runtime verify DT #30 + Vulkan after reflash, final
+  `91607fc7...`; boot pinctrl warning absent and quiet HDMI cue post-playback
+  check clean 2026-12-29 (no pinctrl/ASoC warning). **Still optional:** final
   production audio sign-off, optional long stress/s2idle soak. Logs
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*` and
+  `arch-navi/logs/autonomous-20261229/`.
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36...`; kpart `a4afb65f...`; Image `292e8797...`; manifest
@@ -167,13 +174,24 @@ under `arch-navi/`.
   (and optional fresh `bootstrap-arch-rootfs.sh` from cached ALARM tarball);
   offline preflight `arch-navi/tools/preflight-arch.sh` checks artifacts,
   rootfs services/configs, firmware/kernel sync and docs.
+  Kernel metadata is parameterized (`arch-navi/kernel/kernel-baseline`,
+  `kernel-release`); `refresh-kernel-metadata.sh` regenerates patch series and
+  diff; `update-usb-kernel.sh` provides backed-up KernelA/B + bootpart update/
+  rollback (validated against an image copy only; not yet hardware-tested);
+  UFS migration and update/rollback designs are in `UFS_MIGRATION_PLAN.md` /
+  `UPDATE_ROLLBACK_PLAN.md`. Test evidence for the 2026-12-29 audit is under
+  `arch-navi/logs/autonomous-20261229/`.
 - Known open issues: HEVC hardware encode broken (`cores=0 dpb=0`); Discover
   no-backend startup log; UVC `/dev/videoN` numbering varies by probe order;
-  DRM vblank warning / `pam_lastlog2` SQLite lock; internal UFS rootfs/boot
-  migration and update/rollback workflow not built; fingerprint enrolment
-  userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; dock/DP
-  audio and post-s2idle resume/replug tests pending; Vulkan packages are baked
-  into current `91607fc7...` (runtime verify pending reflash).
+  `pam_lastlog2` SQLite lock; cosmetic `vblank wait timed out on crtc 0`
+  warning when disabling internal eDP in clamshell/lid-close (functional, 0
+  SMMU faults, 0 failed units; 4 cycles observed); internal UFS rootfs/boot
+  migration and update/rollback workflow are planned only
+  (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`); fingerprint enrolment
+  userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; combined
+  dock xHCI/Ethernet/PD post-s2idle/replug stability still optional. Vulkan
+  packages are baked into current `91607fc7...` and runtime-validated
+  (`vulkaninfo` + `vkcube --c 180` rc=0).
 
 ## Preserved Debian checkpoint artifacts
 

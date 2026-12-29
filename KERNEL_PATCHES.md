@@ -24,7 +24,11 @@ appears.
    below with the new patch and exact upstream-supersession check. Run
    `arch-navi/tools/check-kernel.sh` (checks branch/commit count/diff hash,
    config manifest, patch content ignoring trailing git signature, and
-   `UPSTREAM_STATUS.md` row count).
+   `UPSTREAM_STATUS.md` row count). Kernel baseline/release metadata lives in
+   `arch-navi/kernel/kernel-baseline` and `kernel-release`; run
+   `arch-navi/tools/refresh-kernel-metadata.sh` after rebasing/commit changes.
+   `arch-navi/tools/update-usb-kernel.sh` handles backed-up KernelA/B + bootpart
+   updates/rollback (image-copy verified; not yet live-USB tested).
 4. **Build Debian fallback images through `work/build-navi-image.sh <tag>`;
    build Arch images with `arch-navi/arch-rootfs/build-arch-image.sh`.**
    Debian manifests record the full source diff relative to `git_base_ref` in
@@ -335,7 +339,7 @@ Related non-kernel cleanup in wip78–wip91:
   for now (future optional backports documented in `REMAINING_WORK.md`). Keep
   blocking open issue: HEVC encode does not work with this `vcp.img` firmware
   (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). VCP suspend timeout
-  warnings are fixed by kernel #28 (included in current image #59).
+  warnings are fixed by kernel #28 (included in current image #60).
 - Audio (#22): drop when official Navi RT5682S/TAS2563/DMIC audio DT lands;
   retire #23 when upstream machine driver removes the stray `Ext_Speaker_Amp`
   control. Keep the firmware requirement (TAS2563 RCA4/coef) and safe audio

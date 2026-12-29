@@ -174,6 +174,13 @@ wip80 removes `wakeup-source` from `trackpad@15`:
   cfg-sec register offsets (0x8/0xc vs 0x28/0x2c) and fixed by kernel commit
   #28 (`4e4275742122`; hardware-tested warning-free in experimental #55 and
   #56/#57/#58; included in current Arch image `91607fc7...`).
+- 2026-12-29 autonomous validation on `91607fc7...` (kernel build #60):
+  3/3 RTC s2idle cycles clean (`success=3 fail=0`), display connectors intact,
+  speakers/HDMI sinks present, 0 SMMU faults, 0 failed units; logs
+  `arch-navi/logs/autonomous-20261229/rtc-s2idle-cycles.txt`. Clamshell/lid
+  tests across 4 cycles disabled internal eDP cleanly and kept external DP
+  active; each internal-panel disable logs the cosmetic `vblank wait timed out
+  on crtc 0`, with 0 SMMU faults (known harmless; not patching).
 - 2026-12-28 s2idle power experiments (temporary test kernel #55, reverted):
   removing MFG `GENPD_FLAG_ALWAYS_ON` + late/early GPUEB sequencing enabled
   runtime MFG gating, but 10-min RTC soak energy delta was identical to old
@@ -189,7 +196,8 @@ wip80 removes `wakeup-source` from `trackpad@15`:
 
 ## Remaining / deferred
 
-- External left USB-C0 DP resume/replug with dock+monitor (dock unavailable).
+- Combined dock xHCI/Ethernet/PD post-s2idle/replug stability (monitor DP
+  resume/replug itself validated).
 - USB/xHCI wake DT.
 - Lower-power s2idle (replace MFG always-on workaround with proper GPUEB sleep
   sequencing; multi-hour/overnight soak) — deferred/non-priority.

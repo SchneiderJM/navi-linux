@@ -12,7 +12,8 @@ DOCS=(
   KERNEL_PATCHES.md BATTERY_CHARGE_LIMIT.md DISPLAY_BRINGUP.md
   SUSPEND_RESEARCH.md COLLABORA_STATUS_AUDIT.md collabora_status.md
   daily_driver_readiness.md daily_driver_readiness.html
-  DOCUMENT_AUDIT_INSTRUCTIONS.md
+  DOCUMENT_AUDIT_INSTRUCTIONS.md UFS_MIGRATION_PLAN.md
+  UPDATE_ROLLBACK_PLAN.md
 )
 mkdir -p "$ROOT/docs"
 if [ "$SYNC" = "1" ]; then
@@ -55,7 +56,11 @@ for p in \
   arch-navi/arch-rootfs/navi-arch-kde.img \
   arch-navi/arch-rootfs/navi-arch-manifest.env \
   arch-navi/tools/preflight-arch.sh arch-navi/tools/check-navi-config.sh \
-  arch-navi/kernel/UPSTREAM_STATUS.md arch-navi/overlay/README.md; do
+  arch-navi/kernel/UPSTREAM_STATUS.md arch-navi/overlay/README.md \
+  arch-navi/kernel/kernel-baseline arch-navi/kernel/kernel-release \
+  arch-navi/tools/refresh-kernel-metadata.sh \
+  arch-navi/tools/update-usb-kernel.sh \
+  UFS_MIGRATION_PLAN.md UPDATE_ROLLBACK_PLAN.md; do
   [ -e "$PROJECT/$p" ] || { echo "FAIL referenced current path missing: $p"; FAIL=1; }
 done
 # Manifest hash mentioned in ARCH_KDE/CHECKPOINT should match current image

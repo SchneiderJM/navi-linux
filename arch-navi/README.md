@@ -30,10 +30,15 @@ overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
 runtime PM + #30 Rauru I2S3 off-state bias DTB + #31 lazy CMDQ slot fix +
 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio + DP
 audio overlay + baked `vulkan-panfrost` + `vulkan-mesa-implicit-layers`,
-preflight passed) booted and validated live 2026-12-29. Logs in
+preflight passed) booted and validated live 2026-12-29 (0 failed units; #31 external cursor
+artifact gone; #30 boot/post-playback clean; Vulkan `vkcube --c 180` rc=0; 3/3
+RTC s2idle cycles `success=3 fail=0`; clamshell 4 cycles with known cosmetic
+crtc0 vblank timeout only and 0 SMMU faults). Logs in
 `logs/display-unplug-20261228/new-image-verification*.txt`,
 `logs/display-artifact-20261229/`, `logs/audio-validation-20261228/`,
-`logs/audio-stress-20261228/`, `logs/vulkan-test-20261228/`.
+`logs/audio-stress-20261228/`, `logs/vulkan-test-20261228/`,
+`logs/autonomous-20261229/` (including read-only UFS inventory and
+`UFS_MIGRATION_PLAN.md` / `UPDATE_ROLLBACK_PLAN.md` in project root).
 
 ## Layout
 
@@ -84,12 +89,19 @@ preflight passed) booted and validated live 2026-12-29. Logs in
   - `navi-arch-kde.img`, `navi-arch-rootfs.btrfs`, `navi-arch-manifest.env`,
     package manifests (`packages.txt` exact versions, `packages-explicit.txt`).
   - `run-chroot.sh` / `run-host-pacman.sh` — userns + qemu-aarch64 chroot/pacman helpers.
+- `kernel/kernel-baseline`, `kernel/kernel-release` — canonical kernel metadata
+  used by build/check scripts (`refresh-kernel-metadata.sh` regenerates it).
 - `userspace/` — Debian provisioning reference (all reusable configs) and
   portable `media-tests/` Python probes; keep as reference/archive.
 - `tools/`:
   - `check-navi-config.sh` — assert 102 Navi-required kernel symbols are `=y`
   - `check-kernel.sh` — kernel tree/branch/diff/config/patch-series/upstream
-    table sync check
+    table sync check (commit count/diff derived from git + metadata)
+  - `refresh-kernel-metadata.sh` — refresh baseline/release/patch-series/diff
+    metadata after kernel commits/rebase
+  - `update-usb-kernel.sh` — backed-up KernelA/B + bootpart update/rollback for
+    USB image/disk (refuses internal disks; image-copy verified, hardware test
+    pending)
   - `check-docs.sh` — top-level docs ↔ `arch-navi/docs` sync + stale-term checks
   - `preflight-arch.sh` — full offline preflight before flashing
   - `flash-navi-arch-image.sh`, `verify-navi-arch-usb.sh`
@@ -98,6 +110,9 @@ preflight passed) booted and validated live 2026-12-29. Logs in
   wip95 base-refresh notes (imported from parent checkpoint).
 - `ARCH_KDE.md` — current Arch/KDE build details, artifact hashes, credentials,
   security warning, flash/verify commands, validation checklist, build docs.
+- Project-root `UFS_MIGRATION_PLAN.md` and `UPDATE_ROLLBACK_PLAN.md` — staged
+  internal-UFS migration plan (read-only inventory, no writes) and update/
+  rollback design/back-up matrix.
 
 ## Kernel quick build
 
@@ -146,16 +161,16 @@ reconnect, s2idle + post-resume HFP switch/capture; card defaults to A2DP after
 suspend). Vulkan was live-tested on `9ca0e2fa...` with `vulkan-panfrost`
 (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); packages
 `vulkan-panfrost` + `vulkan-mesa-implicit-layers` are now baked into current
-`91607fc7...` (runtime check pending reflash). Current image boots with
+`91607fc7...` (validated live on 2026-12-29). Current image boots with
 `per-unit-vpd` audio status and outputs muted-safe-defaults; Bluetooth pairing
 resets on reflash.
 
 Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
 ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
-Open items: reflash `91607fc7...`; verify external hardware cursor with #31
-(no band/stretch), #30 post-playback pinctrl, and `vkcube`; production audio
-sign-off/optional soak; internal UFS
-rootfs/boot migration; update/rollback workflow; HEVC
-hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint enrolment
-and EC RGB IIO deferred/raw-only by decision; lower-power s2idle; combined
-dock xHCI/Ethernet/PD post-s2idle stability.
+Open items: optional production audio sign-off/longer soak; internal UFS
+rootfs/boot migration (planning only in `UFS_MIGRATION_PLAN.md`); live-USB
+test of `update-usb-kernel.sh` and broader update/rollback workflow
+(`UPDATE_ROLLBACK_PLAN.md`); HEVC hardware encode broken (`cores=0 dpb=0`, do
+not use); cosmetic clamshell `vblank wait timed out on crtc 0` (harmless);
+fingerprint enrolment and EC RGB IIO deferred/raw-only by decision;
+lower-power s2idle; combined dock xHCI/Ethernet/PD post-s2idle stability.

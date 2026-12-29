@@ -60,7 +60,7 @@ duplicating detail.
   `9ca0e2fa...` (kernel build #57; audio/BT/Vulkan validation) archived under
   `work/archive/navi-arch-9ca0e2fa/`. Fresh reflash has no persisted
   Bluetooth pairing; Vulkan is now baked (`vulkaninfo`/`vkcube` runtime check
-  pending reflash).
+  validated live 2026-12-29).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
   Device is running `91607fc7...` (kernel #60) booted to Plasma Wayland/KWin with
@@ -73,7 +73,8 @@ duplicating detail.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-CMDQ-lazy snapshot
+- **Docs archive:** pre-audit snapshot
+  `work/archive/docs-pre-audit-20261229/`; pre-CMDQ-lazy snapshot
   `work/archive/docs-pre-cmdq-lazy-20261229/`; pre-Vulkan snapshot
   `work/archive/docs-pre-vulkan-20261229/`; pre-DT snapshot
   `work/archive/docs-pre-dt-bias-20261229/`; pre-bake snapshot
@@ -99,26 +100,34 @@ duplicating detail.
 2. **Current image `91607fc7...` runtime checks:** #31 external hardware-cursor
    fix **validated live 2026-12-29** (no bottom band/right-edge stretch; trace
    shows internal `crtc-0` CMDQ event `0x57`, external `crtc-4` event `0x58`).
-   Remaining optional checks: post-playback #30 pinctrl check, `vkcube --c 180`,
-   `HDMI Jack`/sink/cue on monitor audio jack. #30 boot warning absence and
-   Vulkan enumerate were confirmed live; logs
-   `arch-navi/logs/display-artifact-20261229/new-image-31-trace.txt`.
+   Autonomous checks 2026-12-29 (`arch-navi/logs/autonomous-20261229/`):
+   3/3 RTC s2idle cycles `success=3 fail=0`; HDMI cue rc=0 with no
+   pinctrl/ASoC warnings; `vulkaninfo` + `vkcube --c 180` rc=0; no SMMU
+   faults; clamshell 4 lid cycles (eDP disabled, DP active) clean except
+   known cosmetic `vblank wait timed out on crtc 0` on internal disable, 0
+   failed units. No audible monitor-jack confirmation in that run (monitor
+   has no built-in audio); earlier audible DP check remains baked overlay
+   evidence. Logs `arch-navi/logs/display-artifact-20261229/`.
 3. **Optional audio/BT re-validation + soak:** current `91607fc7...` carries
    the same audio/BT config but Bluetooth pairing resets on reflash;
-   re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
-   s2idle soak remain optional; final audio sign-off after optional soak/Vulkan
-   work.
-4. **Internal UFS rootfs/boot migration** (largest structural item): plan
-   partitions/boot with depthcharge; keep recovery USB; never modify
-   firmware/SPI/GBB/VPD.
-5. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
-   hardcoded KREL/baseline/31-commit/diff-hash checks; add KernelA/B slot
-   update/rollback helper (pacman handles userspace; watch UCM/firmware
-   ownership).
+   re-pair/re-test if desired. 3/3 RTC s2idle cycles passed 2026-12-29; longer
+   speaker thermal soak and audio s2idle soak remain optional; final audio
+   sign-off after optional soak.
+4. **Internal UFS rootfs/boot migration** (largest structural item):
+   read-only inventory + staged plan done (`UFS_MIGRATION_PLAN.md`); no UFS
+   writes performed. Keep recovery USB; never modify firmware/SPI/GBB/VPD.
+5. **Update/rollback workflow:** kernel release/baseline/commit/diff metadata
+   is now parameterized (`arch-navi/kernel/kernel-{baseline,release}`,
+   `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up
+   KernelA/B + bootpart update/rollback, verified against an image copy only
+   (not live USB hardware). Design/back-up matrix in
+   `UPDATE_ROLLBACK_PLAN.md`. Pacman handles userspace; watch UCM/firmware
+   ownership.
 6. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
-   DRM vblank warning, `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat,
-   battery-limit UI, portal warnings, lower s2idle power.
+   cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
+   `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, battery-limit UI,
+   portal warnings, lower s2idle power.
 7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;

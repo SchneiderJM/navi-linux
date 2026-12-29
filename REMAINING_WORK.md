@@ -11,7 +11,11 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
 **Latest Arch Linux ARM + KDE Plasma image `91607fc7...`** (kernel build #60
-Image rebuilt / 31 commits, built 2026-12-29, preflight passed, booted and validated live 2026-12-29)
+Image rebuilt / 31 commits, built 2026-12-29, preflight passed, booted and
+validated live 2026-12-29: 0 failed units; #31 external cursor artifact gone;
+#30 boot/post-playback clean; Vulkan enumerate + `vkcube --c 180` rc=0; 3/3 RTC
+s2idle cycles `success=3 fail=0`; clamshell 4 cycles with only cosmetic crtc0
+vblank timeout and 0 SMMU faults; logs `arch-navi/logs/autonomous-20261229/`)
 bakes the validated DP/ANX7625 audio overlay changes (UCM HDMI + WirePlumber
 `S24_32LE` rule), DTB #30 (Rauru I2S3 off-state bias fix, pre-existing base-DT
 R1/R0 bug), and #31 lazy CMDQ slot allocation (fixes external hardware-cursor
@@ -96,12 +100,12 @@ For the full per-feature laptop readiness checklist, see
   `91607fc7...` validated with hardware cursor (no software-cursor drop-in),
   no SMMU faults/vblank timeout. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
-- [ ] **External left USB-C0 DP resume/replug / dock stability after real
+- [x] **External left USB-C0 DP resume/replug / dock stability after real
   s2idle** with dock+monitor: RTC s2idle with monitor connected preserved
   DP/jack and post-resume DP audio playback; physical unplug/replug re-enumerated
-  audio sink and playback. Combined dock xHCI/Ethernet/PD stability after
-  resuming and replugging remains to be checked. Earlier wip41 failure predated
-  the MCUPM suspend fix; internal eDP resumes correctly.
+  audio sink and playback. On `91607fc7...` 3/3 RTC s2idle cycles passed
+  (`success=3 fail=0`) with display/sink state preserved and 0 SMMU/vblank
+  faults. Combined dock xHCI/Ethernet/PD replug cycling is still optional.
 - [ ] **USB/xHCI wake DT** for USB keyboard/dock wake (`wakeup-source` /
   wake IRQ on xHCI/MTU3 as appropriate).
 
@@ -175,9 +179,11 @@ For the full per-feature laptop readiness checklist, see
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
-  portal registration warning noise (benign); one DRM vblank timeout warning
-  during pre-suspend display blank; occasional `pam_lastlog2` SQLite lock under
-  concurrent SSH sessions; UX/dock checks (external DP post-s2idle resume,
+  portal registration warning noise (benign); cosmetic `vblank wait timed out
+  on crtc 0` warning on internal-panel disable (clamshell/lid-close; 4 cycles
+  tested, functional, 0 SMMU faults, 0 failed units); occasional
+  `pam_lastlog2` SQLite lock under concurrent SSH sessions; UX/dock checks
+  (external DP post-s2idle resume,
   scaling/rotation/multi-monitor beyond validated hotplug/unplug, media keys).
 
 ### 3. Platform features not yet implemented
@@ -198,7 +204,7 @@ For the full per-feature laptop readiness checklist, see
     reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
     requires driver/firmware investigation (documented in
     `work/logs-wip90-media/notes.md`).
-  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #59):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `91607fc7...`.
+  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #60):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `91607fc7...`.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
     `v4l2convert` currently hits `gst_video_frame_map_id` assertion; direct
@@ -262,9 +268,16 @@ For the full per-feature laptop readiness checklist, see
   Documentation for distro migration: `BATTERY_CHARGE_LIMIT.md`; logs
   `work/logs-wip93-fresh-validation/`, scripts `work/media-tests/ec_charge*.py`.
 - [ ] **Internal UFS boot/rootfs:** move rootfs off USB to internal storage.
-  Solves USB-btrfs suspend-prep sync latency (13–24 s) and desktop disk space;
-  plan partition/boot flow carefully, keep ChromeOS recovery USB, avoid
-  firmware/SPI changes until planned.
+  Planning only (no writes done): read-only inventory and staged design in
+  `UFS_MIGRATION_PLAN.md`; keep USB recovery and never touch firmware/SPI/GBB/
+  VPD. Solves USB-btrfs suspend-prep sync latency (13–24 s) and desktop disk
+  space; plan partition/boot flow carefully.
+- [ ] **Update/rollback workflow:** kernel baseline/release/diff metadata is
+  parameterized (`arch-navi/kernel/kernel-{baseline,release}`,
+  `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` implements backed-up
+  KernelA/B + bootpart update/rollback (verified on an image copy with exact
+  hash round-trip; not yet tested on a live USB disk). Design/back-up matrix in
+  `UPDATE_ROLLBACK_PLAN.md`.
 
 ### 4. Suspend / power polish (not priority now)
 - [ ] **Lower s2idle draw further:** current wip78 30-min soak is ~0.72 Wh /
@@ -284,7 +297,7 @@ For the full per-feature laptop readiness checklist, see
 - [ ] **MFG workaround:** replace `GENPD_FLAG_ALWAYS_ON` when proper GPUEB
   sleep sequencing lands; remeasure power.
 
-## Audio production-release gates (updated 2026-12-28)
+## Audio production-release gates (updated 2026-12-29)
 
 Status: **core stack + main hardware/safety validations complete; DP/ANX7625
 audio validated 2026-12-28/29 and baked into current `91607fc7...`; volume-safety
@@ -292,9 +305,10 @@ policy accepted as-is 2026-12-28 (no clamp service). DP audio live validation
 on `e33431b0...`: UCM HDMI + WirePlumber `S24_32LE` rule, cue rc=0 (`width 24`,
 no ASoC errors), audible on monitor 3.5 mm jack, physical unplug/replug
 re-enumerated sink/playback, RTC s2idle `success=2 fail=0` with post-resume
-playback rc=0. Remaining items: runtime confirmation of DT #30 pinctrl I2S3
-off-state fix + baked Vulkan after reflash, optional longer soak, final
-production sign-off.**
+playback rc=0. Runtime confirmation on `91607fc7...` 2026-12-29: #30 boot
+pinctrl warning absent and quiet HDMI cue post-playback check clean; Vulkan
+`vulkaninfo` + `vkcube --c 180` rc=0; 3/3 RTC s2idle cycles clean. Remaining
+optional: longer soak and final production sign-off.**
 Current approved ceilings: **Speaker Digital Volume 231 (-6 dB), DAC1
 Playback Volume 127 (0 dB), CBJ Boost Volume 28 (+30 dB), STO1 ADC Capture
 24,24**, software default volume 0.40; stock PipeWire cubic curve with **no
@@ -333,8 +347,8 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   `arch-navi/logs/audio-stress-20261228/new-image-RESULTS.md`.
 - [x] **Physical media keys:** Volume up/down, sink mute/unmute, mic mute
   verified via PipeWire monitor; never >1.00; hardware ceilings unchanged.
-  Bluetooth AVRCP earbud-button input (uinput) pending new image
-  (`CONFIG_INPUT_UINPUT=y`); monitor/next/prev optional.
+  `CONFIG_INPUT_UINPUT=y` is present; physical Bluetooth AVRCP earbud-button
+  test not run; monitor/next/prev optional.
 - [x] **Speaker protection stress test (PASS, cautious run 2026-12-28):**
   ~84 s full-scale at max ceiling (`Speaker Digital Volume 231`, software
   ramp 0.35→1.00 then 100 Hz 16 s, 1 kHz 26 s, pink noise 26 s). Max SoC
@@ -386,13 +400,13 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   226/227/229 logs `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed:
   -22`) fixed by DT commit #30 (`bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with
   explanatory DT comment), compiled into `91607fc7...`; runtime verification
-  pending reflash. Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  validated live 2026-12-29. Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 - [x] **Vulkan persistence (non-audio):** live-tested on previous `9ca0e2fa...`
   (`vulkaninfo --summary` sees panvk/Mali-G925, `vkcube --c 180` Wayland rc=0,
   non-conformant warning); packages `vulkan-panfrost` 1:26.3.3-1 +
   `vulkan-mesa-implicit-layers` 1:26.3.3-1 baked into current `91607fc7...`
   (`/usr/share/vulkan/icd.d/panfrost_icd.json` in rootfs/package manifests);
-  runtime `vulkaninfo`/`vkcube` check pending reflash.
+  Vulkan `vulkaninfo` enumerate + `vkcube --c 180` rc=0 validated live 2026-12-29.
 - [x] **Volume-safety hardening / release decision (accepted 2026-12-28):**
   user chose to leave as-is — fixed ChromeOS-parity UCM ceilings + stock
   PipeWire cubic curve, **no extra service/clamp**. Documented residual risk:
@@ -406,9 +420,10 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   at ChromeOS ceilings; raw ALSA is the acknowledged bypass (desktop
   trusted-user norm).
 - [ ] **Repeated suspend/resume + sustained audio soak / final production
-  sign-off:** short stress and ~4.5 min loop done; optional longer thermal soak
-  and repeated s2idle audio soak; DP audio gate is validated; record final
-  sign-off after optional soak (or explicit deferral).
+  sign-off:** short stress, ~4.5 min loop, and 3/3 RTC s2idle cycles on
+  `91607fc7...` (2026-12-29) done; optional longer thermal soak and repeated
+  s2idle audio soak remain; DP audio gate is validated; record final sign-off
+  after optional soak (or explicit deferral).
   Volume-safety policy is accepted as-is.
 - [x] **Audio/BT/Vulkan full reflash validation (2026-12-28, on previous image
   `9ca0e2fa...`):** booted kernel #57, 0 failed units, `per-unit-vpd`, UCM

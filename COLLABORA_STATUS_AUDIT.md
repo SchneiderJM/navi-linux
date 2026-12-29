@@ -38,7 +38,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   hardware-cursor corruption/SMMU faults (validated live on `e33431b0...`).
   Commit #31 allocates CMDQ mbox channel/stream-done event lazily on CRTC
   enable, preventing inactive output paths from consuming the 2 mutex slots and
-  fixing external hardware-cursor CPU-fallback artifacts (pending reflash
+  fixing external hardware-cursor CPU-fallback artifacts (validated live 2026-12-29
   validation).
 - **Images:** **Debian wip95 full-flash validated 2026-12-26** (refreshed base adds
   battery service 78/82/media tools/VCP rootfs firmware + desktop login; logs
@@ -53,14 +53,17 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
   sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
   **Arch Linux ARM + KDE image built/offline-verified and hardware-validated
-  2026-12-27**; current image `91607fc7...` (kernel build #60 / 31 commits) reflashed and validated 2026-12-28 for hardware-cursor external
-  monitor plug/unplug (`arch-navi/ARCH_KDE.md`; Plasma Wayland login +
+  2026-12-27**; current image `91607fc7...` (kernel build #60 / 31 commits)
+  validated live 2026-12-29 for #31 external hardware-cursor fix,
+  HDMI/Vulkan/#30 checks, 3/3 RTC s2idle cycles and clamshell
+  (`arch-navi/ARCH_KDE.md`; Plasma Wayland login +
   Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety defaults,
   idle s2idle `success=1 fail=0`).
 - **Result (31 rows): 27 working, 3 hardware N/A, 1 hardware-blocked/N/A.**
   - **Working (27):** Basic boot, Bluetooth, Clocks, CPUFreq, Disp DSI Video
     (DSI0 -> ANX7625 left external DP path), Disp eDP/DP (internal eDP + left
-    USB-C0 test bars; external DP resume retest pending dock), Disp PWM, DVFS,
+    USB-C0 test bars; external DP resume/replug validated on `91607fc7...`),
+    Disp PWM, DVFS,
     UART DMA, GPU, I2C, SPI, IOMMU, PCI-Express, XSPHY, Pinctrl, SPMI Bus,
     Power Domains, GP PWM, Regulator, RTC, Thermal, UART, USB Host, Watchdog,
     UFS, Wifi.
@@ -109,7 +112,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0); packages
   `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1 are
   now baked into current `91607fc7...`; Vulkan enumerate confirmed on
-  `83ef5209...`, `vkcube` pending reflash.
+  `83ef5209...`, `vkcube --c 180` rc=0 on Wayland validated 2026-12-29.
   Volume-safety policy accepted as-is
   2026-12-28 (no extra clamp service; raw ALSA and >100% software residual
   documented). DP/ANX7625 audio validated 2026-12-28/29 with dock+monitor
@@ -117,10 +120,13 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
   re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
   current `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
-  image (#30 boot warning absent on `83ef5209...`; post-playback check pending
-  reflash); external hardware-cursor artifact fixed by #31 (runtime validation
-  pending reflash). Pending: production sign-off,
-  runtime Vulkan check after reflash. wip90–wip91 add MT8196 JPEG/video
+  image (#30 boot warning absent and post-playback check clean on
+  `91607fc7...`, 2026-12-29); external hardware-cursor artifact fixed by #31
+  (validated live 2026-12-29 on `91607fc7...`). Vulkan runtime check
+  (`vulkaninfo` + `vkcube --c 180` rc=0) validated live 2026-12-29; 3/3 RTC
+  s2idle cycles and 4 clamshell cycles clean (cosmetic crtc0 vblank warning
+  only). Pending: optional production audio sign-off/soak.
+  wip90–wip91 add MT8196 JPEG/video
   codec hardware: live-validated
   JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP idle release fixes s2idle and
   cached query stops repeat timeouts. Open: HEVC hardware encode fails
@@ -204,11 +210,14 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   row; do not claim suspend is Collabora-validated.
 - Right USB-C1 native DisplayPort is intentionally disabled; left USB-C0 via
   DSI0 -> ANX7625 is the supported path. ANX7625 `analogix,audio-enable` and
-  `I2SOUT3_BE` link are now in the Navi audio DT, but dock DP audio is not yet
-  tested.
+  `I2SOUT3_BE` link are in the Navi audio DT; dock DP audio validated
+  2026-12-28/29 and baked into current `91607fc7...`.
 - External monitor unplug hardware-cursor corruption is fixed by commit #29
   (EXDMA layer runtime PM) and validated on `e33431b0...`; baked into current
   `91607fc7...`. Pinctrl I2S3 off-state bias bug fixed by #30 in current image
-  (runtime confirmation pending reflash). See
-  `DISPLAY_BRINGUP.md` and logs
-  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
+  (validated live on 2026-12-29). See `DISPLAY_BRINGUP.md` and logs
+  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
+  `arch-navi/logs/autonomous-20261229/` (3/3 RTC s2idle cycles, 4 clamshell
+  cycles with cosmetic crtc0 vblank warning only and 0 SMMU faults). Internal
+  UFS migration/update-rollback remain planning-only (`UFS_MIGRATION_PLAN.md`,
+  `UPDATE_ROLLBACK_PLAN.md`).

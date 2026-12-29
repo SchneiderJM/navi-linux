@@ -101,6 +101,13 @@ cd /path/to/navi_linux
 # Offline verification (artifacts, btrfs, kpart, bootpart, config assertion,
 # kernel/patch sync, rootfs chroot services, firmware sync, docs checks):
 ./arch-navi/tools/preflight-arch.sh
+
+# Kernel metadata helpers: kernel-release/kernel-baseline drive build/check
+# checks; refresh regenerates patch series + diff metadata; update-usb-kernel
+# provides backed-up KernelA/B + bootpart updates/rollback for USB/image files
+# (refuses internal disks; tested on an image copy, not yet live USB hardware):
+./arch-navi/tools/refresh-kernel-metadata.sh
+./arch-navi/tools/update-usb-kernel.sh --help
 ```
 
 `build-arch-image.sh` steps: assert required kernel drivers built-in → apply
@@ -334,7 +341,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   errors. Packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
   1:26.3.3-1 are now baked into current `91607fc7...` (`panfrost_icd.json` in
   rootfs; package manifests updated); runtime `vulkaninfo`/`vkcube` check
-  pending reflash. Logs
+  validated live 2026-12-29. Logs
   `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`.
 - **Volume-safety policy (accepted 2026-12-28):** leave as-is — fixed
   ChromeOS-parity UCM ceilings + stock PipeWire curve, no extra service/clamp.
@@ -358,9 +365,11 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   fixed by DT #30 (`aud_gpio_i2s3_off` `bias-pull-down =
   <MTK_PUPD_SET_R1R0_10>`, with DT comment documenting pre-existing base Rauru
   R1/R0 bug), compiled into current `91607fc7...`; boot warning absence
-  confirmed on `83ef5209...`, post-playback confirmation booted and validated live 2026-12-29. Remaining: runtime verify #30 + Vulkan after reflash, optional long
-  stress/s2idle soak, production audio sign-off. Logs
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  confirmed on `83ef5209...`; on current `91607fc7...` boot pinctrl warning
+  absent and post-playback check clean 2026-12-29 (no pinctrl/ASoC warning).
+  Remaining: optional long stress/s2idle soak and production audio sign-off.
+  Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*` and
+  `arch-navi/logs/autonomous-20261229/`.
 
 ## Display hardware-cursor / external-monitor validation 2026-12-28/29 (on `e33431b0...`; #31 fix validated live on `91607fc7...`)
 
@@ -371,9 +380,14 @@ showed external CRTC-4 had `cmdq_client.chan = NULL` / `cmdq_event = 0`
 because the 5 output-path CRTCs exhausted the mutex's 2 mbox/event slots (the
 3 inactive paths consumed indices 1-3), forcing unsynchronized CPU register
 writes from the outproc IRQ. Fixed by kernel #31 lazy CMDQ slot allocation
-(internal gets event 0x57, external gets event 0x58); runtime validation on
-`91607fc7...` is pending reflash. Traces/logs:
-`arch-navi/logs/display-artifact-20261229/`.
+(internal gets event 0x57, external gets event 0x58). Validated live
+2026-12-29 on `91607fc7...`: external hardware cursor artifact gone; 3/3 RTC
+s2idle cycles passed (`success=3 fail=0`) with no SMMU faults; clamshell mode
+(eDP disabled, DP active) works across 4 lid cycles, each internal disable
+logging the known cosmetic `vblank wait timed out on crtc 0` warning with 0
+SMMU faults and 0 failed units. Traces/logs:
+`arch-navi/logs/display-artifact-20261229/` and
+`arch-navi/logs/autonomous-20261229/`.
 
 - Commit #29 `drm/mediatek: keep EXDMA device runtime-resumed while active`
   fixes internal-eDP tiled cursor corruption/SMMU faults on external monitor
@@ -389,6 +403,13 @@ writes from the outproc IRQ. Fixed by kernel #31 lazy CMDQ slot allocation
   vblank wait timeout. `navi-audio-status` = `per-unit-vpd`, outputs
   muted-safe-defaults at boot. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
+- **Autonomous validation 2026-12-29 on `91607fc7...`:** 0 failed units; 3/3
+  RTC s2idle cycles (`success=3 fail=0`) with sinks/display preserved and 0
+  SMMU faults; clamshell/lid-close 4 cycles (eDP disabled, DP active) logging
+  only the cosmetic `vblank wait timed out on crtc 0` warning, 0 SMMU faults;
+  quiet HDMI cue rc=0 with no pinctrl/ASoC warnings; `vulkaninfo` sees
+  Mali-G925-Immortalis MC11 / panvk and `vkcube --c 180` rc=0. Logs
+  `arch-navi/logs/autonomous-20261229/`.
 
 ## Validation status / hardware validation 2026-12-27
 

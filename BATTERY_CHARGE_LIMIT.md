@@ -183,7 +183,8 @@ power passthrough to peripherals is a separate feature.
   battery 0 uA on AC; restore charging.
 - `work/logs-wip95-base-refresh/notes.md` — refreshed base snapshot/base/wip95
   image including battery service default 78/82, media tools, VCP rootfs
-  firmware + desktop login stack; full-flash validation checklist (pending).
+  firmware + desktop login stack; full-flash validated 2026-12-26 (logs
+  `work/logs-wip95-fullflash-validation/notes.md`).
 - `work/logs-wip94-base-refresh/notes.md` — earlier refresh without desktop
   login, superseded by wip95 before flashing.
 - `work/logs-wip93-fresh-validation/battery-service-test.txt`,
