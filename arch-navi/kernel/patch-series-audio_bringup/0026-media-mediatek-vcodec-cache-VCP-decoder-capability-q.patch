@@ -1,7 +1,7 @@
 From 4933338d602ab96d4f47b599bf5667e3f937a743 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Sat, 26 Dec 2026 10:15:41 -0500
-Subject: [PATCH 26/30] media: mediatek: vcodec: cache VCP decoder capability
+Subject: [PATCH 26/31] media: mediatek: vcodec: cache VCP decoder capability
  query
 
 The MT8196 VCP firmware does not answer AP_IPIMSG_DEC_QUERY_CAP, so the first decoder open blocks for the 1s IPI timeout and logs a warning; repeated probing by WirePlumber made this occur repeatedly. The query only contributes the optional 8K bit and the driver already falls back to the static format capabilities.

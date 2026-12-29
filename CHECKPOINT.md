@@ -1,4 +1,4 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-29; kernel #30, display + DP audio + I2S3 bias fix)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-29; kernel #31, display cursor CMDQ fix + DP audio + I2S3 bias fix)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
@@ -6,20 +6,27 @@ under `arch-navi/`.
 
 ## Current status
 
-- Device: user is reflashing newer images; last fully verified live state was
-  `e33431b0...` (kernel build #58, 29 commits) with live DP-audio overlay:
-  hardware-cursor external-monitor plug/unplug clean (no corruption/SMMU
-  faults; #29), DP/ANX7625 audio audible on monitor 3.5 mm jack, physical
-  unplug/replug re-enumerated, RTC s2idle post-resume playback rc=0,
-  `navi-audio-status` `per-unit-vpd`/outputs muted-safe-defaults, 0 failed
-  system/user units. Current image `83ef5209...` includes baked DP audio +
-  DTB #30 + Vulkan packages; reflash/validation pending. Fresh image has no
-  persisted Bluetooth pairing; Vulkan runtime enumerate/cube and #30 pinctrl
-  warning check pending reflash.
-- Kernel: `linux-mtk-wip` branch `audio_bringup`, **30 logical commits**, clean
-  at `011883ea9c60` on baseline `f767ef494187`; kernel
+- Device: previous image `83ef5209...` (kernel build #58, 30 commits: #28/#29/#30
+  + baked DP audio + Vulkan) was reflashed and booted cleanly 2026-12-29
+  (0 failed system/user units; `vulkaninfo --summary` sees Mali-G925-Immortalis
+  MC11 / panvk; #30 pinctrl boot warning absent). Testing it exposed an
+  external-monitor-only hardware-cursor artifact (corrupted bottom band plus
+  cursor stretching toward the right edge while the pointer moves; internal eDP
+  fine; software cursor removes it). Root cause: active external CRTC-4 had
+  `chan = NULL` / `cmdq_event = 0` because the 5 display-path CRTCs consumed the
+  mutex's 2 CMDQ/mbox slots, forcing unsynchronized CPU register writes from the
+  outproc vblank IRQ; fixed by #31. Current image `ac944bf2...` adds #31;
+  reflash/runtime validation pending. Fresh image has no persisted Bluetooth
+  pairing; #30 post-playback pinctrl and `vkcube` runtime checks remain pending.
+  Previous `e33431b0...` (kernel build #58, 29 commits) was validated live
+  2026-12-28/29 for #29 hardware-cursor plug/unplug clean (no SMMU faults/vblank
+  warnings), DP/ANX7625 audio audible on monitor 3.5 mm jack, physical
+  unplug/replug, RTC s2idle post-resume playback rc=0, `navi-audio-status`
+  `per-unit-vpd`/outputs muted-safe-defaults.
+- Kernel: `linux-mtk-wip` branch `audio_bringup`, **31 logical commits**, clean
+  at `16946b3ca275` on baseline `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
-  `5de7c5ba31a12255fc87bbc0a352d4c98f51019f8c63e730adb24b01739a1130`.
+  `807f4a96d8009afa2342af50c4a1bc15737e6bab2e8be2587aed481fcbb69751`.
   Commit #28 (`remoteproc: mediatek: vcp: fix suspend/resume status register
   offsets`) fixes VCP suspend/core-stop timeout warnings (hardware-tested in
   experimental #55 and warning-free since boot on #56/#57/#58). Commit #29
@@ -30,26 +37,33 @@ under `arch-navi/`.
   off-state bias`) fixes a pre-existing Rauru base-DT R1/R0 bias bug:
   GPIO226/227/229 are PUPD/R1/R0 pins and bare `bias-pull-down` passes invalid
   generic arg 1; use explicit `MTK_PUPD_SET_R1R0_10` with explanatory DT
-  comment (compiled into current image; runtime confirmation pending reflash).
+  comment (compiled into current image; boot-time pinctrl warning absent on
+  `83ef5209...`, post-playback confirmation pending). Commit #31
+  (`drm/mediatek: allocate CMDQ slot lazily on CRTC enable`) allocates the CMDQ
+  mbox channel and stream-done event only when a CRTC is first enabled, so
+  inactive output paths no longer consume the 2 available slots; fixes the
+  external hardware-cursor artifact (runtime validation pending reflash).
   **Config-only update 2026-12-28:**
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (previously `=m` with no
   module tree, so HFP/HSP had no RFCOMM AT channel and BlueZ AVRCP `uinput`
   creation failed). No kernel source diff change from that config update;
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-29; validation was
-  performed live on previous image `e33431b0...`; current image bakes DP audio
-  overlay changes + DTB commit #30 (I2S3 off-state bias fix) + Vulkan packages
-  (`vulkan-panfrost`, `vulkan-mesa-implicit-layers`) and awaits reflash.** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `83ef52094877e05692b8dc152b57da89449a3d9a786df0d89101b27420af22dd`
-  (5,563,743,744 B); rootfs `87ba543231dc06903deeb344e636f1781e26f3df03ad44af2f6c24eb13ece7a3`
-  (4,753,195,008 B); kpart `909dd54477bb2854b28f1ae5143efd166bcd0be945b7517d4c98bca851f6d431`
-  (20,471,808 B); bootpart `0d7afa0c888b80c8f1460c38122c09cebe3a266287b79e0ca14429834c807cca`;
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-29 with kernel #31;
+  runtime validation pending reflash.** It bakes the DP audio overlay +
+  DTB #30 + Vulkan packages + #31 lazy CMDQ allocation on top of #29. Live
+  `83ef5209...` boot confirmed #30 boot warning absence and Vulkan enumerate;
+  external monitor cursor artifact root-caused and fixed in #31. Previous
+  `e33431b0...` live validation covered #29 and DP audio. `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+  `ac944bf237aa70e05019987f22dc5ca67ad2abe48166fc488eaefabcc53e7e43`
+  (5,563,743,744 B); rootfs `8952b488761cd492b75d1eec1116ba50901f353e371bfbad55a615ceab83610d`
+  (4,753,195,008 B); kpart `4d55fa7ccef63a12acc2a6fa345c960205696d2599ab174eafdb629e9d336b9f`
+  (20,475,904 B); bootpart `3c9e066b47297f83aae0543fc95f8868de26cb0cc2f14888fc9208a066e5352a`;
   kernel `Image-wip95` sha256
-  `0d275c3ed99a5772f29664ff5aa86fc408ce38909c70926141af2830d29c8e49`
-  (kernel build #58 Image unchanged / 30 commits, includes #29 EXDMA runtime
-  PM + #30 Rauru I2S3 off-state DT fix, `CONFIG_BT_RFCOMM=y`,
-  `CONFIG_INPUT_UINPUT=y`; DTBs rebuilt).
+  `3c7609b71fb9aa30082bfdb2c525150255498e910db87e689bfba78445ea3151`
+  (kernel build #59 / 31 commits, includes #29 EXDMA runtime
+  PM + #30 Rauru I2S3 off-state DT fix + #31 lazy CMDQ slot allocation,
+  `CONFIG_BT_RFCOMM=y`, `CONFIG_INPUT_UINPUT=y`; Image rebuilt, DTBs unchanged).
   Manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`; preflight passed.
   Includes ChromeOS-parity UCM (Speaker Digital Volume 231 / -6 dB, DAC1 127
   / 0 dB, CBJ Boost 28, STO1 ADC 24/24; stock PipeWire cubic curve, no extra
@@ -62,8 +76,10 @@ under `arch-navi/`.
   RTC s2idle post-resume playback. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-  Previous image `e33431b0...` archived under
-  `work/archive/navi-arch-e33431b0/`; intermediate `20d71ad5...` (DP audio
+  Previous images: `e33431b0...` (kernel #58/29 commits; #29 + DP audio)
+  archived under `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30
+  commits; DP audio + DTB #30 + Vulkan; booted/reflashed 2026-12-29)
+  archived under `work/archive/navi-arch-83ef5209/`; intermediate `20d71ad5...` (DP audio
   overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
   `95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
   `work/archive/navi-arch-95227762/`; earlier `9ca0e2fa...` (kernel build
@@ -91,7 +107,7 @@ under `arch-navi/`.
   missing RFCOMM, then proven on live device with temporary `rfcomm.ko`
   (MSBC + CVSD profiles appear, HFP capture non-silent, HFP playback rc=0);
   permanent built-in config is in previous image `9ca0e2fa...` (same config
-  in current `83ef5209...`), reflashed and validated 2026-12-28 (see validation
+  in current `ac944bf2...`), reflashed and validated 2026-12-28 (see validation
   below).
   **New-image validation (2026-12-28, on previous image `9ca0e2fa...`):**
   kernel build #57 config verified
@@ -106,7 +122,7 @@ under `arch-navi/`.
   enumerates `Mali-G925-Immortalis MC11` / `panvk` / Mesa 26.3.3 / API 1.4.363
   (non-conformant warning), `vkcube --c 180` on Wayland rc=0 with no panthor
   errors; packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
-  1:26.3.3-1 are now baked into current image `83ef5209...` (ICD rootfs
+  1:26.3.3-1 are now baked into current image `ac944bf2...` (ICD rootfs
   present; runtime verify pending reflash). Logs
   `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
@@ -126,10 +142,10 @@ under `arch-navi/`.
   on, quiet cue rc=0 (`width 24`, no ASoC errors), **audible confirmation on
   monitor 3.5 mm audio jack**, physical unplug/replug re-enumerated sink and
   cue worked, RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
-  Overlay changes baked into current image `83ef5209...`; reflash pending.
+  Overlay changes baked into current image `ac944bf2...`; reflash pending.
   DT fix #30 (`MTK_PUPD_SET_R1R0_10` on `aud_gpio_i2s3_off`, documented in
   DT as pre-existing base Rauru R1/R0 bug) is compiled into current image
-  `83ef5209...`; runtime confirmation (no pinctrl warning) pending reflash.
+  `ac944bf2...`; runtime confirmation (no pinctrl warning) pending reflash.
   **Still pending:** runtime verify DT #30 + Vulkan after reflash, final
   production audio sign-off, optional long stress/s2idle soak. Logs
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
@@ -150,7 +166,7 @@ under `arch-navi/`.
   migration and update/rollback workflow not built; fingerprint enrolment
   userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; dock/DP
   audio and post-s2idle resume/replug tests pending; Vulkan packages are baked
-  into current `83ef5209...` (runtime verify pending reflash).
+  into current `ac944bf2...` (runtime verify pending reflash).
 
 ## Preserved Debian checkpoint artifacts
 
@@ -172,8 +188,9 @@ under `arch-navi/`.
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-29 for image `83ef5209...` (DP audio + DTB #30 +
-  Vulkan bake); pre-update snapshots: `work/archive/docs-pre-vulkan-20261229/`,
+- Active docs updated 2026-12-29 for image `ac944bf2...` (#31 lazy CMDQ fix +
+  #30 + Vulkan); pre-update snapshot: `work/archive/docs-pre-cmdq-lazy-20261229/`;
+  earlier snapshots: `work/archive/docs-pre-vulkan-20261229/`,
   `work/archive/docs-pre-dt-bias-20261229/`,
   `work/archive/docs-pre-dp-audio-bake-20261229/`;
   earlier audit snapshot `work/archive/docs-pre-display-runtimepm-20261228/`;

@@ -1,7 +1,7 @@
 From 83eef9dbd29f09ec15fcf469cecaa16ada8dae53 Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Fri, 25 Dec 2026 12:06:56 -0500
-Subject: [PATCH 22/30] arm64: dts: mediatek: enable audio on Navi
+Subject: [PATCH 22/31] arm64: dts: mediatek: enable audio on Navi
 
 Wire up the Navi audio hardware: RT5682S headset codec on i2c3 with its AIF1 links, quad TAS2563 speaker amplifiers, AFE ETDM4, DMIC, and ANX7625 DP audio routing. Add the required RT5682S supplies and keep the AFE path local (no ADSP/SOF) for initial bring-up.
 ---

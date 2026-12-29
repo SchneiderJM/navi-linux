@@ -17,35 +17,42 @@ duplicating detail.
 
 ## Current state (2026-12-29)
 
-- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **30 commits**
-  `011883ea9c60` on baseline `f767ef494187`; diff sha256 `5de7c5ba...`.
+- **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **31 commits**
+  `16946b3ca275` on baseline `f767ef494187`; diff sha256 `807f4a96...`.
   #28 fixes VCP suspend register offsets; #29 keeps EXDMA layer devices
   runtime-resumed for shared SMI LARBs (fixes external-monitor unplug
   hardware-cursor corruption/SMMU faults); #30 fixes a pre-existing Rauru base
   DT I2S3 off-state bias bug (`MTK_PUPD_SET_R1R0_10` + DT comment, fixes
-  pinctrl `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed`). Standalone
+  pinctrl `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed`); #31
+  allocates the CMDQ mbox channel/stream-done event lazily on CRTC enable (fixes
+  external hardware-cursor bottom-band/right-stretch artifact caused by
+  active CRTC-4 falling back to CPU register updates). Standalone
   clone synced at
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `83ef52094877e05692b8dc152b57da89449a3d9a786df0d89101b27420af22dd`
-  (kernel build #58 Image unchanged / 30 commits; other artifact hashes in
+  `ac944bf237aa70e05019987f22dc5ca67ad2abe48166fc488eaefabcc53e7e43`
+  (kernel build #59 Image rebuilt / 31 commits; other artifact hashes in
   `CHECKPOINT.md`). Built 2026-12-29 from the validated overlay; **bakes
   DP/ANX7625 audio** (UCM HDMI + WirePlumber `S24_32LE` rule) + **Vulkan**
   (`vulkan-panfrost` 1:26.3.3-1, `vulkan-mesa-implicit-layers` 1:26.3.3-1,
-  `panfrost_icd.json`) on top of display #29 fix and DTB commit #30 (Rauru
-  I2S3 off-state bias). Preflight passed; reflash pending. Runtime verification of #30 (no pinctrl warning
-  after playback) awaits reflash. Validation was performed live on previous image
-  `e33431b0...`: hardware cursor/plug-unplug clean (no SMMU/vblank faults,
-  LARB21 active), DP audio audible on monitor 3.5 mm jack, physical
-  unplug/replug re-enumerated sink and playback worked, RTC s2idle
-  `success` 1→2 `fail=0` with post-resume playback rc=0; device reports 0
-  failed system/user units, `/dev/uinput`, `per-unit-vpd` audio muted-safe-defaults
-  at boot. Evidence/logs:
+  `panfrost_icd.json`) + display #29 + DTB #30 + **#31 lazy CMDQ slot fix**.
+  Preflight passed; reflash pending. Previous image `83ef5209...` (kernel #58,
+  30 commits) was booted cleanly 2026-12-29: 0 failed units, `vulkaninfo`
+  reports Mali-G925/panvk, #30 pinctrl warning absent at boot; external monitor
+  hardware-cursor bottom-band/right-stretch artifact was reproduced and
+  root-caused to external CRTC-4 having no CMDQ channel (CPU fallback writes);
+  #31 fixes it. Validation on `e33431b0...`: hardware cursor/plug-unplug clean
+  (no SMMU/vblank faults, LARB21 active), DP audio audible on monitor 3.5 mm
+  jack, physical unplug/replug re-enumerated sink and playback worked, RTC
+  s2idle `success` 1→2 `fail=0` with post-resume playback rc=0. Evidence/logs:
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*`,
+  `arch-navi/logs/display-artifact-20261229/`.
 - **Previous images:** `e33431b0...` (kernel build #58/#29; display #29 + live
   DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
+  `83ef5209...` (kernel #58/30 commits; #30 + Vulkan) archived under
+  `work/archive/navi-arch-83ef5209/`;
   `20d71ad5...` (DP audio overlay before DTB #30) archived under
   `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio + DTB #30 before
   Vulkan bake) archived under `work/archive/navi-arch-95227762/`;
@@ -55,16 +62,16 @@ duplicating detail.
   pending reflash).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
-  Still running previous image `e33431b0...` with live DP-audio overlay changes;
-  booted to Plasma Wayland/KWin with external monitor connected (Samsung
-  Odyssey G5 via dock; use monitor 3.5 mm audio jack for DP audio audible
-  checks). Reflash to `83ef5209...` pending.
+  User is reflashing `ac944bf2...`; previous device state was running
+  `83ef5209...` (booted to Plasma Wayland/KWin with external monitor connected).
+  Use monitor 3.5 mm audio jack for DP audio audible checks.
 - **Debian fallback:** `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`),
   full-flash validated 2026-12-26.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-Vulkan snapshot
+- **Docs archive:** pre-CMDQ-lazy snapshot
+  `work/archive/docs-pre-cmdq-lazy-20261229/`; pre-Vulkan snapshot
   `work/archive/docs-pre-vulkan-20261229/`; pre-DT snapshot
   `work/archive/docs-pre-dt-bias-20261229/`; pre-bake snapshot
   `work/archive/docs-pre-dp-audio-bake-20261229/`; earlier pre-audit snapshot
@@ -81,16 +88,18 @@ duplicating detail.
    (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
    unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
    with post-resume cue rc=0. Overlay changes are baked into current
-   `83ef5209...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
+   `ac944bf2...` image; reflash pending. Pinctrl `aud_gpio_i2s3_off` DT fix
    (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
-   compiled into `83ef5209...`; runtime confirmation (no `Invalid pull
+   compiled into `ac944bf2...`; runtime confirmation (no `Invalid pull
    argument`/`POST_PMD` warning) awaits reflash. Logs
    `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Reflash current image `83ef5209...`** to persist baked DP audio overlay +
-   DTB #30 + Vulkan packages; verify `HDMI Jack`/sink/cue on monitor audio jack,
-   no pinctrl `Invalid pull argument` warning after playback, and
-   `vulkaninfo --summary`/`vkcube --c 180` (ICD present).
-3. **Optional audio/BT re-validation + soak:** current `83ef5209...` carries
+2. **Reflash current image `ac944bf2...`** to persist baked DP audio overlay +
+   DTB #30 + Vulkan packages + #31 CMDQ fix; verify external-monitor hardware
+   cursor with no bottom band/cursor stretch, no pinctrl `Invalid pull
+   argument` warning after playback, `HDMI Jack`/sink/cue on monitor audio jack,
+   and `vulkaninfo --summary`/`vkcube --c 180` (ICD present). #30 boot warning
+   absence and Vulkan enumerate were already confirmed on `83ef5209...`.
+3. **Optional audio/BT re-validation + soak:** current `ac944bf2...` carries
    the same audio/BT config but Bluetooth pairing resets on reflash;
    re-pair/re-test if desired. Longer speaker thermal soak and repeated audio
    s2idle soak remain optional; final audio sign-off after optional soak/Vulkan
@@ -99,7 +108,7 @@ duplicating detail.
    partitions/boot with depthcharge; keep recovery USB; never modify
    firmware/SPI/GBB/VPD.
 5. **Update/rollback workflow:** parameterize `build-arch-image.sh` and
-   hardcoded KREL/baseline/30-commit/diff-hash checks; add KernelA/B slot
+   hardcoded KREL/baseline/31-commit/diff-hash checks; add KernelA/B slot
    update/rollback helper (pacman handles userspace; watch UCM/firmware
    ownership).
 6. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
@@ -109,7 +118,7 @@ duplicating detail.
 7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;
-   regenerate patch series/manifests; keep 30 commits/config sync if still
+   regenerate patch series/manifests; keep 31 commits/config sync if still
    needed.
 
 ## Constraints / gotchas

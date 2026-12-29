@@ -1,0 +1,146 @@
+From 16946b3ca275212d5105cf0634bd8fbdf3776908 Mon Sep 17 00:00:00 2001
+From: Jason <jasonmschneider@outlook.com>
+Date: Tue, 29 Dec 2026 10:50:12 -0500
+Subject: [PATCH 31/31] drm/mediatek: allocate CMDQ slot lazily on CRTC enable
+
+The display controller graph may describe more output paths than the display mutex exposes stream-done events/mailbox channels for. Allocating a slot for every CRTC at creation time lets inactive paths consume all slots, forcing active CRTCs (e.g. an external output on path index 4) onto the unsynchronized CPU register-update fallback. Allocate the CMDQ channel and stream-done event only when a CRTC is first enabled, so only active streams consume slots.
+---
+ drivers/gpu/drm/mediatek/mtk_crtc.c | 111 ++++++++++++++++++----------
+ 1 file changed, 70 insertions(+), 41 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
+index 392595dc5cf9..c8ba67144e9b 100644
+--- a/drivers/gpu/drm/mediatek/mtk_crtc.c
++++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
+@@ -990,6 +990,72 @@ void mtk_crtc_async_update(struct drm_crtc *crtc, struct drm_plane *plane,
+ 	mtk_crtc_update_config(mtk_crtc, false);
+ }
+ 
++#if IS_REACHABLE(CONFIG_MTK_CMDQ)
++static void mtk_crtc_init_cmdq(struct mtk_crtc *mtk_crtc)
++{
++	struct mtk_drm_private *priv = mtk_crtc->mmsys_priv;
++	struct drm_device *drm = mtk_crtc->base.dev;
++	struct mbox_chan *chan;
++	u32 event;
++	int index, ret, nr_events;
++
++	if (mtk_crtc->cmdq_client.chan)
++		return;
++
++	mtk_crtc->cmdq_client.client.dev = mtk_crtc->mmsys_dev;
++	mtk_crtc->cmdq_client.client.tx_block = false;
++	mtk_crtc->cmdq_client.client.knows_txdone = true;
++	mtk_crtc->cmdq_client.client.rx_callback = ddp_cmdq_cb;
++
++	nr_events = of_property_count_u32_elems(priv->mutex_node,
++						"mediatek,gce-events");
++	if (nr_events < 0)
++		nr_events = 0;
++
++	/*
++	 * The display controller graph may describe more output paths than the
++	 * number of hardware streams exposed by the display mutex.  Allocate a
++	 * CMDQ channel and its stream-done event only when a CRTC is first
++	 * enabled, so unused output paths do not consume slots needed by active
++	 * outputs (and do not force active CRTCs onto the CPU register-update
++	 * fallback).
++	 */
++	while (priv->mbox_index < nr_events) {
++		index = priv->mbox_index++;
++		chan = mbox_request_channel(&mtk_crtc->cmdq_client.client, index);
++		if (IS_ERR(chan)) {
++			dev_dbg(drm->dev, "mtk_crtc %d: mbox channel %d unavailable\n",
++				drm_crtc_index(&mtk_crtc->base), index);
++			continue;
++		}
++
++		ret = of_property_read_u32_index(priv->mutex_node,
++						 "mediatek,gce-events",
++						 index, &event);
++		if (ret) {
++			mbox_free_channel(chan);
++			continue;
++		}
++
++		ret = cmdq_pkt_create(&mtk_crtc->cmdq_client,
++				      &mtk_crtc->cmdq_handle,
++				      PAGE_SIZE);
++		if (ret) {
++			mbox_free_channel(chan);
++			continue;
++		}
++
++		mtk_crtc->cmdq_client.chan = chan;
++		mtk_crtc->cmdq_event = event;
++		init_waitqueue_head(&mtk_crtc->cb_blocking_queue);
++		return;
++	}
++
++	dev_dbg(drm->dev, "mtk_crtc %d: no CMDQ stream slot, using CPU updates\n",
++		drm_crtc_index(&mtk_crtc->base));
++}
++#endif
++
+ static void mtk_crtc_atomic_enable(struct drm_crtc *crtc,
+ 				   struct drm_atomic_commit *state)
+ {
+@@ -1001,6 +1067,10 @@ static void mtk_crtc_atomic_enable(struct drm_crtc *crtc,
+ 
+ 	drm_dbg_driver(dev, "%s %d\n", __func__, crtc->base.id);
+ 
++#if IS_REACHABLE(CONFIG_MTK_CMDQ)
++	mtk_crtc_init_cmdq(mtk_crtc);
++#endif
++
+ 	ret = pm_runtime_resume_and_get(priv->mmsys_dev);
+ 	if (ret)
+ 		dev_warn(dev->dev, "Could not enable MMSYS device!\n");
+@@ -1747,47 +1817,6 @@ int mtk_crtc_create(struct drm_device *drm_dev,
+ 	mutex_init(&mtk_crtc->hw_lock);
+ 	spin_lock_init(&mtk_crtc->config_lock);
+ 
+-#if IS_REACHABLE(CONFIG_MTK_CMDQ)
+-	i = priv->mbox_index++;
+-	mtk_crtc->cmdq_client.client.dev = mtk_crtc->mmsys_dev;
+-	mtk_crtc->cmdq_client.client.tx_block = false;
+-	mtk_crtc->cmdq_client.client.knows_txdone = true;
+-	mtk_crtc->cmdq_client.client.rx_callback = ddp_cmdq_cb;
+-	mtk_crtc->cmdq_client.chan =
+-			mbox_request_channel(&mtk_crtc->cmdq_client.client, i);
+-	if (IS_ERR(mtk_crtc->cmdq_client.chan)) {
+-		dev_dbg(dev, "mtk_crtc %d failed to create mailbox client, writing register by CPU now\n",
+-			drm_crtc_index(&mtk_crtc->base));
+-		mtk_crtc->cmdq_client.chan = NULL;
+-	}
+-
+-	if (mtk_crtc->cmdq_client.chan) {
+-		ret = of_property_read_u32_index(priv->mutex_node,
+-						 "mediatek,gce-events",
+-						 i,
+-						 &mtk_crtc->cmdq_event);
+-		if (ret) {
+-			dev_dbg(dev, "mtk_crtc %d failed to get mediatek,gce-events property\n",
+-				drm_crtc_index(&mtk_crtc->base));
+-			mbox_free_channel(mtk_crtc->cmdq_client.chan);
+-			mtk_crtc->cmdq_client.chan = NULL;
+-		} else {
+-			ret = cmdq_pkt_create(&mtk_crtc->cmdq_client,
+-					      &mtk_crtc->cmdq_handle,
+-					      PAGE_SIZE);
+-			if (ret) {
+-				dev_dbg(dev, "mtk_crtc %d failed to create cmdq packet\n",
+-					drm_crtc_index(&mtk_crtc->base));
+-				mbox_free_channel(mtk_crtc->cmdq_client.chan);
+-				mtk_crtc->cmdq_client.chan = NULL;
+-			}
+-		}
+-
+-		/* for sending blocking cmd in crtc disable */
+-		init_waitqueue_head(&mtk_crtc->cb_blocking_queue);
+-	}
+-#endif
+-
+ 	if (conn_routes) {
+ 		for (i = 0; i < num_conn_routes; i++) {
+ 			enum mtk_ddp_comp_type comp_type = conn_routes[i].route_ddp_type;

@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 30 commits; Arch+KDE image `83ef5209...` built with DTB #30; validation on `e33431b0...`; 2026-12-29)
+## Current status (branch audio_bringup 31 commits; Arch+KDE image `ac944bf2...` built with DTB #30 + #31 lazy CMDQ; live validation on `e33431b0...`/`83ef5209...`; 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.
@@ -14,15 +14,18 @@ policy, and validation. Historical failure trails are archived in
   validated; Arch KDE Plasma image hardware-validated 2026-12-27 with eDP-1
   1920x1200, scale 1.3, Xwayland verified). **External monitor plug/unplug
   with hardware cursor validated 2026-12-28/29 on Arch+KDE image `e33431b0...`
-  (baked into current `83ef5209...` with DTB #30)
   (kernel build #58 / commit #29):** no internal-eDP corruption or SMMU faults
   when the dock monitor is unplugged; logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
-  ANX7625 `analogix,audio-enable` and `I2SOUT3_BE`/`TDM_DPTX_BE` are present
-  in the Navi audio DT; **external DP audio validated 2026-12-28/29** (UCM
-  HDMI + WirePlumber `S24_32LE`, audible via monitor 3.5 mm audio jack,
-  physical unplug/replug re-enumerated sink/playback, RTC s2idle post-resume
-  playback rc=0), baked into current `83ef5209...` image. Combined dock
+  External hardware-cursor artifact (bottom band + right-edge cursor stretch
+  only when cursor moves) found on `83ef5209...`; root-caused to missing CMDQ
+  slot on external CRTC-4 and fixed by #31 (runtime validation pending
+  `ac944bf2...` reflash). ANX7625 `analogix,audio-enable` and
+  `I2SOUT3_BE`/`TDM_DPTX_BE` are present in the Navi audio DT; **external DP
+  audio validated 2026-12-28/29** (UCM HDMI + WirePlumber `S24_32LE`, audible
+  via monitor 3.5 mm audio jack, physical unplug/replug re-enumerated
+  sink/playback, RTC s2idle post-resume playback rc=0), baked into current
+  `ac944bf2...` image. Combined dock
   xHCI/Ethernet/PD post-s2idle replug remains optional follow-up (earlier wip41
   failure predated MCUPM suspend fix).
 - **Right USB-C1 native DisplayPort is intentionally disabled/deferred.** It
@@ -33,8 +36,8 @@ policy, and validation. Historical failure trails are archived in
   `OVL_OUTPROC_FME_UND_INTEN` in `mtk_disp_outproc.c` remains a temporary
   workaround (separate logical commit #8) until proven unnecessary.
 - Display patch set is **logical commits #1–#12** (inherited from
-  `navi-wip80`) plus **#29** on `audio_bringup` (see `KERNEL_PATCHES.md` /
-  `work/patch-series-audio_bringup/`):
+  `navi-wip80`) plus **#29**, **#30** (DT) and **#31** on `audio_bringup` (see
+  `KERNEL_PATCHES.md` / `work/patch-series-audio_bringup/`):
   - #1 DVO HS/VS polarity + `INT_SOF_DLY=0xf`
   - #2 OVLSYS crossbar mask + EXDMA FIFO route to DVO0
   - #3 MMSYS DLI1 -> splitter CB9 route
@@ -51,6 +54,9 @@ policy, and validation. Historical failure trails are archived in
   - #29 `mtk_disp_exdma.c`: runtime-resume each EXDMA layer device in
     `mtk_exdma_clk_enable()` / release in `mtk_exdma_clk_disable()` so its SMI
     LARB supplier stays active for the CRTC lifetime
+  - #31 `mtk_crtc.c`: allocate CMDQ mbox channel + stream-done event lazily on
+    first CRTC enable, instead of at creation for all 5 output paths, so only
+    active display streams consume the mutex's 2 slots
 
 ### External-monitor unplug hardware-cursor corruption (fixed by #29)
 
@@ -66,11 +72,35 @@ Replugging resumed LARB21 and fixed it; forcing a software cursor disabled
 `exdma5` and avoided it.
 
 Fix: commit #29 keeps every EXDMA layer device runtime-resumed while its CRTC
-is active. Validated on image `83ef5209...`: hardware cursor plane active, no
+is active. Validated on image `e33431b0...`: hardware cursor plane active, no
 `KWIN_FORCE_SW_CURSOR`/software-cursor drop-in, `32880000.dma-controller`
 active while `328b0000.dma-controller` is suspended, `32a90000.larb` active,
 no `arm-smmu` faults/`F_TRANSLATION`/`iova` errors/vblank warnings. The
 software-cursor drop-in was removed from the image.
+
+### External-monitor hardware-cursor band/stretch (fixed by #31)
+
+On image `83ef5209...`, with the external monitor at 1920x1080@75 or @60 Hz,
+moving the hardware cursor on the external screen produced a corrupted band
+near the bottom of the external screen plus cursor stretching toward the right
+edge near that edge; internal eDP was unaffected and forcing
+`KWIN_FORCE_SW_CURSOR=1` on the external output eliminated it.
+
+Root cause (confirmed by kprobe trace of `mtk_crtc_update_config`): MT8196
+builds 5 CRTC paths, but the display mutex exposes only 2 mbox channels /
+`mediatek,gce-events` entries. At creation time the inactive paths consumed
+slots 1-3, so active external CRTC-4 failed `mbox_request_channel()` and
+`of_property_read_u32_index()` and ended with `cmdq_client.chan = NULL`,
+`cmdq_event = 0`, forcing CPU register writes from the outproc vblank IRQ.
+Internal CRTC-0 had a valid CMDQ channel (`event 0x57`) and worked. The CPU
+fallback updates are not aligned to DSI0 scanout, so cursor-plane register
+updates land mid-scan and corrupt the external frame.
+
+Fix: commit #31 allocates the mbox channel / stream-done event only when a
+CRTC is first enabled; internal gets slot 0 (event 0x57), external gets slot 1
+(event 0x58), and inactive paths consume nothing. Runtime validation pending
+reflash of `ac944bf2...`. Logs/traces in
+`arch-navi/logs/display-artifact-20261229/`.
 
 ## Working display path
 

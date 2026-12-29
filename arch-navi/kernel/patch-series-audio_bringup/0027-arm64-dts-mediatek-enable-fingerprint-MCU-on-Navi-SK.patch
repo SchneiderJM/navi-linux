@@ -1,7 +1,7 @@
 From 2536fc4603c55f69e61f3e967380afa4a843b0fe Mon Sep 17 00:00:00 2001
 From: Jason <jasonmschneider@outlook.com>
 Date: Sat, 26 Dec 2026 10:40:54 -0500
-Subject: [PATCH 27/30] arm64: dts: mediatek: enable fingerprint MCU on Navi
+Subject: [PATCH 27/31] arm64: dts: mediatek: enable fingerprint MCU on Navi
  SKU5
 
 Enable the SPI5 fingerprint MCU node on Navi SKU5 (same setup already used by Navi SKU0/SKU2), with the 40 ns chip-select setup delay from the vendor DTS. Mainline cros-ec-spi then detects the Fingerprint MCU and exposes /dev/cros_fp for raw EC commands; no in-kernel fingerprint driver or userspace enrollment stack is present yet.
