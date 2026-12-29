@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "kcm_navi_battery",
+        "Name": "Battery Charge Limit",
+        "Description": "Limit battery charging with the Navi EC battery sustainer",
+        "Icon": "preferences-system-power-management",
+        "License": "MIT",
+        "Category": "Settings",
+        "Authors": [
+            {
+                "Name": "Navi Linux contributors"
+            }
+        ]
+    },
+    "X-KDE-Keywords": "battery, charge limit, charging limit, 80%, sustainer, EC, power",
+    "X-KDE-System-Settings-Parent-Category": "system-administration",
+    "X-KDE-Weight": 55
+}

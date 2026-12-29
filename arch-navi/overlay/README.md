@@ -8,8 +8,11 @@ This directory is the single source of truth for Navi-specific rootfs files:
 
 `arch-navi/arch-rootfs/apply-arch-overlay.sh` installs this overlay, syncs
 the local-only/gitignored `arch-navi/firmware/lib/firmware/` into
-`/usr/lib/firmware`, configures services, and can omit `private/` with
-`NAVI_GENERIC=1`. Firmware blobs and private profiles/keys are never tracked.
+`/usr/lib/firmware`, builds the battery charge-limit KCM plugin from
+`arch-navi/kde-kcm/navi-battery-kcm/` into
+`/usr/lib/qt6/plugins/plasma/kcms/systemsettings/`, configures services, and
+can omit `private/` with `NAVI_GENERIC=1`. Firmware blobs and private
+profiles/keys are never tracked.
 
 Debian-only items intentionally not ported to the KDE image:
 - `greetd`/`tuigreet`, `navi-sway-session`, `/etc/navi/sway.conf`:

@@ -64,6 +64,22 @@ diff -qr "$ROOT/firmware/lib/firmware" "$R/usr/lib/firmware" >/tmp/navi-fw2.log 
 
 echo "=== rootfs tree hygiene ==="
 [ -e "$R/dev/null" ] && fail "transient /dev/null file baked into rootfs tree" || ok "no /dev placeholder files in rootfs tree"
+if [ -f "$R/usr/share/applications/kcm_navi_battery.desktop" ]; then
+  ok "battery charge-limit KCM desktop entry"
+else
+  fail "battery charge-limit KCM desktop entry missing"
+fi
+KCM_SO="$R/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so"
+if [ -f "$KCM_SO" ] && python3 - "$KCM_SO" <<'PYCHECK'
+import struct, sys
+h = open(sys.argv[1], "rb").read(20)
+sys.exit(0 if len(h) >= 20 and h[:4] == b"\x7fELF" and struct.unpack_from("<H", h, 18)[0] == 183 else 1)
+PYCHECK
+then
+  ok "battery charge-limit KCM plugin (aarch64 ELF)"
+else
+  fail "battery charge-limit KCM plugin missing or wrong architecture"
+fi
 
 echo "=== rootfs chroot smoke ==="
 NAVI_ROOTFS="$R" "$DIR/run-chroot.sh" /bin/bash -c '

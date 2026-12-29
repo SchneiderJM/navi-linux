@@ -113,7 +113,9 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 Local-only binary inputs (`boot/image-src/bootloader.bin`, firmware blobs,
 and the Debian reference helper binary) are gitignored and not in history;
 supply them locally before building. See `boot/image-src/README.md` and
-`.env.example`.
+`.env.example`. The battery KCM plugin is built from tracked source during
+overlay apply; the build host needs `clang++`, lld, and a Qt6 `moc`
+(`/usr/lib/qt6/moc`), using the rootfs tree's aarch64 headers/libs as sysroot.
 
 `build-arch-image.sh` steps: assert required kernel drivers built-in → apply
 `overlay/files` + `overlay/private` + firmware → clean temp/state (never bakes
@@ -155,7 +157,13 @@ not silently rely on `modprobe`.
     Navi profile + `conf.d` symlinks (ChromeOS-parity ceilings: Speaker Digital
     Volume 231 / -6 dB, DAC1 127 / 0 dB, CBJ Boost 28 / +30 dB, STO1 ADC 24;
     stock PipeWire cubic curve, no extra service)
-  - battery charge-limit service (`ec_charge.py`, default 78/82)
+  - battery charge-limit service (`ec_charge.py`, default 78/82) + KDE
+    System Settings module `kcm_navi_battery` (source under
+    `arch-navi/kde-kcm/navi-battery-kcm/`, compiled at overlay-apply/image
+    build time by `arch-navi/tools/build-navi-battery-kcm.sh` against the
+    rootfs Qt6/KF6 headers/libs and installed as a separate plugin file;
+    `ec_charge.py configure`/`status --json` CLI; offline build/smoke tested,
+    pending next image rebuild/flash for live validation)
   - rootfs grow service, logind lid/suspend settings
     (`HandleLidSwitch=suspend`, docked ignore, 5 s holdoff), journald 100M cap
     + no-watchdog drop-in

@@ -75,6 +75,11 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
     `navi-smoke`, UCM, pacman mirrorlist, fstab, etc.)
   - `private/` — per-unit secrets: WiFi NetworkManager profile + SSH
     authorized key (excluded with `NAVI_GENERIC=1`).
+  - `kde-kcm/navi-battery-kcm/` (repo-level, built into the rootfs) — source
+    for the KDE System Settings "Battery Charge Limit" KCM; compiled by
+    `tools/build-navi-battery-kcm.sh` during overlay apply against the rootfs
+    Qt6/KF6 headers/libs and installed as a separate plugin file (update-safe
+    within Plasma 6/KF6).
   See `overlay/README.md` for Debian Sway items intentionally not ported.
 - `arch-rootfs/` — Arch rootfs tree + build/bootstrap/apply helpers:
   - `rootfs/` — live Arch ARM64 + KDE rootfs tree (target ownership via
@@ -107,6 +112,9 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
   - `update-usb-kernel.sh` — backed-up KernelA/B + bootpart update/rollback for
     USB image/disk (refuses internal disks; image-copy verified, hardware test
     pending)
+  - `build-navi-battery-kcm.sh` — cross-build the battery KCM plugin (host
+    `clang++` + Qt6 `moc`, target rootfs sysroot); `--host` builds for local
+    offscreen KCM smoke tests
   - `check-docs.sh` — top-level docs ↔ `arch-navi/docs` sync + stale-term checks
   - `preflight-arch.sh` — full offline preflight before flashing
   - `flash-navi-arch-image.sh`, `verify-navi-arch-usb.sh`

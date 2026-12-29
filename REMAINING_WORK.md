@@ -267,6 +267,11 @@ For the full per-feature laptop readiness checklist, see
   validated 2026-12-26).
   Documentation for distro migration: `BATTERY_CHARGE_LIMIT.md`; logs
   `work/logs-wip93-fresh-validation/`, scripts `work/media-tests/ec_charge*.py`.
+  User-facing control implemented in source 2026-12-29: KDE System Settings
+  KCM `kcm_navi_battery` (`arch-navi/kde-kcm/navi-battery-kcm/`, built by
+  `build-navi-battery-kcm.sh`, installed via `apply-arch-overlay.sh`) plus
+  `ec_charge.py configure`/`status --json` and unit tests; offline-validated,
+  pending image rebuild/flash/live validation on the device.
 - [ ] **Internal UFS boot/rootfs:** move rootfs off USB to internal storage.
   Planning only (no writes done): read-only inventory and staged design in
   `UFS_MIGRATION_PLAN.md`; keep USB recovery and never touch firmware/SPI/GBB/

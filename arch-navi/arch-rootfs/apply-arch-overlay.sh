@@ -23,6 +23,10 @@ echo "=== Syncing firmware ==="
 mkdir -p "$R/usr/lib/firmware"
 cp -a --remove-destination "$FW/." "$R/usr/lib/firmware/"
 
+echo "=== Building Navi battery charge-limit KCM plugin ==="
+"$ROOT/arch-navi/tools/build-navi-battery-kcm.sh" "$R" \
+  "$R/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so"
+
 echo "=== Staging private files ==="
 mkdir -p "$R/tmp/navi-private"
 if [ "$GENERIC" = "1" ]; then

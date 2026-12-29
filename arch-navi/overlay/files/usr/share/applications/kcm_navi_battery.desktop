@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+NoDisplay=true
+X-KDE-AliasFor=systemsettings
+Exec=systemsettings kcm_navi_battery
+Icon=preferences-system-power-management
+Name=Battery Charge Limit
+Comment=Limit battery charging with the Navi EC battery sustainer
+X-KDE-Keywords=battery,charge limit,charging limit,80%,sustainer,EC,power

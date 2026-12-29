@@ -4,7 +4,9 @@ Status: **implemented and live-tested on wip93** (2026-12-26), **baked into
 refreshed base/wip95 image**, and **validated on fresh wip95 full flash**
 (2026-12-26). This is a userspace service and needs **no kernel patch**. The limit
 is enforced by the ChromeOS EC firmware; Linux only writes the threshold at
-boot.
+boot. **User-facing KDE System Settings module + config CLI** were added to the
+canonical overlay source on 2026-12-29 (compile/tested offline; pending next
+image rebuild/flash for live validation).
 
 ## TL;DR
 
@@ -52,6 +54,21 @@ Debian fallback reference: `work/rootfs-provision/files/` +
   long as sustainer thresholds match).
 - `/etc/navi/battery-charge-limit.conf` `ENABLED=0` makes the boot service
   leave EC state unchanged (does not clear an existing cap).
+- KDE System Settings module `kcm_navi_battery`:
+  - `/usr/share/applications/kcm_navi_battery.desktop` — "Battery Charge Limit"
+    entry under System Settings → System (searchable as battery/charge limit).
+  - `/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so` —
+    built at overlay-apply/image-build time from
+    `arch-navi/kde-kcm/navi-battery-kcm/` by
+    `arch-navi/tools/build-navi-battery-kcm.sh` (public KF6 `KCModule` /
+    `KPluginFactory` API, matched to the rootfs Qt6/KF6 versions).
+  - The KCM shows battery/AC state + current EC sustainer range, lets the user
+    enable/disable the limit and set lower/upper thresholds, writes the config
+    atomically and applies immediately through `ec_charge.py configure`
+    (`sudo -n` using the provisioned passwordless sudo for `linux`).
+- `ec_charge.py configure` CLI: same atomic config write + immediate EC apply;
+  `--no-apply` writes only; `status --json` provides machine-readable state for
+  the KCM and other frontends.
 
 `apply-arch-overlay.sh` (Arch canonical) and `work/rootfs-provision/provision-rootfs.sh`
 (Debian fallback) install these files and enable the service. The generic base was refreshed on 2026-12-26:
@@ -194,17 +211,32 @@ power passthrough to peripherals is a separate feature.
 - Repo scripts: `work/rootfs-provision/files/usr/local/lib/navi-battery/ec_charge.py`,
   `work/media-tests/ec_charge_probe.py`, `work/media-tests/ec_charge_control.py`.
 
-## Future user-facing configurability (documented requirement, not implemented)
+## User-facing configurability (implemented in overlay source 2026-12-29)
 
-At some point we want the charge limit to be **easily user changeable** rather
-than only editing `/etc/navi/battery-charge-limit.conf` as root and restarting
-the service. Desired future UX: a discoverable desktop settings/tray control
-and/or simple CLI (e.g. choose max %, optional min/hysteresis, enable/disable,
-see current EC state and battery %), which validates `0 <= lower <= upper <= 100`,
-writes the config atomically, and invokes/applies the helper without requiring
-manual file edits or service restarts. Keep it working on non-systemd distros
-too (the EC protocol/helper is independent of systemd). Until then, the
-service config file + `ec_charge.py set/disable` are the manual interface.
+The charge limit is now user-changeable without editing the config file or
+restarting the service:
+
+- **KDE System Settings module** `kcm_navi_battery` ("Battery Charge Limit"):
+  shows battery/AC/EC state, enable/disable checkbox, lower/upper threshold
+  spinboxes (validated `0 <= lower <= upper <= 100`), Defaults button
+  (78/82, enabled), and applies via `ec_charge.py configure` on Apply/OK.
+  Source: `arch-navi/kde-kcm/navi-battery-kcm/`; desktop entry:
+  `arch-navi/overlay/files/usr/share/applications/kcm_navi_battery.desktop`;
+  built by `arch-navi/tools/build-navi-battery-kcm.sh` (called from
+  `apply-arch-overlay.sh`). Offline validation so far: host x86_64 build loads
+  in offscreen `kcmshell6` (`--list` + `--smoke-test`), aarch64 cross-build
+  verified as ELF; live KDE/EC validation is pending the next image
+  rebuild/flash.
+- **CLI**: `sudo ec_charge.py configure --enabled 1 --lower 78 --upper 82`
+  (or `--enabled 0`) validates thresholds, atomically writes
+  `/etc/navi/battery-charge-limit.conf` with 0644 root ownership, and applies
+  to the EC immediately (or `--no-apply` to write config only).
+  `status --json` returns machine-readable EC/battery/AC/config state.
+- **Unit tests**: `python3 arch-navi/userspace/tests/test_ec_charge.py`
+  (config parsing/validation, atomic write, CLI `configure --no-apply`,
+  `status_json` shape; no hardware needed).
+- The helper stays independent of systemd/KDE for non-systemd distros; only
+  the KCM UI is KDE-specific.
 
 Default update (2026-12-26): config default changed from `80/80` to `78/82`
 (max 82%, min 78%) per user preference; tested live on wip93

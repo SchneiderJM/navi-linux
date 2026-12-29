@@ -138,8 +138,9 @@ duplicating detail.
 6. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
-   `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, battery-limit UI,
-   portal warnings, lower s2idle power.
+   `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
+   s2idle power; battery-limit KCM/CLI `configure` implemented in overlay
+   source 2026-12-29 (pending next image rebuild/flash/live validation).
 7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;
