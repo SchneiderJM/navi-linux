@@ -7,8 +7,9 @@ This directory is the single source of truth for Navi-specific rootfs files:
   - `home/linux/.ssh/authorized_keys`
 
 `arch-navi/arch-rootfs/apply-arch-overlay.sh` installs this overlay, syncs
-`arch-navi/firmware/lib/firmware/` into `/usr/lib/firmware`, configures
-services, and can omit `private/` with `NAVI_GENERIC=1`.
+the local-only/gitignored `arch-navi/firmware/lib/firmware/` into
+`/usr/lib/firmware`, configures services, and can omit `private/` with
+`NAVI_GENERIC=1`. Firmware blobs and private profiles/keys are never tracked.
 
 Debian-only items intentionally not ported to the KDE image:
 - `greetd`/`tuigreet`, `navi-sway-session`, `/etc/navi/sway.conf`:
@@ -16,5 +17,5 @@ Debian-only items intentionally not ported to the KDE image:
 - `navi-net.sh`/`navi-udhcpc.sh`: replaced by NetworkManager; systemd-networkd
   is disabled.
 - `navi-input-actions` (brightness/keyboard-backlight hotkey daemon):
-  Plasma/KWin handles brightness/media keys natively; binary kept reference
-  only in `arch-navi/userspace/`.
+  Plasma/KWin handles brightness/media keys natively; the compiled helper is
+  local-only/gitignored (not in repo or history).

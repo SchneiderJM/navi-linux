@@ -1,7 +1,9 @@
 # Canonical Navi FIT/image source inputs
 
-These are the tracked-by-convention inputs for `work/build-navi-image.sh`.
-Keep them in sync with the current source tree/DTS and docs.
+These are the canonical image inputs for the build scripts. Text
+ITS/cmdline files are tracked; `bootloader.bin` is **local-only/gitignored**
+and must be supplied before building. Keep tracked text inputs in sync with the
+current source tree/DTS and docs.
 
 - `navi.its` — FIT template (kernel-1, dtb-sku{0,1,2,5}, ramdisk-1)
 - `navi-debug.cmdline` — kernel command line written into the vboot kpart

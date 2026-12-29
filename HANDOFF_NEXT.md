@@ -5,18 +5,30 @@ duplicating detail.
 
 ## Read in this order
 
-1. `NAVI_BRINGUP.md` — current status, hardware scope, build/flash/device
+1. `README.md` + `SUPPORT.md` — public repo scope/disclaimer (unofficial;
+   do not contact Collabora/upstream maintainers about this repo) and
+   issue-reporting policy.
+2. `NAVI_BRINGUP.md` — current status, hardware scope, build/flash/device
    workflow, paths, doc map.
-2. `CHECKPOINT.md` — current image/kernel artifact hashes and inventory.
-3. `REMAINING_WORK.md` — open priorities and audio production-release gates.
-4. `DISPLAY_BRINGUP.md` — display chain and #29 hardware-cursor unplug fix.
-5. `arch-navi/ARCH_KDE.md` — Arch image build/flash and validation details.
-6. `KERNEL_PATCHES.md` + `arch-navi/kernel/UPSTREAM_STATUS.md` — patch
+3. `CHECKPOINT.md` — current image/kernel artifact hashes and inventory.
+4. `REMAINING_WORK.md` — open priorities and audio production-release gates.
+5. `DISPLAY_BRINGUP.md` — display chain and #29/#30/#31 display fixes.
+6. `arch-navi/ARCH_KDE.md` — Arch image build/flash and validation details.
+7. `KERNEL_PATCHES.md` + `arch-navi/kernel/UPSTREAM_STATUS.md` — patch
    inventory, unwind rules, upstream checks.
-7. `daily_driver_readiness.md` — per-feature laptop readiness matrix.
+8. `UFS_MIGRATION_PLAN.md` + `UPDATE_ROLLBACK_PLAN.md` — storage/update plans.
+9. `daily_driver_readiness.md` — per-feature laptop readiness matrix.
 
 ## Current state (2026-12-29)
 
+- **Public repo:** top-level `main` tracks the GitHub `origin`. History was
+  rewritten/sanitized on 2026-12-29 to remove the stray public SSH key,
+  firmware/bootloader/compiled-binary blobs, personal paths, WiFi SSID filename,
+  and local IP. Local-only payloads remain in gitignored paths and `.env.example`
+  documents overrides; do not re-add them. Keep `README.md`/`SUPPORT.md`
+  disclaimers intact. Commit author identity and unit GPT UUIDs in
+  `UFS_MIGRATION_PLAN.md` remain visible unless the user requests another
+  history rewrite.
 - **Kernel:** `linux-mtk-wip`, branch `audio_bringup`, clean at **31 commits**
   `7b069dbfe45c` on baseline `f767ef494187`; diff sha256 `1ad055d6...`.
   #28 fixes VCP suspend register offsets; #29 keeps EXDMA layer devices
@@ -155,6 +167,15 @@ duplicating detail.
 - **Personal image contains unit secrets** (WiFi PSK, SSH key, default
   passwords); do not distribute. Use `NAVI_GENERIC=1`/`--generic` for
   sanitized rebuilds.
+- **Local-only assets are gitignored and absent from repo history:** firmware
+  blobs (`arch-navi/firmware/`, Debian reference `files/lib/firmware/`),
+  `arch-navi/boot/image-src/bootloader.bin`, and the compiled
+  `navi-input-actions` helper (plus `overlay/private/` keys/PSK). Restore/supply
+  them locally before builds; see `.env.example` and `arch-navi/README.md`.
+  Preflight/build depend on these local files even though git status is clean.
+- **Public repo support policy:** this is an unofficial project; issues go to
+  this repository only, never to Collabora/Google/Lenovo/MediaTek/upstream
+  maintainers. Keep `README.md`/`SUPPORT.md` banners and issue templates.
 - **DTB changes require cold boot/flash**; kexec ignores userspace `--dtb`
   and `kexec_load -c` hangs without `CONFIG_PROC_KCORE`.
 - **Live SSH edits are not reproducible**; put changes in overlay/provisioning

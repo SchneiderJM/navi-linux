@@ -192,7 +192,8 @@ before sharing.
 `greetd`/`tuigreet`/`navi-sway-session`/`sway.conf` (replaced by
 plasmalogin/Plasma); `navi-net.sh`/`navi-udhcpc.sh` (NetworkManager handles
 Ethernet/WiFi); `navi-input-actions` brightness/backlight daemon (Plasma/KWin
-handles hotkeys; static binary remains reference in `userspace/`).
+handles hotkeys; the compiled helper is local-only/gitignored and not in repo
+history — supply it locally if using the Debian reference provisioning).
 
 ## Flash and verify
 

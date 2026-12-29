@@ -318,6 +318,9 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 - **Arch phase:** use `arch-navi/overlay/` + `arch-navi/arch-rootfs/build-arch-image.sh`;
   Debian provisioning below is retained as the wip95 fallback/reference.
+  Firmware blobs, `bootloader.bin`, compiled `navi-input-actions`, SSH
+  keys, and WiFi profiles are **local-only/gitignored** and absent from repo
+  history; supply them locally (see `.env.example`).
 - **Provisioned rootfs base (Debian reference):** `work/navi-debian-provisioned-base.img` from a
   compact snapshot of the live rootfs. Provisioning source:
   `work/rootfs-provision/provision-rootfs.sh` + `files/` (idempotent): SSH key,
