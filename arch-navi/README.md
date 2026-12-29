@@ -10,13 +10,17 @@ SanDisk-validated 2026-12-28 (I/O <1%, RTC suspend/resume `success=1 fail=0`,
 sync 0.549s, lockscreen on resume); archived under
 `work/archive/navi-arch-c8381f47/`. Image `cd3816a6...` (kernel build #56/#28)
 was reflashed and used for the 2026-12-28 audio/BT validation; archived under
-`work/archive/navi-arch-cd3816a6/`. Image `9ca0e2fa...` (kernel build #57 /
-28 commits) carried the 2026-12-28 audio/BT/Vulkan validation and is archived
-under `work/archive/navi-arch-9ca0e2fa/`. **Latest image `e33431b0...`**
-(2026-12-28, kernel build #58 / 29 commits, commit #29 EXDMA runtime PM +
-`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio,
-preflight passed) reflashed and validated for hardware-cursor external-monitor
-plug/unplug; logs in `logs/display-unplug-20261228/new-image-verification*.txt`,
+`work/archive/navi-arch-cd3816a6/`. Validation was live on image `e33431b0...`
+(2026-12-28/29, kernel build #58 / 29 commits): hardware-cursor
+external-monitor plug/unplug, DP audio audible on monitor 3.5 mm jack,
+physical unplug/replug, RTC s2idle post-resume playback; archived under
+`work/archive/navi-arch-e33431b0/`. Earlier `9ca0e2fa...` (kernel build #57 /
+28 commits) carried audio/BT/Vulkan validation and is archived under
+`work/archive/navi-arch-9ca0e2fa/`. **Latest image `20d71ad5...`** (built
+2026-12-29, kernel build #58 / 29 commits, commit #29 EXDMA runtime PM +
+`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio +
+baked DP audio overlay, preflight passed) awaits reflash. Logs in
+`logs/display-unplug-20261228/new-image-verification*.txt`,
 `logs/audio-validation-20261228/`, `logs/audio-stress-20261228/`,
 `logs/vulkan-test-20261228/`.
 
@@ -27,7 +31,7 @@ plug/unplug; logs in `logs/display-unplug-20261228/new-image-verification*.txt`,
   (29 logical commits on baseline `f767ef494187`, clean;
   kernel `7.3.0-rc5-next-20260928+`; #28 fixes VCP suspend/resume register
   offsets; #29 keeps EXDMA layer devices runtime-resumed for shared LARB
-  activity). Latest Arch image `e33431b0...` (kernel build #58) includes
+  activity). Latest Arch image `20d71ad5...` (kernel build #58) includes
   #28+#29 plus config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`
   (102 built-in symbols); previous images `9ca0e2fa...` (kernel build #57),
   `cd3816a6...` (kernel build #56), and `c8381f47...` (kernel #53) are
@@ -102,27 +106,32 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current display/audio/BT/Vulkan status (2026-12-28): current image
-`e33431b0...` (kernel build #58, #29 EXDMA runtime PM) reflashed and validated
-for hardware cursor + external monitor plug/unplug: clean internal eDP, no
-SMMU faults/vblank timeout, LARB21 active, cursor EXDMA active while external
-EXDMA suspended. Previous image `9ca0e2fa...` (same rootfs/audio/BT config)
-carried the audio/BT/Vulkan validation: ChromeOS-parity UCM ceilings (Speaker
-231 / -6 dB, DAC1 127 / 0 dB, CBJ 28, STO1 24; stock PipeWire cubic curve, no
-extra service); wired headset/media keys/stress pass; wired headset-mic normal
-speech clean with CBJ 28; built-in BT RFCOMM/UINPUT works (HFP mSBC/CVSD
-profiles, capture, cue playback, A2DP reconnect, s2idle + post-resume HFP
-switch/capture; card defaults to A2DP after suspend). Vulkan was live-tested
-on `9ca0e2fa...` with `vulkan-panfrost` (`vulkaninfo` sees Mali-G925/PanVK;
-`vkcube` on Wayland rc=0); package is live-only and absent from current
-`e33431b0...`, needs baking into the next image. Current image boots with
-`per-unit-vpd` audio status and outputs muted-safe-defaults; Bluetooth pairing
-and live Vulkan install reset on reflash.
+Current display/audio/BT/Vulkan status (2026-12-29): image `20d71ad5...`
+(kernel build #58, #29 EXDMA runtime PM) bakes the validated DP/ANX7625 audio
+overlay (UCM HDMI + WirePlumber `S24_32LE`) on top of display #29; reflash
+pending. Validation was live on previous `e33431b0...`: hardware cursor +
+external monitor plug/unplug clean (no SMMU/vblank faults, LARB21 active,
+cursor EXDMA active while external EXDMA suspended); DP audio audible via
+monitor 3.5 mm jack, physical unplug/replug re-enumerated sink/playback, RTC
+s2idle `success=2 fail=0` post-resume playback rc=0. Earlier `9ca0e2fa...`
+(same rootfs/audio/BT config) carried audio/BT/Vulkan validation:
+ChromeOS-parity UCM ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28,
+STO1 24; stock PipeWire cubic curve, no extra service); wired headset/media
+keys/stress pass; wired headset-mic normal speech clean with CBJ 28; built-in
+BT RFCOMM/UINPUT works (HFP mSBC/CVSD profiles, capture, cue playback, A2DP
+reconnect, s2idle + post-resume HFP switch/capture; card defaults to A2DP after
+suspend). Vulkan was live-tested on `9ca0e2fa...` with `vulkan-panfrost`
+(`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); package is
+live-only and absent from current `20d71ad5...`, needs baking into the next
+image. Current image boots with `per-unit-vpd` audio status and outputs
+muted-safe-defaults; Bluetooth pairing and live Vulkan install reset on
+reflash.
 
 Volume-safety policy accepted as-is 2026-12-28 (no extra clamp service; fixed
 ChromeOS-parity UCM ceilings + stock curve; raw ALSA/>100% residual documented).
-Open items: bake `vulkan-panfrost` into image; production audio sign-off;
-dock/DP audio; internal UFS rootfs/boot migration; update/rollback workflow;
-HEVC hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint
-enrolment and EC RGB IIO deferred/raw-only by decision; lower-power s2idle;
-long soaks; external DP post-s2idle resume/replug.
+Open items: reflash `20d71ad5...`; bake `vulkan-panfrost` into image;
+production audio sign-off/optional soak; optional pinctrl I2S3 off-state DT
+fix; internal UFS rootfs/boot migration; update/rollback workflow; HEVC
+hardware encode broken (`cores=0 dpb=0`, do not use); fingerprint enrolment
+and EC RGB IIO deferred/raw-only by decision; lower-power s2idle; combined
+dock xHCI/Ethernet/PD post-s2idle stability.

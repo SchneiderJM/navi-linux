@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 29 commits; Arch+KDE image `e33431b0...` validated; 2026-12-28)
+## Current status (branch audio_bringup 29 commits; Arch+KDE image `20d71ad5...` built; validation on `e33431b0...`; 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.
@@ -13,14 +13,17 @@ policy, and validation. Historical failure trails are archived in
   (validated with RGB/white test bars; Debian wip95 Sway+foot+Xwayland login
   validated; Arch KDE Plasma image hardware-validated 2026-12-27 with eDP-1
   1920x1200, scale 1.3, Xwayland verified). **External monitor plug/unplug
-  with hardware cursor validated 2026-12-28 on Arch+KDE image `e33431b0...`
+  with hardware cursor validated 2026-12-28/29 on Arch+KDE image `e33431b0...`
   (kernel build #58 / commit #29):** no internal-eDP corruption or SMMU faults
   when the dock monitor is unplugged; logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
   ANX7625 `analogix,audio-enable` and `I2SOUT3_BE`/`TDM_DPTX_BE` are present
-  in the Navi audio DT; external DP audio is not yet validated and **external
-  DP resume/replug after real s2idle is pending retest** with dock+monitor
-  (dock unavailable; earlier wip41 failure predated the MCUPM suspend fix).
+  in the Navi audio DT; **external DP audio validated 2026-12-28/29** (UCM
+  HDMI + WirePlumber `S24_32LE`, audible via monitor 3.5 mm audio jack,
+  physical unplug/replug re-enumerated sink/playback, RTC s2idle post-resume
+  playback rc=0), baked into current `20d71ad5...` image. Combined dock
+  xHCI/Ethernet/PD post-s2idle replug remains optional follow-up (earlier wip41
+  failure predated MCUPM suspend fix).
 - **Right USB-C1 native DisplayPort is intentionally disabled/deferred.** It
   uses MediaTek native DP TX/PHY requiring substantial MT8169-specific work;
   left USB-C0 via DSI0/ANX7625 is the supported external path. Right USB-C1
@@ -62,7 +65,7 @@ Replugging resumed LARB21 and fixed it; forcing a software cursor disabled
 `exdma5` and avoided it.
 
 Fix: commit #29 keeps every EXDMA layer device runtime-resumed while its CRTC
-is active. Validated on image `e33431b0...`: hardware cursor plane active, no
+is active. Validated on image `20d71ad5...`: hardware cursor plane active, no
 `KWIN_FORCE_SW_CURSOR`/software-cursor drop-in, `32880000.dma-controller`
 active while `328b0000.dma-controller` is suspended, `32a90000.larb` active,
 no `arm-smmu` faults/`F_TRANSLATION`/`iova` errors/vblank warnings. The
@@ -111,8 +114,8 @@ Navi external path uses `dl_in_relay1_5`; internal DVO0 uses
 
 ## Remaining display work
 
-- Retest external left USB-C0 DP resume/replug after real s2idle with
-  dock+monitor; verify dock xHCI/Ethernet/PD after resume.
+- Combined dock xHCI/Ethernet/PD post-s2idle/replug stability still optional
+  (DP audio post-s2idle playback and physical unplug/replug already validated).
 - Multi-monitor scaling/rotation and broader desktop UX beyond basic
   hotplug/unplug are still untested.
 - Drop temporary OUTPROC FME underflow workaround (#8) if normal vblank works

@@ -67,13 +67,15 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `e33431b0...`** built 2026-12-28 with
+- Current image build: **Arch image `20d71ad5...`** built 2026-12-29 with
   kernel build #58 / commits #28 VCP fix + #29 EXDMA runtime PM + config-only
-  `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-ins), preflight
-  passed, reflashed and validated 2026-12-28 for hardware-cursor external
-  monitor plug/unplug; previous `9ca0e2fa...` (kernel build #57/#28, carried
-  audio/BT/Vulkan validation) archived in
-  `work/archive/navi-arch-9ca0e2fa/`; earlier `cd3816a6...` archived in
+  `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y` (102 built-ins) and baked
+  DP/ANX7625 audio UCM + WirePlumber `S24_32LE` overlay changes, preflight
+  passed, reflash pending; validation was live on previous `e33431b0...`
+  (kernel build #58/#29; display hotplug + DP audio audible/unplug-replug/
+  post-s2idle), archived in `work/archive/navi-arch-e33431b0/`; earlier
+  `9ca0e2fa...` (kernel build #57/#28, audio/BT/Vulkan validation) archived in
+  `work/archive/navi-arch-9ca0e2fa/`; `cd3816a6...` archived in
   `work/archive/navi-arch-cd3816a6/`;
   Debian
   **wip95** remains the validated fallback built from 27-commit parent
@@ -94,13 +96,13 @@ appears.
   is ACPI-only).
   Media open issue: HEVC hardware encode fails with this VCP firmware; VCP
   suspend timeout warnings are fixed by commit #28 (included in current image
-  `e33431b0...` / kernel builds #57/#58 and validated warning-free on
+  `20d71ad5...` / kernel builds #57/#58 and validated warning-free on
   `cd3816a6...` and #56/#57/#58 boots).
 - Display hardware-cursor unplug fix: commit #29 keeps each EXDMA layer device
   runtime-resumed in `mtk_exdma_clk_enable()` / released in
   `mtk_exdma_clk_disable()`, so shared SMI LARBs (e.g. LARB21 shared by cursor
   `ovl0_exdma5` and external `ovl0_exdma8`) stay active while the CRTC is
-  active; validated on Arch image `e33431b0...` (kernel #58) with hardware
+  active; validated on Arch image `20d71ad5...` (kernel #58) with hardware
   cursor and external monitor plug/unplug.
 
 Breakdown by category:
@@ -175,8 +177,9 @@ Related non-kernel cleanup in wip78–wip91:
 - Audio/BT config-only enablement (2026-12-28, no kernel patch):
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
   tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
-  included in current Arch image `e33431b0...` (kernel build #58, 102
-  built-ins) and validated on previous image `9ca0e2fa...`.
+  included in current Arch image `20d71ad5...` (kernel build #58, 102
+  built-ins) and validated on previous image `9ca0e2fa...`; DP audio overlay
+  changes are rootfs-only (no kernel source change).
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
   (`CONFIG_USB_VIDEO_CLASS=y`) and `CONFIG_CROS_EC_CHARDEV=y` in build config
   (no git commit); UVC camera `30c9:00fa` captures 1280x720 MJPG / 640x480

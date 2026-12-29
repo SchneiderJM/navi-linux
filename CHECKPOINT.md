@@ -1,4 +1,4 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-28; kernel #29, display runtime-PM fix)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-29; kernel #29, display + DP audio)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
@@ -6,15 +6,16 @@ under `arch-navi/`.
 
 ## Current status
 
-- Device: running the reflashed Arch image `e33431b0...` (kernel build #58,
-  29 commits, `audio_bringup`) since 2026-12-28; ChromeOS-parity UCM baked in,
-  `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` built in, `/dev/uinput` present,
-  0 failed units. Hardware-cursor external-monitor plug/unplug validated
-  clean (no corruption/SMMU faults; #29); `navi-audio-status` reports
-  `per-unit-vpd` with outputs muted-safe-defaults at boot. Current image has
-  no baked Vulkan ICD and no persisted Bluetooth pairing; audio/BT/Vulkan
-  validation was done on previous image `9ca0e2fa...` with the same
-  rootfs/audio/BT config.
+- Device: still running previous image `e33431b0...` (kernel build #58,
+  29 commits, `audio_bringup`) with the live-deployed DP audio overlay changes;
+  a fresh reflash to current image `20d71ad5...` (baked DP audio) is pending.
+  Live state: hardware-cursor external-monitor plug/unplug clean (no
+  corruption/SMMU faults; #29); DP/ANX7625 audio confirmed audible on monitor
+  3.5 mm jack, re-enumerated after physical unplug/replug, post-s2idle
+  playback rc=0; `navi-audio-status` `per-unit-vpd`, outputs muted-safe-defaults
+  at boot; 0 failed system/user units. Current image has no baked Vulkan ICD
+  and no persisted Bluetooth pairing; audio/BT/Vulkan validation was done on
+  previous image `9ca0e2fa...` with the same rootfs/audio/BT config.
 - Kernel: `linux-mtk-wip` branch `audio_bringup`, **29 logical commits**, clean
   at `bdea7e9470d6` on baseline `f767ef494187`; kernel
   `7.3.0-rc5-next-20260928+`; diff sha256
@@ -31,12 +32,13 @@ under `arch-navi/`.
   creation failed). No kernel source diff change from that config update;
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-28, reflashed and
-  hardware-validated 2026-12-28.** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `e33431b0d09fa2a0264b162afb4640e33bab709abefa6afe5937a457c09c61a2`
-  (5,555,355,136 B); rootfs `2a74601ec68dbad1db77f660cef66646fdd5accb5a8082a42758d06916cf830c`
-  (4,744,806,400 B); kpart `e4296d64acee5b6f3f1f117469b2ad5ac3535fd138eafbd833716fe5ca8aaa6f`
-  (20,471,808 B); bootpart `e5ef49cae9179706106d174d18ff0571f0551653be0fe310e33140a4ef0d3901`;
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-29; validation was
+  performed live on previous image `e33431b0...`; new image bakes the validated
+  DP audio overlay changes and awaits reflash.** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
+  `20d71ad5a9adee57e9e44285b44326185d602675ab62529282f0ecd65237fd12`
+  (5,555,355,136 B); rootfs `e74465e9ac44a0554fc5042d23ad9b16745e5da208f1f80d1961a4ae54649428`
+  (4,744,806,400 B); kpart `a1d6bac59cc8de41f1f859d2102866dc6cccd9efc7c68b585ca911f162c96f5d`
+  (20,471,808 B); bootpart `40fda1cd1888d87f3c7c85e522604c211e6a5ec5615f799c7c378c85fb24f36c`;
   kernel `Image-wip95` sha256
   `0d275c3ed99a5772f29664ff5aa86fc408ce38909c70926141af2830d29c8e49`
   (kernel build #58 / 29 commits, includes #29 EXDMA runtime PM,
@@ -45,16 +47,20 @@ under `arch-navi/`.
   Includes ChromeOS-parity UCM (Speaker Digital Volume 231 / -6 dB, DAC1 127
   / 0 dB, CBJ Boost 28, STO1 ADC 24/24; stock PipeWire cubic curve, no extra
   service; software default volume 0.40).
-  Current image validation (2026-12-28): hardware cursor active (no
-  software-cursor drop-in/override), external monitor plug/unplug clean; cursor
-  EXDMA `32880000` active, external EXDMA `328b0000` suspended, shared LARB21
-  active, no SMMU faults/F_TRANSLATION/vblank timeout; logs
-  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.
-  Previous image `9ca0e2fa...` (kernel build #57/#28) carried audio/BT/Vulkan
-  validation and is archived under `work/archive/navi-arch-9ca0e2fa/`;
-  earlier `cd3816a6...` (kernel build #56/#28) archived under
-  `work/archive/navi-arch-cd3816a6/`; validated cleanup image `c8381f47...`
-  (kernel #53) archived under `work/archive/navi-arch-c8381f47/`.
+  Validation on previous image `e33431b0...` (2026-12-28/29): hardware cursor
+  active (no software-cursor drop-in/override), external monitor plug/unplug
+  clean; cursor EXDMA `32880000` active, external EXDMA `328b0000` suspended,
+  shared LARB21 active, no SMMU faults/F_TRANSLATION/vblank timeout; DP audio
+  audible on monitor 3.5 mm jack, physical unplug/replug re-enumerated sink,
+  RTC s2idle post-resume playback. Logs
+  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  Previous image `e33431b0...` archived under
+  `work/archive/navi-arch-e33431b0/`; earlier `9ca0e2fa...` (kernel build
+  #57/#28, audio/BT/Vulkan validation) archived under
+  `work/archive/navi-arch-9ca0e2fa/`; older `cd3816a6...` archived under
+  `work/archive/navi-arch-cd3816a6/`; cleanup `c8381f47...` (kernel #53)
+  archived under `work/archive/navi-arch-c8381f47/`.
   Debian wip95 remains full-flash-validated fallback in `work/`.
 - **Audio validation (2026-12-28, on `cd3816a6` live image):** boot 0 failed
   units, VPD `per-unit-vpd`; quiet CLI/desktop playback + DMIC capture,
@@ -75,7 +81,7 @@ under `arch-navi/`.
   missing RFCOMM, then proven on live device with temporary `rfcomm.ko`
   (MSBC + CVSD profiles appear, HFP capture non-silent, HFP playback rc=0);
   permanent built-in config is in previous image `9ca0e2fa...` (same config
-  in current `e33431b0...`), reflashed and validated 2026-12-28 (see validation
+  in current `20d71ad5...`), reflashed and validated 2026-12-28 (see validation
   below).
   **New-image validation (2026-12-28, on previous image `9ca0e2fa...`):**
   kernel build #57 config verified
@@ -89,7 +95,7 @@ under `arch-navi/`.
   Vulkan live-tested: installed `vulkan-panfrost`, `vulkaninfo --summary`
   enumerates `Mali-G925-Immortalis MC11` / `panvk` / Mesa 26.3.3 / API 1.4.363
   (non-conformant warning), `vkcube --c 180` on Wayland rc=0 with no panthor
-  errors; package not yet baked into image (current `e33431b0...` has no
+  errors; package not yet baked into image (current `20d71ad5...` has no
   Vulkan ICD). Logs
   `arch-navi/logs/audio-validation-20261228/`,
   `arch-navi/logs/audio-stress-20261228/`,
@@ -104,15 +110,16 @@ under `arch-navi/`.
   `linux`/audio ACL) can set Speaker Digital Volume to raw 255 (+6 dB, 12 dB
   over ChromeOS max) and higher mic gains/DSP controls. Headphone DAC1 raw max
   equals current ChromeOS max 127 (0 dB). This matches normal desktop Linux
-  trusted-user model. **DP/ANX7625 audio path live-validated 2026-12-28**
-  with dock+monitor on current image: UCM HDMI + WirePlumber `S24_32LE`
-  format rule; `HDMI Jack`/sink on, quiet cue rc=0 (`width 24`, no ASoC
-  errors), RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
-  **Still pending:** user audible speaker confirmation + physical
-  unplug/replug jack test, bake overlay changes into next image, final
-  production audio sign-off, optional long stress/s2idle soak, bake
-  `vulkan-panfrost` into next image; pinctrl `I2S3` off-state warning remains.
-  Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
+  trusted-user model. **DP/ANX7625 audio path validated 2026-12-28/29** with
+  dock+monitor: UCM HDMI + WirePlumber `S24_32LE` format rule; `HDMI Jack`/sink
+  on, quiet cue rc=0 (`width 24`, no ASoC errors), **audible confirmation on
+  monitor 3.5 mm audio jack**, physical unplug/replug re-enumerated sink and
+  cue worked, RTC s2idle `success=2 fail=0` with post-resume playback rc=0.
+  Overlay changes baked into current image `20d71ad5...`; reflash pending.
+  **Still pending:** final production audio sign-off, optional long
+  stress/s2idle soak, bake `vulkan-panfrost` into next image; pinctrl `I2S3`
+  off-state warning remains (candidate DT fix `MTK_PUPD_SET_R1R0_10`). Logs
+  `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
 - Debian fallback image: `work/navi-debian-wip95.img` sha256
   `5a0ff51ead7686e0576e0f2475871a4f493a199d5ca7aab9c8600c12a4a2a9c5`;
   bootpart `627c3e36...`; kpart `a4afb65f...`; Image `292e8797...`; manifest
@@ -152,9 +159,10 @@ under `arch-navi/`.
 
 ## Documentation / archives
 
-- Active docs audited/refreshed 2026-12-28 (kernel #29 display fix + full
-  documentation audit); pre-audit snapshot:
-  `work/archive/docs-pre-display-runtimepm-20261228/`; prior snapshots
+- Active docs updated 2026-12-29 for baked DP audio image `20d71ad5...`;
+  pre-update snapshot: `work/archive/docs-pre-dp-audio-bake-20261229/`;
+  earlier audit snapshot `work/archive/docs-pre-display-runtimepm-20261228/`;
+  prior snapshots
   `work/archive/docs-volume-policy-20261228/`,
   `work/archive/docs-vcp-fix-20261228/`,
   `work/archive/docs-arch-audit-20261226/`.
