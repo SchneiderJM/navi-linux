@@ -9,6 +9,9 @@
 #   NAVI_PASSWORD=changeme   password to set for that user (empty = skip)
 #   NAVI_HOSTNAME=changeme   hostname
 #   NAVI_SKIP_APT=0          set 1 to fail/skip if kexec-tools is missing
+#   NAVI_AUTHORIZED_KEYS=... optional public-key file (skipped if absent)
+#   NAVI_INPUT_ACTIONS_BIN=... optional compiled helper (skipped if absent)
+#   NAVI_FIRMWARE_DIR=...    local firmware tree (not redistributed in git)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,6 +20,9 @@ NAVI_USER=${NAVI_USER:-linux}
 NAVI_PASSWORD=${NAVI_PASSWORD-changeme}
 NAVI_HOSTNAME=${NAVI_HOSTNAME:-changeme}
 NAVI_SKIP_APT=${NAVI_SKIP_APT:-0}
+NAVI_AUTHORIZED_KEYS=${NAVI_AUTHORIZED_KEYS:-$FILES/home/linux/.ssh/authorized_keys}
+NAVI_INPUT_ACTIONS_BIN=${NAVI_INPUT_ACTIONS_BIN:-$FILES/usr/local/bin/navi-input-actions}
+NAVI_FIRMWARE_DIR=${NAVI_FIRMWARE_DIR:-$FILES/lib/firmware}
 FIXED_MACHINE_ID=0123456789abcdef0123456789abcdef
 
 [ "$(id -u)" -eq 0 ] || { echo "provision-rootfs: must run as root" >&2; exit 1; }
@@ -46,18 +52,28 @@ if [ -n "$NAVI_PASSWORD" ]; then
 fi
 
 echo "== installing SSH authorization, sudoers, services and helper files"
-install -d -m 0700 -o "$NAVI_USER" -g "$NAVI_USER" "/home/$NAVI_USER/.ssh"
-install -m 0600 -o "$NAVI_USER" -g "$NAVI_USER" \
-    "$FILES/home/linux/.ssh/authorized_keys" "/home/$NAVI_USER/.ssh/authorized_keys"
-chown "$NAVI_USER:$NAVI_USER" "/home/$NAVI_USER/.ssh" "/home/$NAVI_USER/.ssh/authorized_keys"
-chmod 700 "/home/$NAVI_USER/.ssh"
-chmod 600 "/home/$NAVI_USER/.ssh/authorized_keys"
+if [ -f "$NAVI_AUTHORIZED_KEYS" ]; then
+    install -d -m 0700 -o "$NAVI_USER" -g "$NAVI_USER" "/home/$NAVI_USER/.ssh"
+    install -m 0600 -o "$NAVI_USER" -g "$NAVI_USER" \
+        "$NAVI_AUTHORIZED_KEYS" "/home/$NAVI_USER/.ssh/authorized_keys"
+    chown "$NAVI_USER:$NAVI_USER" "/home/$NAVI_USER/.ssh" "/home/$NAVI_USER/.ssh/authorized_keys"
+    chmod 700 "/home/$NAVI_USER/.ssh"
+    chmod 600 "/home/$NAVI_USER/.ssh/authorized_keys"
+else
+    echo "provision-rootfs: no authorized_keys at $NAVI_AUTHORIZED_KEYS (set NAVI_AUTHORIZED_KEYS); skipping SSH key install" >&2
+fi
 
 install -m 0440 -o root -g root "$FILES/etc/sudoers.d/90-navi-dev" /etc/sudoers.d/90-navi-dev
 visudo -cf /etc/sudoers.d/90-navi-dev >/dev/null
 
 install -d -m 0755 /usr/local/bin
-install -m 0755 "$FILES/usr/local/bin/navi-input-actions" /usr/local/bin/navi-input-actions
+HAVE_INPUT_ACTIONS=0
+if [ -x "$NAVI_INPUT_ACTIONS_BIN" ]; then
+    install -m 0755 "$NAVI_INPUT_ACTIONS_BIN" /usr/local/bin/navi-input-actions
+    HAVE_INPUT_ACTIONS=1
+else
+    echo "provision-rootfs: no navi-input-actions binary at $NAVI_INPUT_ACTIONS_BIN (set NAVI_INPUT_ACTIONS_BIN); skipping helper" >&2
+fi
 install -m 0755 "$FILES/usr/local/bin/navi-net.sh" /usr/local/bin/navi-net.sh
 install -m 0755 "$FILES/usr/local/bin/navi-udhcpc.sh" /usr/local/bin/navi-udhcpc.sh
 install -m 0755 "$FILES/usr/local/bin/navi-grow-rootfs" /usr/local/bin/navi-grow-rootfs
@@ -127,8 +143,10 @@ install -m 0644 "$FILES/etc/systemd/journald.conf.d/90-navi-size.conf" \
     /etc/systemd/journald.conf.d/90-navi-size.conf
 install -m 0644 "$FILES/etc/systemd/system/systemd-journald.service.d/10-navi-no-watchdog.conf" \
     /etc/systemd/system/systemd-journald.service.d/10-navi-no-watchdog.conf
-install -m 0644 "$FILES/etc/systemd/system/navi-input-actions.service" \
-    /etc/systemd/system/navi-input-actions.service
+if [ "$HAVE_INPUT_ACTIONS" = 1 ]; then
+    install -m 0644 "$FILES/etc/systemd/system/navi-input-actions.service" \
+        /etc/systemd/system/navi-input-actions.service
+fi
 install -m 0644 "$FILES/etc/systemd/system/navi-net.service" \
     /etc/systemd/system/navi-net.service
 install -m 0644 "$FILES/etc/systemd/system/navi-grow-rootfs.service" \
@@ -137,8 +155,10 @@ install -m 0644 "$FILES/etc/systemd/system/navi-audio-init.service" \
     /etc/systemd/system/navi-audio-init.service
 install -m 0644 "$FILES/etc/systemd/system/navi-battery-charge-limit.service" \
     /etc/systemd/system/navi-battery-charge-limit.service
-ln -sf ../navi-input-actions.service \
-    /etc/systemd/system/multi-user.target.wants/navi-input-actions.service
+if [ "$HAVE_INPUT_ACTIONS" = 1 ]; then
+    ln -sf ../navi-input-actions.service \
+        /etc/systemd/system/multi-user.target.wants/navi-input-actions.service
+fi
 ln -sf ../navi-net.service \
     /etc/systemd/system/multi-user.target.wants/navi-net.service
 ln -sf ../navi-grow-rootfs.service \
@@ -157,21 +177,22 @@ ln -sf /usr/lib/systemd/system/ssh.service \
     /etc/systemd/system/multi-user.target.wants/ssh.service
 
 echo "== installing Mali, MT7925, VCP and TAS2563 firmware and cleaning deprecated debug/OP-TEE files"
+[ -d "$NAVI_FIRMWARE_DIR" ] || { echo "provision-rootfs: missing firmware dir $NAVI_FIRMWARE_DIR (not in git; set NAVI_FIRMWARE_DIR)" >&2; exit 1; }
 install -d -m 0755 /lib/firmware/arm/mali/arch13.8
-install -m 0644 "$FILES/lib/firmware/arm/mali/arch13.8/mali_csffw.bin" \
+install -m 0644 "$NAVI_FIRMWARE_DIR/arm/mali/arch13.8/mali_csffw.bin" \
     /lib/firmware/arm/mali/arch13.8/mali_csffw.bin
 install -d -m 0755 /lib/firmware/mediatek/mt7925
 install -m 0644 \
-    "$FILES/lib/firmware/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin" \
-    "$FILES/lib/firmware/mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin" \
-    "$FILES/lib/firmware/mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin" \
+    "$NAVI_FIRMWARE_DIR/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin" \
+    "$NAVI_FIRMWARE_DIR/mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin" \
+    "$NAVI_FIRMWARE_DIR/mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin" \
     /lib/firmware/mediatek/mt7925/
 install -d -m 0755 /lib/firmware/mediatek/mt8196
-install -m 0644 "$FILES/lib/firmware/mediatek/mt8196/vcp.img" \
+install -m 0644 "$NAVI_FIRMWARE_DIR/mediatek/mt8196/vcp.img" \
     /lib/firmware/mediatek/mt8196/vcp.img
 install -m 0644 \
-    "$FILES/lib/firmware/tas2563RCA4.bin" \
-    "$FILES/lib/firmware/tas2563_coef.bin" \
+    "$NAVI_FIRMWARE_DIR/tas2563RCA4.bin" \
+    "$NAVI_FIRMWARE_DIR/tas2563_coef.bin" \
     /lib/firmware/
 rm -f /lib/firmware/optee/tee.bin
 rmdir /lib/firmware/optee 2>/dev/null || true

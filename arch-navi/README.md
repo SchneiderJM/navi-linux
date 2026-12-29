@@ -62,11 +62,12 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
   branch; trailing git-version signature ignored by checker).
 - `kernel/UPSTREAM_STATUS.md` — per-commit upstream classification/tracking
   table (upstream candidates vs temporary local workarounds).
-- `firmware/lib/firmware/` — canonical firmware source (Mali, MT7925, TAS2563,
-  VCP, regulatory, rtl_nic). `build-arch-image.sh` syncs it into initrd and
-  rootfs and preflight checks no drift.
-- `boot/` — `initrd/` (minimal initramfs source), `image-src/` (ITS, cmdline,
-  bootloader), `Image-wip95`, generated `navi-arch.kpart`,
+- `firmware/lib/firmware/` — local-only, **gitignored** firmware source (Mali,
+  MT7925, TAS2563, VCP, regulatory, rtl_nic). `build-arch-image.sh` syncs it
+  into initrd and rootfs and preflight checks no drift.
+- `boot/` — `initrd/` (minimal initramfs source), `image-src/` (ITS, cmdline;
+  `bootloader.bin` is local-only/gitignored), `Image-wip95`, generated
+  `navi-arch.kpart`,
   `bootpart-arch.img`, `dtb-sku*.dtb`.
 - `overlay/` — **canonical Navi userland overlay**:
   - `files/` — shared root-owned files/configs/systemd units/Navi UCM2/helper
@@ -92,7 +93,11 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
 - `kernel/kernel-baseline`, `kernel/kernel-release` — canonical kernel metadata
   used by build/check scripts (`refresh-kernel-metadata.sh` regenerates it).
 - `userspace/` — Debian provisioning reference (all reusable configs) and
-  portable `media-tests/` Python probes; keep as reference/archive.
+  portable `media-tests/` Python probes; keep as reference/archive. Local
+  firmware/key/helper payloads are gitignored and supplied via conventions in
+  `.env.example`.
+- `.env.example` — template for local-only overrides; copy to gitignored
+  `.env` and export. Never commit `.env`, keys, or binary blobs.
 - `tools/`:
   - `check-navi-config.sh` — assert 102 Navi-required kernel symbols are `=y`
   - `check-kernel.sh` — kernel tree/branch/diff/config/patch-series/upstream

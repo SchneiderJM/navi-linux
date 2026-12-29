@@ -82,7 +82,7 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 ## Build / rebuild (self-contained, no parent `work/` dependency)
 
 ```bash
-cd /path/to/navi_linux
+# From the repository root:
 
 # Rebuild rootfs image + kpart + bootpart + full disk image from current rootfs tree,
 # re-applying canonical overlay/firmware, cleaning transient files, checking config:
@@ -109,6 +109,11 @@ cd /path/to/navi_linux
 ./arch-navi/tools/refresh-kernel-metadata.sh
 ./arch-navi/tools/update-usb-kernel.sh --help
 ```
+
+Local-only binary inputs (`boot/image-src/bootloader.bin`, firmware blobs,
+and the Debian reference helper binary) are gitignored and not in history;
+supply them locally before building. See `boot/image-src/README.md` and
+`.env.example`.
 
 `build-arch-image.sh` steps: assert required kernel drivers built-in → apply
 `overlay/files` + `overlay/private` + firmware → clean temp/state (never bakes
@@ -157,11 +162,11 @@ not silently rely on `modprobe`.
   - configs: hostname `changeme`, `en_US.UTF-8`, `/etc/fstab`, static
     `/etc/resolv.conf` fallback, sudoers `90-navi-dev`
   - `navi-smoke` safe read-only on-device validation script
-- Firmware from `arch-navi/firmware/lib/firmware/` installed to
-  `/usr/lib/firmware/` and initrd: Mali, MT7925 WiFi/BT, TAS2563, VCP
+- Firmware from the **local-only, gitignored** `arch-navi/firmware/lib/firmware/`
+  installed to `/usr/lib/firmware/` and initrd: Mali, MT7925 WiFi/BT, TAS2563, VCP
   `mediatek/mt8196/vcp.img`, regulatory DB, rtl8153 dock firmware.
 - Per-unit secrets in `arch-navi/overlay/private/`:
-  - `/etc/NetworkManager/system-connections/wifi.nmconnection` (WiFi PSK)
+  - `/etc/NetworkManager/system-connections/*.nmconnection` (WiFi PSK)
   - `/home/linux/.ssh/authorized_keys`
 - Users: `linux` (uid 1000, groups wheel/audio/video/render/storage/power/
   network/input), password `changeme`; root password `changeme`; passwordless
@@ -194,7 +199,7 @@ handles hotkeys; static binary remains reference in `userspace/`).
 From the project host with the USB drive attached (this erases the USB):
 
 ```bash
-cd /path/to/navi_linux
+# From the repository root:
 lsblk -o NAME,SIZE,TYPE,TRAN,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS
 sudo umount /dev/sdX?* 2>/dev/null || true
 

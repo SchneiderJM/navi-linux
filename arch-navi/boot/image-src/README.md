@@ -5,7 +5,9 @@ Keep them in sync with the current source tree/DTS and docs.
 
 - `navi.its` — FIT template (kernel-1, dtb-sku{0,1,2,5}, ramdisk-1)
 - `navi-debug.cmdline` — kernel command line written into the vboot kpart
-- `bootloader.bin` — vboot bootloader stub
+- `bootloader.bin` — vboot bootloader stub (**local-only/gitignored**; not in
+  repo or git history. Supply your own locally before building, e.g. from the
+  vboot/depthcharge tooling/package for your system).
 
 Kernel Image/DTBs are built from `linux-mtk-wip`; initrd is packed from
 `work/fixed-debug-initrd`; rootfs/bootpart base images are

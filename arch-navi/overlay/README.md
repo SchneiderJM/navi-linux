@@ -3,7 +3,7 @@
 This directory is the single source of truth for Navi-specific rootfs files:
 - `files/` — shared root-owned overlay installed into `/`
 - `private/` — per-unit secrets NOT for distribution:
-  - `etc/NetworkManager/system-connections/wifi.nmconnection` (WiFi PSK)
+  - `etc/NetworkManager/system-connections/*.nmconnection` (WiFi PSK)
   - `home/linux/.ssh/authorized_keys`
 
 `arch-navi/arch-rootfs/apply-arch-overlay.sh` installs this overlay, syncs

@@ -35,3 +35,12 @@ __pycache__/
 *.sha256
 *.kpart
 /arch-navi/firmware/
+
+# Local-only payloads/secrets (never source-tracked; use .env.local or env vars)
+.env
+.env.*
+!.env.example
+/arch-navi/boot/image-src/bootloader.bin
+/arch-navi/userspace/rootfs-provision-debian-reference/files/home/linux/.ssh/authorized_keys
+/arch-navi/userspace/rootfs-provision-debian-reference/files/lib/firmware/
+/arch-navi/userspace/rootfs-provision-debian-reference/files/usr/local/bin/navi-input-actions

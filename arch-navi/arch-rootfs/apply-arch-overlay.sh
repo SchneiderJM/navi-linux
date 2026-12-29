@@ -67,16 +67,20 @@ fi
 
 # Private per-unit secrets
 if [ "$GENERIC" = "1" ]; then
-  rm -f /etc/NetworkManager/system-connections/wifi.nmconnection \
-    /home/linux/.ssh/authorized_keys
+  find /etc/NetworkManager/system-connections -maxdepth 1 -type f \
+    -name '*.nmconnection' -delete 2>/dev/null || true
+  rm -f /home/linux/.ssh/authorized_keys
   passwd -l root >/dev/null 2>&1 || true
   passwd -l linux >/dev/null 2>&1 || true
   echo "Generic mode: private secrets removed; root/linux passwords locked."
 else
-  if [ -f /tmp/navi-private/etc/NetworkManager/system-connections/wifi.nmconnection ]; then
-    install -o root -g root -m 0600 \
-      /tmp/navi-private/etc/NetworkManager/system-connections/wifi.nmconnection \
-      /etc/NetworkManager/system-connections/wifi.nmconnection
+  if [ -d /tmp/navi-private/etc/NetworkManager/system-connections ]; then
+    install -d -o root -g root -m 0755 /etc/NetworkManager/system-connections
+    for f in /tmp/navi-private/etc/NetworkManager/system-connections/*.nmconnection; do
+      [ -f "$f" ] || continue
+      install -o root -g root -m 0600 "$f" \
+        "/etc/NetworkManager/system-connections/$(basename "$f")"
+    done
   fi
   if [ -f /tmp/navi-private/home/linux/.ssh/authorized_keys ]; then
     mkdir -p /home/linux/.ssh

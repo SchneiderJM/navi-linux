@@ -91,10 +91,10 @@ echo rootfs-chroot-ok
 ' >/tmp/navi-preflight-chroot.log 2>&1 && ok "rootfs services/config/chroot checks" || { tail -60 /tmp/navi-preflight-chroot.log; fail "rootfs chroot checks"; }
 
 if [ "${GENERIC:-0}" = "1" ]; then
-  [ ! -e "$R/etc/NetworkManager/system-connections/wifi.nmconnection" ] && ok "generic: no WiFi PSK profile" || fail "generic: WiFi profile still present"
+  if find "$R/etc/NetworkManager/system-connections" -maxdepth 1 -type f -name '*.nmconnection' -print -quit 2>/dev/null | grep -q .; then fail "generic: WiFi profile still present"; else ok "generic: no WiFi PSK profile"; fi
   [ ! -e "$R/home/linux/.ssh/authorized_keys" ] && ok "generic: no authorized_keys" || fail "generic: SSH key still present"
 else
-  [ -f "$R/etc/NetworkManager/system-connections/wifi.nmconnection" ] && ok "personal image includes WiFi profile (do not distribute)" || fail "missing WiFi profile"
+  if find "$R/etc/NetworkManager/system-connections" -maxdepth 1 -type f -name '*.nmconnection' -print -quit 2>/dev/null | grep -q .; then ok "personal image includes WiFi profile (do not distribute)"; else fail "missing WiFi profile"; fi
   [ -f "$ROOT/overlay/private/home/linux/.ssh/authorized_keys" ] && ok "personal overlay includes SSH authorized key" || fail "missing private SSH key in overlay"
 fi
 

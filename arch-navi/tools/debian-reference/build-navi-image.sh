@@ -54,6 +54,7 @@ if [ -z "$NAME" ]; then
 fi
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+relpath() { realpath --relative-to="$ROOT" "$1"; }
 WORK="$ROOT/work"
 KDIR="$ROOT/linux-mtk-wip"
 BASE_REF=${NAVI_BASE_REF:-f767ef494187f094c484e73756e1e54b49d86a6d}
@@ -185,18 +186,21 @@ git -C "$KDIR" diff --binary "$BASE_REF" >"$MANIFEST_DIR/kernel-source.patch"
     echo "git_head=$(cat "$MANIFEST_DIR/git-head.txt")"
     echo "git_base_ref=$BASE_REF"
     echo "git_diff_sha256=$(sha256sum "$MANIFEST_DIR/kernel-source.patch" | awk '{print $1}')"
-    echo "base_image=$BASE_IMAGE"
+    echo "base_image=$(relpath "$BASE_IMAGE")"
     echo "base_image_sha256=$(sha256sum "$BASE_IMAGE" | awk '{print $1}')"
-    echo "bootpart_base=$BOOTPART_BASE"
+    echo "bootpart_base=$(relpath "$BOOTPART_BASE")"
     echo "bootpart_base_sha256=$(sha256sum "$BOOTPART_BASE" | awk '{print $1}')"
     echo "--- artifacts ---"
-    sha256sum "$FIT_DIR/Image" "$FIT_DIR/Image.lzma" \
-        "$FIT_DIR/dtb-sku0.dtb" "$FIT_DIR/dtb-sku1.dtb" \
-        "$FIT_DIR/dtb-sku2.dtb" "$FIT_DIR/dtb-sku5.dtb" \
-        "$FIT_DIR/navi-debug-initrd.img.xz" "$FIT_DIR/navi-debug.kpart" \
-        "$OUT_BOOTPART" "$OUT_IMAGE"
+    (
+        cd "$ROOT"
+        sha256sum "$(relpath "$FIT_DIR/Image")" "$(relpath "$FIT_DIR/Image.lzma")" \
+            "$(relpath "$FIT_DIR/dtb-sku0.dtb")" "$(relpath "$FIT_DIR/dtb-sku1.dtb")" \
+            "$(relpath "$FIT_DIR/dtb-sku2.dtb")" "$(relpath "$FIT_DIR/dtb-sku5.dtb")" \
+            "$(relpath "$FIT_DIR/navi-debug-initrd.img.xz")" "$(relpath "$FIT_DIR/navi-debug.kpart")" \
+            "$(relpath "$OUT_BOOTPART")" "$(relpath "$OUT_IMAGE")"
+    )
     echo "--- kernel Image md5 ---"
-    md5sum "$FIT_DIR/Image"
+    ( cd "$ROOT" && md5sum "$(relpath "$FIT_DIR/Image")" )
 } > "$MANIFEST_DIR/manifest.txt"
 
 echo
