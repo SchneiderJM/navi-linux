@@ -10,12 +10,14 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
-**Latest Arch Linux ARM + KDE Plasma image `91607fc7...`** (kernel build #60
-Image rebuilt / 31 commits, built 2026-12-29, preflight passed, booted and
-validated live 2026-12-29: 0 failed units; #31 external cursor artifact gone;
-#30 boot/post-playback clean; Vulkan enumerate + `vkcube --c 180` rc=0; 3/3 RTC
-s2idle cycles `success=3 fail=0`; clamshell 4 cycles with only cosmetic crtc0
-vblank timeout and 0 SMMU faults; logs `arch-navi/logs/autonomous-20261229/`)
+**Latest Arch Linux ARM + KDE Plasma image `0d9f019d...`** (kernel build #60
+/ 31 commits, built 2026-12-30 UTC, preflight passed, **not yet flashed/live
+validated**; adds battery charge-limit KCM/CLI, `pkexec` auth, udev power-group
+EC read; previous live-validated `91607fc7...` archived under
+`work/archive/navi-arch-91607fc7/`, validated 2026-12-29: 0 failed units; #31
+external cursor artifact gone; #30 boot/post-playback clean; Vulkan enumerate +
+`vkcube --c 180` rc=0; 3/3 RTC s2idle cycles; clamshell 4 cycles with only
+cosmetic crtc0 vblank timeout; logs `arch-navi/logs/autonomous-20261229/`)
 bakes the validated DP/ANX7625 audio overlay changes (UCM HDMI + WirePlumber
 `S24_32LE` rule), DTB #30 (Rauru I2S3 off-state bias fix, pre-existing base-DT
 R1/R0 bug), and #31 lazy CMDQ slot allocation (fixes external hardware-cursor
@@ -175,7 +177,7 @@ For the full per-feature laptop readiness checklist, see
   VCP/audio/VPD-cache intact, post-resume camera capture passed on dynamic UVC
   node. Logs `arch-navi/logs/arch-cleanup-validation/sandisk-boot.txt`,
   `suspend-sandisk.txt`. The nonfatal VCP suspend timeout warning was later
-  fixed by kernel #28 (included in current image `91607fc7...` / build #60).
+  fixed by kernel #28 (included in previous live-validated image `91607fc7...` / build #60).
 - [ ] **Arch+KDE remaining follow-ups:** verify Discover UI (Flatpak backend
   plugin present + `flathub system` remote; startup helper still logs "Didn't
   find any Discover backend!"; PackageKit intentionally not installed);
@@ -204,7 +206,7 @@ For the full per-feature laptop readiness checklist, see
     reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
     requires driver/firmware investigation (documented in
     `work/logs-wip90-media/notes.md`).
-  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #60):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in current image `91607fc7...`.
+  - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #60):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in previous live-validated image `91607fc7...`.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
     `v4l2convert` currently hits `gst_video_frame_map_id` assertion; direct
@@ -267,11 +269,14 @@ For the full per-feature laptop readiness checklist, see
   validated 2026-12-26).
   Documentation for distro migration: `BATTERY_CHARGE_LIMIT.md`; logs
   `work/logs-wip93-fresh-validation/`, scripts `work/media-tests/ec_charge*.py`.
-  User-facing control implemented in source 2026-12-29: KDE System Settings
-  KCM `kcm_navi_battery` (`arch-navi/kde-kcm/navi-battery-kcm/`, built by
+  User-facing control: KDE System Settings KCM `kcm_navi_battery`
+  (`arch-navi/kde-kcm/navi-battery-kcm/`, built by
   `build-navi-battery-kcm.sh`, installed via `apply-arch-overlay.sh`) plus
-  `ec_charge.py configure`/`status --json` and unit tests; offline-validated,
-  pending image rebuild/flash/live validation on the device.
+  `ec_charge.py configure`/`status --json`, unit tests, read-only EC udev rule
+  for group `power`, and `pkexec`-based Apply (no passwordless sudo). Built
+  into image `0d9f019d...` (2026-12-30); offline validation passed (host/offscreen
+  KCM smoke test, aarch64 ELF, 7 helper tests, preflight); pending flash/live
+  validation on device.
 - [ ] **Internal UFS boot/rootfs:** move rootfs off USB to internal storage.
   Planning only (no writes done): read-only inventory and staged design in
   `UFS_MIGRATION_PLAN.md`; keep USB recovery and never touch firmware/SPI/GBB/
@@ -305,7 +310,7 @@ For the full per-feature laptop readiness checklist, see
 ## Audio production-release gates (updated 2026-12-29)
 
 Status: **core stack + main hardware/safety validations complete; DP/ANX7625
-audio validated 2026-12-28/29 and baked into current `91607fc7...`; volume-safety
+audio validated 2026-12-28/29 and baked into live-validated `91607fc7...`; volume-safety
 policy accepted as-is 2026-12-28 (no clamp service). DP audio live validation
 on `e33431b0...`: UCM HDMI + WirePlumber `S24_32LE` rule, cue rc=0 (`width 24`,
 no ASoC errors), audible on monitor 3.5 mm jack, physical unplug/replug
@@ -376,7 +381,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   non-silent; HFP playback rc=0. ALSA/BlueZ/PipeWire stack ready; only config
   was missing.
 - [x] **Permanent Bluetooth HFP/HSP validation on previous image
-  `9ca0e2fa...` (2026-12-28; same config in current `91607fc7...`):**
+  `9ca0e2fa...` (2026-12-28; same config in live-validated `91607fc7...`):**
   built-in RFCOMM/UINPUT verified (`/proc/config.gz`,
   `/dev/uinput`, `RFCOMM ver 1.11`, no protocol errors; AVRCP event device
   created). Soundcore A3i re-paired: mSBC + CVSD profiles present; HFP switch
@@ -400,7 +405,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   (`hdmi_codec_hw_params width 24`, no ASoC errors); **audible confirmation**
   on monitor audio jack; physical monitor unplug/replug re-enumerated sink and
   cue played; RTC s2idle `success=2 fail=0` preserved sink/jack/routes and
-  post-resume cue rc=0. Overlay changes baked into current `91607fc7...` image.
+  post-resume cue rc=0. Overlay changes baked into live-validated `91607fc7...` image.
   Pinctrl off-state bug (`aud_gpio_i2s3_off` bare `bias-pull-down` on R1R0 pins
   226/227/229 logs `Invalid pull argument`/`POST_PMD: I2S3_PIN event failed:
   -22`) fixed by DT commit #30 (`bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with
@@ -409,7 +414,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
 - [x] **Vulkan persistence (non-audio):** live-tested on previous `9ca0e2fa...`
   (`vulkaninfo --summary` sees panvk/Mali-G925, `vkcube --c 180` Wayland rc=0,
   non-conformant warning); packages `vulkan-panfrost` 1:26.3.3-1 +
-  `vulkan-mesa-implicit-layers` 1:26.3.3-1 baked into current `91607fc7...`
+  `vulkan-mesa-implicit-layers` 1:26.3.3-1 baked into live-validated `91607fc7...`
   (`/usr/share/vulkan/icd.d/panfrost_icd.json` in rootfs/package manifests);
   Vulkan `vulkaninfo` enumerate + `vkcube --c 180` rc=0 validated live 2026-12-29.
 - [x] **Volume-safety hardening / release decision (accepted 2026-12-28):**
@@ -551,7 +556,7 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   2026-12-28):** commit #29 `drm/mediatek: keep EXDMA device runtime-resumed
   while active`; root-caused to shared LARB21 suspension while internal cursor
   EXDMA5 remained active; validated on Arch image `e33431b0...` and baked into
-  current `91607fc7...` (hardware cursor plane active, no SMMU faults, screen
+  live-validated `91607fc7...` (hardware cursor plane active, no SMMU faults, screen
   clean). Details
   `DISPLAY_BRINGUP.md`; logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`.

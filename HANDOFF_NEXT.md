@@ -1,6 +1,6 @@
 # Navi handoff — next session
 
-Date: 2026-12-29. **Start here**, then follow the links below rather than
+Date: 2026-12-30. **Start here**, then follow the links below rather than
 duplicating detail.
 
 ## Read in this order
@@ -43,25 +43,24 @@ duplicating detail.
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `91607fc7821c05977c35e82f9c9155288a9a67388839c1993f7e384c62a3069f`
-  (kernel build #60 Image rebuilt / 31 commits; other artifact hashes in
-  `CHECKPOINT.md`). Built 2026-12-29 from the validated overlay; **bakes
-  DP/ANX7625 audio** (UCM HDMI + WirePlumber `S24_32LE` rule) + **Vulkan**
-  (`vulkan-panfrost` 1:26.3.3-1, `vulkan-mesa-implicit-layers` 1:26.3.3-1,
-  `panfrost_icd.json`) + display #29 + DTB #30 + **#31 lazy CMDQ slot fix**.
-  Preflight passed; booted and validated live 2026-12-29. Previous image `83ef5209...` (kernel #58,
-  30 commits) was booted cleanly 2026-12-29: 0 failed units, `vulkaninfo`
-  reports Mali-G925/panvk, #30 pinctrl warning absent at boot; external monitor
-  hardware-cursor bottom-band/right-stretch artifact was reproduced and
-  root-caused to external CRTC-4 having no CMDQ channel (CPU fallback writes);
-  #31 fixes it. Validation on `e33431b0...`: hardware cursor/plug-unplug clean
-  (no SMMU/vblank faults, LARB21 active), DP audio audible on monitor 3.5 mm
-  jack, physical unplug/replug re-enumerated sink and playback worked, RTC
-  s2idle `success` 1→2 `fail=0` with post-resume playback rc=0. Evidence/logs:
-  `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
-  `arch-navi/logs/audio-validation-20261228/dp-audio-*`,
-  `arch-navi/logs/display-artifact-20261229/`.
-- **Previous images:** `e33431b0...` (kernel build #58/#29; display #29 + live
+  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
+  (kernel build #60 Image / 31 commits; other artifact hashes in
+  `CHECKPOINT.md`). Built 2026-12-30 UTC from the validated overlay plus the
+  battery charge-limit fixes (KDE KCM/CLI, `pkexec` auth, udev read-only EC
+  access; MIT license removed; Debian reference frozen). **Preflight passed;
+  NOT yet flashed/live-validated.** Last live-validated image `91607fc7...`
+  (archived `work/archive/navi-arch-91607fc7/`) bakes DP/ANX7625 audio (UCM
+  HDMI + WirePlumber `S24_32LE` rule) + Vulkan (`vulkan-panfrost` 1:26.3.3-1,
+  `vulkan-mesa-implicit-layers` 1:26.3.3-1, `panfrost_icd.json`) + display #29
+  + DTB #30 + #31 lazy CMDQ slot fix; validated live 2026-12-29 (0 failed units,
+  #31 external cursor artifact gone, #30 post-playback clean, Vulkan
+  `vkcube` rc=0, 3/3 RTC s2idle cycles, 4 clamshell cycles with only known
+  cosmetic crtc0 vblank timeout, 0 SMMU faults). Evidence/logs:
+  `arch-navi/logs/display-artifact-20261229/` and
+  `arch-navi/logs/autonomous-20261229/`.
+- **Previous images:** `91607fc7...` (kernel #60/31 commits; last live-validated
+  2026-12-29) archived under `work/archive/navi-arch-91607fc7/`;
+  `e33431b0...` (kernel build #58/#29; display #29 + live
   DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
   `83ef5209...` (kernel #58/30 commits; #30 + Vulkan) archived under
   `work/archive/navi-arch-83ef5209/`; superseded #31 build `ac944bf2...`
@@ -74,9 +73,11 @@ duplicating detail.
   Bluetooth pairing; Vulkan is now baked (`vulkaninfo`/`vkcube` runtime check
   validated live 2026-12-29).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
-  each reflash); user `linux`/`changeme`; passwordless sudo; rootfs on USB.
-  Device is running `91607fc7...` (kernel #60) booted to Plasma Wayland/KWin with
-  external monitor connected; #31 verified live (external cursor artifact gone).
+  each reflash); user `linux`/`changeme` (passwordless sudo still provisioned
+  for dev, but battery KCM no longer relies on it); rootfs on USB. Device is
+  still running live-validated `91607fc7...` (kernel #60) booted to Plasma
+  Wayland/KWin with external monitor connected; #31 verified live (external
+  cursor artifact gone). Next flash should test `0d9f019d...`.
   First #31 build `ac944bf2...` was flashed and black-screened (NULL
   `client->chan` in `cmdq_pkt_create()`); fixed in amended #31 and rebuilt as
   `91607fc7...`. Use monitor 3.5 mm audio jack for DP audio audible checks.
@@ -85,7 +86,8 @@ duplicating detail.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-audit snapshot
+- **Docs archive:** pre-battery-KCM snapshot
+  `work/archive/docs-pre-battery-kcm-20261229/`; pre-audit snapshot
   `work/archive/docs-pre-audit-20261229/`; pre-CMDQ-lazy snapshot
   `work/archive/docs-pre-cmdq-lazy-20261229/`; pre-Vulkan snapshot
   `work/archive/docs-pre-vulkan-20261229/`; pre-DT snapshot
@@ -120,7 +122,7 @@ duplicating detail.
    failed units. No audible monitor-jack confirmation in that run (monitor
    has no built-in audio); earlier audible DP check remains baked overlay
    evidence. Logs `arch-navi/logs/display-artifact-20261229/`.
-3. **Optional audio/BT re-validation + soak:** current `91607fc7...` carries
+3. **Optional audio/BT re-validation + soak:** live-validated `91607fc7...` carries
    the same audio/BT config but Bluetooth pairing resets on reflash;
    re-pair/re-test if desired. 3/3 RTC s2idle cycles passed 2026-12-29; longer
    speaker thermal soak and audio s2idle soak remain optional; final audio
@@ -139,8 +141,14 @@ duplicating detail.
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
-   s2idle power; battery-limit KCM/CLI `configure` implemented in overlay
-   source 2026-12-29 (pending next image rebuild/flash/live validation).
+   s2idle power. **Battery KCM/CLI:** built into current `0d9f019d...` image
+   (no passwordless sudo: status via `power`-group udev read, Apply via
+   `pkexec`; MIT metadata removed; Debian reference frozen); pending flash and
+   live validation on device. Test steps when flashing: `udevadm control
+   --reload`/reboot, `navi-battery-status --json` as user, `kcmshell6
+   kcm_navi_battery`/System Settings with polkit auth on Apply, verify config
+   `/etc/navi/battery-charge-limit.conf` + EC state; confirm no MIT string in
+   KCM metadata and desktop entry available.
 7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;

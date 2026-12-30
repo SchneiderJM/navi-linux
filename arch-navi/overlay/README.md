@@ -12,7 +12,9 @@ the local-only/gitignored `arch-navi/firmware/lib/firmware/` into
 `arch-navi/kde-kcm/navi-battery-kcm/` into
 `/usr/lib/qt6/plugins/plasma/kcms/systemsettings/`, configures services, and
 can omit `private/` with `NAVI_GENERIC=1`. Firmware blobs and private
-profiles/keys are never tracked.
+profiles/keys are never tracked. Battery KCM status is unprivileged via the
+`90-navi-cros-ec.rules` udev rule (group `power`); changes use `pkexec`
+polkit authentication, not passwordless sudo.
 
 Debian-only items intentionally not ported to the KDE image:
 - `greetd`/`tuigreet`, `navi-sway-session`, `/etc/navi/sway.conf`:

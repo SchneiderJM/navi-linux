@@ -16,11 +16,13 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > validation and is archived; validation live on `e33431b0...` (archived);
 > `83ef5209...` booted 2026-12-29 (Vulkan enumerate + #30 boot warning check
 > passed) and is archived; intermediate `20d71ad5...` and `95227762...`
-> archived; **latest image `91607fc7...` built 2026-12-29 with kernel build
-> #59 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) + config-only
-> `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP audio
-> overlay + DTB #30 + Vulkan packages, booted and validated live 2026-12-29**): 27 working,
-> 3 hardware N/A, 1 hardware-blocked USB Gadget.
+> archived; **current image `0d9f019d...` built 2026-12-30 UTC with kernel
+> build #60 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) +
+> config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
+> baked DP audio overlay + DTB #30 + Vulkan packages + battery KCM/CLI
+> (udev power read, pkexec auth; no passwordless sudo), preflight passed,
+> pending flash/live validation; previous live-validated `91607fc7...`
+> (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
 > rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
@@ -32,8 +34,10 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > reflashed/validated 2026-12-28 (HFP mSBC/CVSD + capture, A2DP reconnect,
 > BT/HFP s2idle, wired headset mic clean). Vulkan live-tested on `9ca0e2fa...`:
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
-> packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` now baked into
-> current `91607fc7...` (validated live on 2026-12-29).
+> packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` were validated
+> live on `91607fc7...` (2026-12-29) and remain baked into current
+> `0d9f019d...`. Battery KCM/CLI (pkexec/udev) built into current image; live
+> validation pending next flash.
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor
@@ -53,7 +57,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > (UCM HDMI + WirePlumber S24_32LE rule; HDMI Jack/sink on, cue rc=0 width 24
 > no ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
 > re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
-> current `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
+> live-validated `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
 > image (validated live on 2026-12-29). Vulkan runtime (`vulkaninfo` +
 > `vkcube --c 180` rc=0) validated live on 2026-12-29; 3/3 RTC s2idle cycles
 > and 4 clamshell cycles clean (cosmetic crtc0 vblank timeout only, 0 SMMU

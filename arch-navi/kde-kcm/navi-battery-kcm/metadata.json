@@ -4,7 +4,6 @@
         "Name": "Battery Charge Limit",
         "Description": "Limit battery charging with the Navi EC battery sustainer",
         "Icon": "preferences-system-power-management",
-        "License": "MIT",
         "Category": "Settings",
         "Authors": [
             {

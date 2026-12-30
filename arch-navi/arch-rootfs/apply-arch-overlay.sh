@@ -54,7 +54,13 @@ chown root:root \
   /usr/local/lib/navi-audio/navi_audio_alsa.py \
   /usr/local/bin/navi-audio-init /usr/local/bin/navi-audio-status \
   /usr/local/bin/navi-battery-status /usr/local/bin/navi-grow-rootfs \
-  /usr/local/bin/navi-smoke
+  /usr/local/bin/navi-smoke \
+  /etc/udev/rules.d/90-navi-cros-ec.rules \
+  /usr/share/applications/kcm_navi_battery.desktop \
+  /usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so
+chmod 0644 /etc/udev/rules.d/90-navi-cros-ec.rules \
+  /usr/share/applications/kcm_navi_battery.desktop
+chmod 0755 /usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so
 chmod 0440 /etc/sudoers.d/90-navi-dev
 chmod 0755 /usr/local/bin/navi-audio-init /usr/local/bin/navi-audio-status \
   /usr/local/bin/navi-battery-status /usr/local/bin/navi-grow-rootfs \

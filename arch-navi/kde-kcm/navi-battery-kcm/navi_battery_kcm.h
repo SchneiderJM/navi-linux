@@ -21,7 +21,7 @@ public:
 
 private:
     bool runHelper(const QStringList &args, QByteArray *out, QString *error,
-                   int timeoutMs = 15000);
+                   int timeoutMs = 15000, bool privileged = false);
     void controlsChanged();
     void refreshStatus();
     bool isDefaultState() const;

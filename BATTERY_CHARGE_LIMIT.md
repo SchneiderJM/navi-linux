@@ -5,8 +5,10 @@ refreshed base/wip95 image**, and **validated on fresh wip95 full flash**
 (2026-12-26). This is a userspace service and needs **no kernel patch**. The limit
 is enforced by the ChromeOS EC firmware; Linux only writes the threshold at
 boot. **User-facing KDE System Settings module + config CLI** were added to the
-canonical overlay source on 2026-12-29 (compile/tested offline; pending next
-image rebuild/flash for live validation).
+canonical overlay source on 2026-12-29 and built into Arch image `0d9f019d...`
+on 2026-12-30 UTC (offline-verified; live KDE/EC validation pending next flash).
+The KCM status refresh reads EC state unprivileged via the `power`-group udev
+rule; Apply uses `pkexec` polkit auth, so no passwordless sudo is required.
 
 ## TL;DR
 
@@ -34,15 +36,21 @@ image rebuild/flash for live validation).
   (`CONFIG_ACPI=n` on ARM64) and Navi's battery is SBS `sbs-17-000b`. Do not
   expect a desktop power UI to show this limit.
 
-## Provisioned files (canonical Arch overlay + Debian reference)
+## Provisioned files (canonical Arch overlay; Debian reference frozen)
 
-Canonical shared source: `arch-navi/overlay/files/` (installed by
+Canonical source: `arch-navi/overlay/files/` (installed by
 `arch-navi/arch-rootfs/apply-arch-overlay.sh` and included in the Arch image).
-Debian fallback reference: `work/rootfs-provision/files/` + 
-`work/rootfs-provision/provision-rootfs.sh`.
+The Debian reference tree (`arch-navi/userspace/rootfs-provision-debian-reference/`,
+`work/rootfs-provision/`) is frozen at the validated wip95 checkpoint and is
+**not** updated for new Arch-only work.
 
 - `/usr/local/lib/navi-battery/ec_charge.py` — EC control CLI/helper
-  (`get`, `status`, `set LOWER UPPER [--mode N]`, `disable`, `idle`, `apply`).
+  (`get`, `status`, `set LOWER UPPER [--mode N]`, `disable`, `idle`, `apply`,
+  `configure`). `get`/`status` open `/dev/cros_ec` read-only; state changes
+  require root/`pkexec`.
+- `/etc/udev/rules.d/90-navi-cros-ec.rules` — `KERNEL=="cros_ec",
+  GROUP="power", MODE="0640"` so user `linux` (in group `power`) can read EC
+  status without root or sudo.
 - `/usr/local/bin/navi-battery-status` — wrapper for `status`.
 - `/etc/navi/battery-charge-limit.conf` — default `ENABLED=1`, `LOWER=78`,
   `UPPER=82` (max 82%, min 78% hysteresis around ~80%).
@@ -64,14 +72,17 @@ Debian fallback reference: `work/rootfs-provision/files/` +
     `KPluginFactory` API, matched to the rootfs Qt6/KF6 versions).
   - The KCM shows battery/AC state + current EC sustainer range, lets the user
     enable/disable the limit and set lower/upper thresholds, writes the config
-    atomically and applies immediately through `ec_charge.py configure`
-    (`sudo -n` using the provisioned passwordless sudo for `linux`).
+    atomically and applies immediately through `ec_charge.py configure`.
+    Status refresh invokes the helper as the unprivileged user (EC read access
+    via the `power`-group udev rule); Apply invokes `pkexec` so polkit/KDE
+    prompts for authentication. **No passwordless sudo is required.**
 - `ec_charge.py configure` CLI: same atomic config write + immediate EC apply;
   `--no-apply` writes only; `status --json` provides machine-readable state for
   the KCM and other frontends.
 
-`apply-arch-overlay.sh` (Arch canonical) and `work/rootfs-provision/provision-rootfs.sh`
-(Debian fallback) install these files and enable the service. The generic base was refreshed on 2026-12-26:
+`apply-arch-overlay.sh` (Arch canonical) installs these files and enables the
+service. (The Debian reference provisioning is frozen at wip95; it has the
+older helper without these new UI/CLI changes.) The generic base was refreshed on 2026-12-26:
 `work/rootfs-snapshot-wip95.btrfs` (sha256 `c6534c9d...`) and
 `work/navi-debian-provisioned-base.img` (sha256 `e75ac1ab...`) now include the
 battery service (default 78/82), media test tools, rootfs VCP firmware, and
@@ -84,21 +95,26 @@ superseded before flashing; wip93/snapshot-wip89 remain historical.
 ## Usage
 
 ```bash
-sudo navi-battery-status
+navi-battery-status
 # EC charge: mode=0(NORMAL) lower=78 upper=82 flags=0x0 reserved=0
 # battery sbs-17-000b: capacity=78% status=Charging current_now=2315000uA AC=CROS_USBPD_CHARGER0
 
+navi-battery-status --json
 sudo /usr/local/lib/navi-battery/ec_charge.py get
 sudo /usr/local/lib/navi-battery/ec_charge.py set 78 82      # default hysteresis (~80%)
 sudo /usr/local/lib/navi-battery/ec_charge.py set 80 80      # tighter hold
 sudo /usr/local/lib/navi-battery/ec_charge.py disable        # mode=NORMAL, -1/-1 -> no limit
 sudo /usr/local/lib/navi-battery/ec_charge.py idle           # stop charging, run from AC
 sudo /usr/local/lib/navi-battery/ec_charge.py apply --config /etc/navi/battery-charge-limit.conf
+pkexec /usr/local/lib/navi-battery/ec_charge.py configure --enabled 1 --lower 78 --upper 82
 ```
 
-Change the boot default: edit `/etc/navi/battery-charge-limit.conf`
-(`LOWER`/`UPPER`, or `ENABLED=0`) and `sudo systemctl restart
-navi-battery-charge-limit.service`. To permanently remove the cap, set
+Read-only `status`/`get` work for members of group `power` once the udev rule
+is active; changing EC state or the root-owned config requires root or `pkexec`.
+
+Change the boot default: use the KDE module/`configure`, or edit
+`/etc/navi/battery-charge-limit.conf` (`LOWER`/`UPPER`, or `ENABLED=0`) as root
+and restart `navi-battery-charge-limit.service`. To permanently remove the cap, set
 `ENABLED=0` and/or `sudo systemctl disable navi-battery-charge-limit.service`,
 then run `ec_charge.py disable` (disabling the service alone does **not**
 clear EC state). Service logs: `sudo journalctl -u
@@ -122,7 +138,8 @@ navi-battery-charge-limit.service`.
 Kernel requirement: `/dev/cros_ec` from `CONFIG_CROS_EC_CHARDEV=y` (built into
 the current Navi kernel). Raw EC ioctl:
 
-- `open("/dev/cros_ec", O_RDWR)` as root
+- `open("/dev/cros_ec", O_RDWR)` as root for SET; GET works with `O_RDONLY`
+  (udev grants group `power` 0640 in the Arch image)
 - `ioctl(fd, CROS_EC_DEV_IOCXCMD = 0xC014EC00, buf)`
 - `buf` starts with 5 little-endian `uint32`:
   `version, command, outsize, insize, result` (20 bytes), then `outsize` bytes
@@ -211,7 +228,7 @@ power passthrough to peripherals is a separate feature.
 - Repo scripts: `work/rootfs-provision/files/usr/local/lib/navi-battery/ec_charge.py`,
   `work/media-tests/ec_charge_probe.py`, `work/media-tests/ec_charge_control.py`.
 
-## User-facing configurability (implemented in overlay source 2026-12-29)
+## User-facing configurability (in Arch image; live validation pending)
 
 The charge limit is now user-changeable without editing the config file or
 restarting the service:
@@ -223,15 +240,17 @@ restarting the service:
   Source: `arch-navi/kde-kcm/navi-battery-kcm/`; desktop entry:
   `arch-navi/overlay/files/usr/share/applications/kcm_navi_battery.desktop`;
   built by `arch-navi/tools/build-navi-battery-kcm.sh` (called from
-  `apply-arch-overlay.sh`). Offline validation so far: host x86_64 build loads
-  in offscreen `kcmshell6` (`--list` + `--smoke-test`), aarch64 cross-build
-  verified as ELF; live KDE/EC validation is pending the next image
-  rebuild/flash.
-- **CLI**: `sudo ec_charge.py configure --enabled 1 --lower 78 --upper 82`
-  (or `--enabled 0`) validates thresholds, atomically writes
-  `/etc/navi/battery-charge-limit.conf` with 0644 root ownership, and applies
-  to the EC immediately (or `--no-apply` to write config only).
-  `status --json` returns machine-readable EC/battery/AC/config state.
+  `apply-arch-overlay.sh`). Status refresh runs unprivileged (`power` group
+  read via udev rule); Apply uses `pkexec` polkit authentication — no
+  passwordless sudo. Offline validation: host x86_64 build lists and passes
+  `kcmshell6 --smoke-test`, aarch64 cross-build verified as ELF, built into the
+  new Arch image; live KDE/EC validation is pending the next flash.
+- **CLI**: `pkexec ec_charge.py configure --enabled 1 --lower 78 --upper 82`
+  (or `--enabled 0`; root/sudo also works) validates thresholds, atomically
+  writes `/etc/navi/battery-charge-limit.conf` with 0644 root ownership, and
+  applies to the EC immediately (or `--no-apply` to write config only).
+  `status --json` returns machine-readable EC/battery/AC/config state and is
+  readable by the `power` group via `/dev/cros_ec` read-only access.
 - **Unit tests**: `python3 arch-navi/userspace/tests/test_ec_charge.py`
   (config parsing/validation, atomic write, CLI `configure --no-apply`,
   `status_json` shape; no hardware needed).

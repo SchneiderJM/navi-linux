@@ -25,15 +25,15 @@ overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
 `95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
 `work/archive/navi-arch-95227762/`. Earlier `9ca0e2fa...` (kernel build #57 /
 28 commits) carried audio/BT/Vulkan validation and is archived under
-`work/archive/navi-arch-9ca0e2fa/`. **Latest image `91607fc7...`** (built
-2026-12-29, kernel build #60 Image rebuilt / 31 commits, commit #29 EXDMA
-runtime PM + #30 Rauru I2S3 off-state bias DTB + #31 lazy CMDQ slot fix +
-`CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, ChromeOS-parity UCM audio + DP
-audio overlay + baked `vulkan-panfrost` + `vulkan-mesa-implicit-layers`,
-preflight passed) booted and validated live 2026-12-29 (0 failed units; #31 external cursor
-artifact gone; #30 boot/post-playback clean; Vulkan `vkcube --c 180` rc=0; 3/3
-RTC s2idle cycles `success=3 fail=0`; clamshell 4 cycles with known cosmetic
-crtc0 vblank timeout only and 0 SMMU faults). Logs in
+`work/archive/navi-arch-9ca0e2fa/`. **Latest image `0d9f019d...` built
+2026-12-30 UTC** (kernel build #60 / 31 commits + battery charge-limit KCM/CLI,
+`pkexec` auth, udev `power`-group read-only EC access; preflight passed; **not
+yet flashed/live-validated**). Previous image **`91607fc7...`** (archived
+`work/archive/navi-arch-91607fc7/`) was booted and validated live 2026-12-29
+(0 failed units; #31 external cursor artifact gone; #30 boot/post-playback
+clean; Vulkan `vkcube --c 180` rc=0; 3/3 RTC s2idle cycles `success=3 fail=0`;
+clamshell 4 cycles with known cosmetic crtc0 vblank timeout only and 0 SMMU
+faults). Logs in
 `logs/display-unplug-20261228/new-image-verification*.txt`,
 `logs/display-artifact-20261229/`, `logs/audio-validation-20261228/`,
 `logs/audio-stress-20261228/`, `logs/vulkan-test-20261228/`,
@@ -50,7 +50,8 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
   activity; #30 fixes pre-existing Rauru I2S3 off-state bias with DT comment;
   #31 allocates CMDQ mbox/event slots lazily on CRTC enable, fixing external
   hardware-cursor fallback).
-  Latest Arch image `91607fc7...` (kernel build #60) includes
+  Current Arch image `0d9f019d...` (built 2026-12-30 UTC, adding battery KCM/CLI
+  + pkexec/udev; previous live-validated `91607fc7...`) includes
   #28+#29+#30 DTBs + #31 + config-only `CONFIG_BT_RFCOMM=y` /
   `CONFIG_INPUT_UINPUT=y` (102 built-in symbols); previous images
   `83ef5209...` (kernel #58/30 commits), `e33431b0...` (kernel build #58/#29),
@@ -75,12 +76,13 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
     `navi-smoke`, UCM, pacman mirrorlist, fstab, etc.)
   - `private/` — per-unit secrets: WiFi NetworkManager profile + SSH
     authorized key (excluded with `NAVI_GENERIC=1`).
-  - `kde-kcm/navi-battery-kcm/` (repo-level, built into the rootfs) — source
-    for the KDE System Settings "Battery Charge Limit" KCM; compiled by
-    `tools/build-navi-battery-kcm.sh` during overlay apply against the rootfs
-    Qt6/KF6 headers/libs and installed as a separate plugin file (update-safe
-    within Plasma 6/KF6).
   See `overlay/README.md` for Debian Sway items intentionally not ported.
+- `kde-kcm/navi-battery-kcm/` — source for the KDE System Settings
+  "Battery Charge Limit" KCM; compiled by `tools/build-navi-battery-kcm.sh`
+  during overlay apply against the rootfs Qt6/KF6 headers/libs and installed as
+  a separate plugin file (update-safe within Plasma 6/KF6). Status reads are
+  unprivileged via the `power`-group `/dev/cros_ec` udev rule; Apply uses
+  `pkexec` (polkit), so no passwordless sudo is required.
 - `arch-rootfs/` — Arch rootfs tree + build/bootstrap/apply helpers:
   - `rootfs/` — live Arch ARM64 + KDE rootfs tree (target ownership via
     userns/subuid; use `run-chroot.sh` / `run-host-pacman.sh` with
@@ -97,10 +99,10 @@ crtc0 vblank timeout only and 0 SMMU faults). Logs in
   - `run-chroot.sh` / `run-host-pacman.sh` — userns + qemu-aarch64 chroot/pacman helpers.
 - `kernel/kernel-baseline`, `kernel/kernel-release` — canonical kernel metadata
   used by build/check scripts (`refresh-kernel-metadata.sh` regenerates it).
-- `userspace/` — Debian provisioning reference (all reusable configs) and
-  portable `media-tests/` Python probes; keep as reference/archive. Local
-  firmware/key/helper payloads are gitignored and supplied via conventions in
-  `.env.example`.
+- `userspace/` — Debian provisioning reference (frozen at wip95; new work is
+  Arch-only) and portable `media-tests/` Python probes; keep as
+  reference/archive. Local firmware/key/helper payloads are gitignored and
+  supplied via conventions in `.env.example`.
 - `.env.example` — template for local-only overrides; copy to gitignored
   `.env` and export. Never commit `.env`, keys, or binary blobs.
 - `tools/`:
@@ -150,12 +152,14 @@ Xwayland+greetd/tuigreet login, TAS2563 audio hardware + VPD boot service +
 PipeWire/UCM, JPEG/H.264 enc/dec + H.265 dec, UVC camera, raw fingerprint MCU,
 EC clear ALS, battery charge-limit service (78/82 hysteresis, holds ~80% on AC).
 
-Current display/audio/BT/Vulkan status (2026-12-29): image `91607fc7...`
-(kernel build #60, #29 EXDMA runtime PM + #30 Rauru I2S3
-off-state bias DTB + #31 lazy CMDQ slot fix) bakes the validated DP/ANX7625
-audio overlay (UCM HDMI + WirePlumber `S24_32LE`) + Vulkan packages
-(`vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD
-rootfs); booted and validated live 2026-12-29. Previous image `83ef5209...` booted 2026-12-29:
+Current display/audio/BT/Vulkan status (2026-12-30): current image
+`0d9f019d...` (built 2026-12-30 UTC; kernel build #60, #29 EXDMA runtime PM +
+#30 Rauru I2S3 off-state bias DTB + #31 lazy CMDQ slot fix + battery KCM/CLI)
+bakes the validated DP/ANX7625 audio overlay (UCM HDMI + WirePlumber
+`S24_32LE`) + Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
+`vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD rootfs); offline-verified,
+pending flash/live validation. Previous live-validated image `91607fc7...`
+(archived) had 0 failed units etc. Previous image `83ef5209...` booted 2026-12-29:
 0 failed units, #30 pinctrl boot warning absent, `vulkaninfo --summary` sees
 Mali-G925/PanVK; external monitor hardware-cursor bottom-band/right-stretch
 artifact root-caused to external CRTC-4 having no CMDQ slot (CPU fallback
@@ -173,8 +177,8 @@ BT RFCOMM/UINPUT works (HFP mSBC/CVSD profiles, capture, cue playback, A2DP
 reconnect, s2idle + post-resume HFP switch/capture; card defaults to A2DP after
 suspend). Vulkan was live-tested on `9ca0e2fa...` with `vulkan-panfrost`
 (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` on Wayland rc=0); packages
-`vulkan-panfrost` + `vulkan-mesa-implicit-layers` are now baked into current
-`91607fc7...` (validated live on 2026-12-29). Current image boots with
+`vulkan-panfrost` + `vulkan-mesa-implicit-layers` are baked into current
+`0d9f019d...` (live-validated on `91607fc7...` 2026-12-29). Current image boots with
 `per-unit-vpd` audio status and outputs muted-safe-defaults; Bluetooth pairing
 resets on reflash.
 

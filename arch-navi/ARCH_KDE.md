@@ -1,43 +1,33 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **latest image built and offline-verified 2026-12-29 (sha256
-`91607fc7...`)** with kernel build #60 / 31-commit branch including #28 VCP
+Status: **latest image built and offline-verified 2026-12-30 UTC (sha256
+`0d9f019d...`)** with kernel build #60 / 31-commit branch including #28 VCP
 suspend/resume register-offset fix, #29 EXDMA layer runtime-PM fix, #30 Rauru
 I2S3 off-state bias DT fix (pre-existing base-DT R1/R0 bug; DTBs unchanged),
 #31 lazy CMDQ slot allocation (fixes external hardware-cursor artifact), plus
 config-only `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in
-symbols). It bakes the validated DP/ANX7625 audio UCM + WirePlumber `S24_32LE`
-rule, DTB #30, and Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
+symbols), and the battery charge-limit KDE KCM/CLI (udev `power`-group
+read-only EC access; Apply via `pkexec` polkit auth, no passwordless sudo).
+It bakes the validated DP/ANX7625 audio UCM + WirePlumber `S24_32LE` rule, DTB
+#30, Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
 `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD `panfrost_icd.json`) on top of
-display #29. **Live validation:** previous `83ef5209...` booted cleanly
-2026-12-29 (0 failed units, #30 boot pinctrl warning absent, Vulkan
-`vulkaninfo` sees Mali-G925/panvk) and exposed the external-only hardware
-cursor bottom-band/right-stretch artifact; root-caused to external CRTC-4
-lacking a CMDQ channel (CPU fallback writes) and fixed by #31. Earlier
-`e33431b0...` validation: hardware-cursor external-monitor plug/unplug clean,
-DP audio audible on monitor 3.5 mm jack, physical unplug/replug, RTC s2idle
-post-resume playback. `91607fc7...` is offline-verified and booted and validated live 2026-12-29.
-It carries the ChromeOS-parity audio UCM ceilings and stock PipeWire curve;
-previous `e33431b0...` is archived under `work/archive/navi-arch-e33431b0/`;
-`83ef5209...` (kernel #58/30 commits; DP audio + DTB #30 + Vulkan) is archived
-under `work/archive/navi-arch-83ef5209/`; superseded #31 build `ac944bf2...`
-(black-screened from NULL `client->chan` in `cmdq_pkt_create()`, fixed before
-the `91607fc7...` rebuild) is archived under
-`work/archive/navi-arch-ac944bf2/`; intermediate `20d71ad5...` (DP audio
-overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
-`95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
-`work/archive/navi-arch-95227762/`; earlier `9ca0e2fa...` (kernel build
-#57/#28; audio/BT/Vulkan validation) archived under
-`work/archive/navi-arch-9ca0e2fa/`. Older `cd3816a6...` (kernel build
-#56/#28) archived under `work/archive/navi-arch-cd3816a6/`. The earlier cleanup rebuild
-(`c8381f47...`, kernel #53) was hardware-validated 2026-12-27 (FUSE/CUSE/
-overlayfs built-in + modules-load masks, 0 failed system units, `/dev/fuse`,
-portal `fuse.portal` mount, Plasma Wayland + Xwayland, `navi-smoke`
-FAIL=0/WARN=0) and on SanDisk 3.2Gen1 2026-12-28; archived under
-`work/archive/navi-arch-c8381f47/`. The prior `3a4ba671...` build validated
-first boot/Plasma/Xwayland/camera/JPEG/VCP/network/audio defaults/grow-rootfs/
-idle s2idle. Debian wip95 remains the known-good Debian fallback in the parent
-`work/` tree.
+display #29. **Flash/live validation of `0d9f019d...` is pending.**
+Last live-validated image `91607fc7...` (kernel build #60, same display/audio/
+Vulkan/display stack) booted cleanly and was validated live 2026-12-29: 0
+failed units; #31 external hardware cursor artifact gone (events `0x57`
+internal / `0x58` external); #30 pinctrl warning absent and post-playback
+clean; `vulkaninfo` sees Mali-G925-Immortalis MC11 / panvk and `vkcube --c 180`
+rc=0; 3/3 RTC s2idle cycles (`success=3 fail=0`); clamshell 4 lid cycles with
+only the known cosmetic `vblank wait timed out on crtc 0` on internal disable,
+0 SMMU faults. Logs `logs/autonomous-20261229/` and
+`logs/display-artifact-20261229/`. Earlier `83ef5209...` (kernel #58/30
+commits; DP audio + DTB #30 + Vulkan) booted 2026-12-29 and exposed the
+external hardware-cursor artifact fixed by #31; `e33431b0...` live validation
+covered #29 hardware-cursor plug/unplug and DP audio; both plus
+`ac944bf2...`, `20d71ad5...`, `95227762...`, `9ca0e2fa...`, `cd3816a6...`,
+`c8381f47...` are archived under `work/archive/`. **Newly archived previous
+image:** `work/archive/navi-arch-91607fc7/`. Debian wip95 remains the
+known-good Debian fallback (reference frozen) in the parent `work/` tree.
 
 ## Artifacts (current build)
 
@@ -45,17 +35,17 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,563,743,744 B, sha256
-  `91607fc7821c05977c35e82f9c9155288a9a67388839c1993f7e384c62a3069f`
+  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `9a060ef80ee946ef4744a64e10cf93efd4281108e569e4b1ceae0cc7d1dcfbe1`
+  sha256 `d84200e290e8d1b53711c561ea97d7cb6db6a3c744b44dcf228ca2ddcc30dc25`
   (4,753,195,008 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `d767dbe5dff66f6b8b0a7cd838c9f3496f89906ceff13c5649c6bb5cb233306b`
+  `365474b545931f0c9c1f67c13c2794cf8be9d8856087ed72c400f050ef948b6c`
   (20,475,904 B; kernel build #60 / #28 VCP fix + #29 EXDMA runtime PM +
   #30 Rauru I2S3 bias DTB + #31 lazy CMDQ slot fix + `BT_RFCOMM=y`/
   `INPUT_UINPUT=y` config + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `cbebe36f698722b04a7f59f92ef631edad28293c6e49272f09f160cede714a18`
+  `7ce5fc92d5fe59cdf2edbb30fa9f0e5bb48faedfc62723734fce602a7047bc86`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Kernel `arch-navi/boot/Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
@@ -66,7 +56,9 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Rootfs package manifests: `arch-navi/arch-rootfs/packages.txt` (exact
   versions), `packages-explicit.txt`; cached tarball
   `arch-navi/arch-rootfs/cache/ArchLinuxARM-aarch64-latest.tar.gz` + `.sha256`.
-- Previous image archives: `work/archive/navi-arch-e33431b0/` (kernel build
+- Previous image archives: `work/archive/navi-arch-91607fc7/` (kernel #60/31
+  commits; last live-validated 2026-12-29, archived before the battery KCM/CLI
+  rebuild), `work/archive/navi-arch-e33431b0/` (kernel build
   #58/#29; display #29 + live DP audio validation),
   `work/archive/navi-arch-83ef5209/` (kernel #58/30 commits; DP audio + DTB #30
   + Vulkan; booted 2026-12-29, exposed external cursor artifact fixed by #31),
@@ -162,11 +154,15 @@ not silently rely on `modprobe`.
     `arch-navi/kde-kcm/navi-battery-kcm/`, compiled at overlay-apply/image
     build time by `arch-navi/tools/build-navi-battery-kcm.sh` against the
     rootfs Qt6/KF6 headers/libs and installed as a separate plugin file;
-    `ec_charge.py configure`/`status --json` CLI; offline build/smoke tested,
-    pending next image rebuild/flash for live validation)
+    `ec_charge.py configure`/`status --json` CLI; status reads use the
+    `power`-group `/dev/cros_ec` udev rule, Apply uses `pkexec` polkit auth so
+    no passwordless sudo is needed; offline build/smoke tested, built into
+    current image, live validation pending next flash)
   - rootfs grow service, logind lid/suspend settings
     (`HandleLidSwitch=suspend`, docked ignore, 5 s holdoff), journald 100M cap
     + no-watchdog drop-in
+  - `/etc/udev/rules.d/90-navi-cros-ec.rules` — `/dev/cros_ec` 0640
+    group `power` for unprivileged battery status/KCM refresh
   - configs: hostname `changeme`, `en_US.UTF-8`, `/etc/fstab`, static
     `/etc/resolv.conf` fallback, sudoers `90-navi-dev`
   - `navi-smoke` safe read-only on-device validation script
@@ -281,7 +277,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   "database is locked" under concurrent SSH sessions (USB-btrfs/wtmpdb);
   known TAS/VCP benign messages; audio production-release gates remain deferred.
 
-## Audio / Bluetooth validation 2026-12-28 (images `cd3816a6` + `9ca0e2fa`; same config in current `91607fc7`)
+## Audio / Bluetooth validation 2026-12-28 (images `cd3816a6` + `9ca0e2fa`; same config in `91607fc7` and current `0d9f019d`)
 
 - **Current audio policy:** ChromeOS ROOT-A audio config extracted read-only:
   `/etc/cras/navi/sof-mt8196_tas2563_5682.card_settings` gives Speaker max
@@ -353,7 +349,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   1.4.363 (expected non-conformant warning; initial speculative empty-device
   warning); `vkcube --c 180` on Wayland rc=0, selected GPU 0, no panthor kernel
   errors. Packages `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers`
-  1:26.3.3-1 are now baked into current `91607fc7...` (`panfrost_icd.json` in
+  1:26.3.3-1 are now baked into live-validated `91607fc7...` (`panfrost_icd.json` in
   rootfs; package manifests updated); runtime `vulkaninfo`/`vkcube` check
   validated live 2026-12-29. Logs
   `arch-navi/logs/vulkan-test-20261228/vulkan-live-test.txt`.
@@ -365,7 +361,7 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   controls; headphone DAC1 raw max 127 equals ChromeOS max 0 dB. Normal
   UI/buttons stay at ChromeOS ceilings.
 - **DP/ANX7625 audio path validated 2026-12-28/29 (live on `e33431b0...`,
-  baked into current `91607fc7...`):** dock+monitor connected (Samsung Odyssey
+  baked into live-validated `91607fc7...`):** dock+monitor connected (Samsung Odyssey
   G5; use monitor 3.5 mm audio jack — no built-in speakers). UCM
   `SectionDevice."HDMI"` + verb-level DL2→I2SOUT3 csets (`PlaybackPCM
   hw:${CardId},1`, `JackControl "HDMI Jack"`) exposes the HDMI sink (`HDMI
@@ -378,8 +374,8 @@ device end. First boot mounts `rootpart`/`bootpart` by label and
   Pinctrl `I2S3` off-state warning (`Invalid pull argument`/`POST_PMD`) is
   fixed by DT #30 (`aud_gpio_i2s3_off` `bias-pull-down =
   <MTK_PUPD_SET_R1R0_10>`, with DT comment documenting pre-existing base Rauru
-  R1/R0 bug), compiled into current `91607fc7...`; boot warning absence
-  confirmed on `83ef5209...`; on current `91607fc7...` boot pinctrl warning
+  R1/R0 bug), compiled into live-validated `91607fc7...`; boot warning absence
+  confirmed on `83ef5209...`; on live-validated `91607fc7...` boot pinctrl warning
   absent and post-playback check clean 2026-12-29 (no pinctrl/ASoC warning).
   Remaining: optional long stress/s2idle soak and production audio sign-off.
   Logs `arch-navi/logs/audio-validation-20261228/dp-audio-*` and

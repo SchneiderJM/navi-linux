@@ -1,0 +1,4 @@
+# Allow the desktop `power` group (user linux) to read ChromeOS EC state
+# (`navi-battery-status` / battery KCM refresh) without root. The device is
+# still non-writable for unprivileged users; changes go through pkexec/root.
+KERNEL=="cros_ec", GROUP="power", MODE="0640"

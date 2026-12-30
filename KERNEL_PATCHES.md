@@ -71,13 +71,15 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `91607fc7...`** built 2026-12-29 with
-  kernel build #60 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
+- Current image build: **Arch image `0d9f019d...`** built 2026-12-30 UTC
+  with kernel build #60 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
   allocation, plus #28 VCP fix, #29 EXDMA runtime PM, #30 Rauru I2S3 off-state
   bias fix (DTBs unchanged), config-only `CONFIG_BT_RFCOMM=y` /
   `CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP/ANX7625 audio UCM +
-  WirePlumber `S24_32LE` overlay and Vulkan packages (`vulkan-panfrost`
-  1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1); preflight passed,
+  WirePlumber `S24_32LE` overlay, Vulkan packages (`vulkan-panfrost`
+  1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1), and battery
+  charge-limit KCM/CLI (udev pkexec); offline preflight passed, live
+  validation pending next flash (last live-validated `91607fc7...`);
   booted and validated live 2026-12-29. Validation: `e33431b0...` (kernel #58/29; display #29 +
   DP audio audible/unplug-replug/post-s2idle) archived in
   `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30; booted
@@ -193,8 +195,8 @@ Related non-kernel cleanup in wip78–wip91:
 - Audio/BT config-only enablement (2026-12-28, no kernel patch):
   `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (were `=m` with no module
   tree) so BlueZ can open HFP/HSP RFCOMM channels and create AVRCP uinput;
-  included in current Arch image `91607fc7...` (kernel build #60, 102
-  built-ins) and validated on previous image `9ca0e2fa...`; DP audio overlay
+  included in live-validated Arch image `91607fc7...` and current `0d9f019d...`
+  (kernel build #60, 102 built-ins) and validated on `9ca0e2fa...`; DP audio overlay
   changes are rootfs-only (no kernel source change).
 - Camera/fingerprint/EC bring-up (wip92–wip93): enabled built-in UVC
   (`CONFIG_USB_VIDEO_CLASS=y`) and `CONFIG_CROS_EC_CHARDEV=y` in build config

@@ -69,6 +69,11 @@ if [ -f "$R/usr/share/applications/kcm_navi_battery.desktop" ]; then
 else
   fail "battery charge-limit KCM desktop entry missing"
 fi
+if [ -f "$R/etc/udev/rules.d/90-navi-cros-ec.rules" ] && grep -q 'KERNEL=="cros_ec"' "$R/etc/udev/rules.d/90-navi-cros-ec.rules"; then
+  ok "battery EC read-only udev rule"
+else
+  fail "battery EC read-only udev rule missing"
+fi
 KCM_SO="$R/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so"
 if [ -f "$KCM_SO" ] && python3 - "$KCM_SO" <<'PYCHECK'
 import struct, sys

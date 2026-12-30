@@ -19,6 +19,7 @@ namespace {
 constexpr const char *kConfigPath = "/etc/navi/battery-charge-limit.conf";
 constexpr const char *kHelperPath = "/usr/local/lib/navi-battery/ec_charge.py";
 constexpr const char *kPythonPath = "/usr/bin/python3";
+constexpr const char *kPkexecPath = "/usr/bin/pkexec";
 constexpr int kDefaultLower = 78;
 constexpr int kDefaultUpper = 82;
 }
@@ -128,18 +129,18 @@ void NaviBatteryKcm::controlsChanged()
 }
 
 bool NaviBatteryKcm::runHelper(const QStringList &args, QByteArray *out,
-                               QString *error, int timeoutMs)
+                               QString *error, int timeoutMs, bool privileged)
 {
     QString program;
     QStringList fullArgs;
-    if (::geteuid() == 0) {
+    if (privileged && ::geteuid() != 0) {
+        // Polkit authentication (KDE agent dialog); no passwordless sudo needed.
+        program = QString::fromLatin1(kPkexecPath);
+        fullArgs << QString::fromLatin1(kPythonPath)
+                 << QString::fromLatin1(kHelperPath);
+    } else {
         program = QString::fromLatin1(kPythonPath);
         fullArgs << QString::fromLatin1(kHelperPath);
-    } else {
-        program = QStringLiteral("/usr/bin/sudo");
-        fullArgs << QStringLiteral("-n")
-                 << QString::fromLatin1(kPythonPath)
-                 << QString::fromLatin1(kHelperPath);
     }
     fullArgs << args;
 
@@ -260,13 +261,15 @@ void NaviBatteryKcm::save()
     };
     QByteArray out;
     QString error;
-    if (!runHelper(args, &out, &error, 45000)) {
+    if (!runHelper(args, &out, &error, 120000, true)) {
         QMessageBox::critical(widget(), QStringLiteral("Battery Charge Limit"),
                               QStringLiteral("Could not apply the charge limit:\n\n%1\n\n"
-                                             "If the helper needs root and passwordless sudo "
-                                             "is unavailable, run:\n"
-                                             "sudo %2 configure --enabled %3 --lower %4 --upper %5")
-                                  .arg(error, QString::fromLatin1(kHelperPath),
+                                             "Authentication is required to change the EC "
+                                             "charge limit. If no authentication prompt appeared, "
+                                             "run:\n"
+                                             "pkexec %2 %3 configure --enabled %4 --lower %5 --upper %6")
+                                  .arg(error, QString::fromLatin1(kPythonPath),
+                                       QString::fromLatin1(kHelperPath),
                                        enabled ? QStringLiteral("1") : QStringLiteral("0"),
                                        QString::number(lower), QString::number(upper)));
         setNeedsSave(true);

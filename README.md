@@ -32,17 +32,23 @@ booting experiments:
 - Read `CHECKPOINT.md`, `NAVI_BRINGUP.md`, `arch-navi/ARCH_KDE.md`, and
   `SUPPORT.md` before following device instructions.
 
-## Current status (2026-12-29)
+## Current status (2026-12-30)
 
 - Kernel branch `audio_bringup`: 31 local logical commits on the upstream
   staging baseline; clean at `7b069dbfe45c` (`7.3.0-rc5-next-20260928+`,
   102 required config symbols built-in). Patch series and `UPSTREAM_STATUS.md`
   are under `arch-navi/kernel/`.
-- Current Arch Linux ARM + KDE Plasma image `91607fc7...`: booted and validated
-  live 2026-12-29 (0 failed units; external hardware-cursor artifact fixed by
-  #31; #30 pinctrl/post-playback clean; Vulkan `panvk` + `vkcube` rc=0;
-  3/3 RTC s2idle cycles; 4 clamshell cycles with only the known cosmetic
-  `vblank wait timed out on crtc 0` warning, 0 SMMU faults).
+- Current Arch Linux ARM + KDE Plasma image `0d9f019d...` (built 2026-12-30
+  UTC; kernel build #60 + battery charge-limit KDE KCM/CLI with udev power-group
+  read and pkexec authentication): offline preflight passed; **not yet flashed
+  or live-validated**.
+- Last live-validated image `91607fc7...` (archived at
+  `work/archive/navi-arch-91607fc7/`): 0 failed units; external
+  hardware-cursor artifact fixed by #31; #30 pinctrl/post-playback clean;
+  Vulkan `panvk` + `vkcube` rc=0; 3/3 RTC s2idle cycles; 4 clamshell cycles
+  with only the known cosmetic `vblank wait timed out on crtc 0` warning, 0
+  SMMU faults. New image reuses the same kernel/display/audio/Vulkan stack
+  plus the battery UI changes.
 - Validated fallback: Debian wip95 (see `CHECKPOINT.md`).
 - Local firmware blobs, bootloader stub, compiled helper, SSH keys, and `.env`
   files are intentionally **not** in git or its history. See `.env.example` and

@@ -11,6 +11,10 @@ Valid thresholds are 0..100 with lower <= upper. The provisioned default
 config uses lower=78 upper=82 (~80% center with hysteresis); ChromeOS left
 this unit at lower=80 upper=80. Use lower=-1 upper=-1 with mode=NORMAL to
 disable the sustainer (restore normal 100% charging).
+
+`get`/`status` open /dev/cros_ec read-only and work for users in the `power`
+group via the 90-navi-cros-ec udev rule; state-changing commands need root
+(or `pkexec`).
 """
 import argparse
 import fcntl
@@ -232,7 +236,7 @@ def status_json(state, config_path):
 
 
 def cmd_get(args):
-    fd = os.open(args.device, os.O_RDWR)
+    fd = os.open(args.device, os.O_RDONLY)
     try:
         state = get_state(fd)
     finally:
@@ -242,7 +246,7 @@ def cmd_get(args):
 
 
 def cmd_status(args):
-    fd = os.open(args.device, os.O_RDWR)
+    fd = os.open(args.device, os.O_RDONLY)
     try:
         state = get_state(fd)
     finally:

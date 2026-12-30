@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 31 commits; current Arch+KDE image `91607fc7...` with DTB #30 + #31 lazy CMDQ; live-validated 2026-12-29)
+## Current status (branch audio_bringup 31 commits; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with same display stack/DTB #30/#31, pending flash/live validation; last live-validated `91607fc7...` 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.
@@ -102,7 +102,7 @@ CRTC is first enabled; internal gets slot 0 (event 0x57), external gets slot 1
 `91607fc7...` (kernel #60): both CRTCs have valid channels/events in kprobe
 trace, external hardware cursor shows no bottom band/right-edge stretch.
 Logs/traces in `arch-navi/logs/display-artifact-20261229/` (including
-`new-image-31-trace.txt`). On current `91607fc7...` (2026-12-29): 3/3 RTC
+`new-image-31-trace.txt`). On live-validated `91607fc7...` (2026-12-29): 3/3 RTC
 s2idle cycles passed (`success=3 fail=0`) with no SMMU faults; clamshell mode
 across 4 lid open/close cycles kept external DP active and disabled internal
 eDP cleanly, each internal disable logging the known cosmetic `vblank wait

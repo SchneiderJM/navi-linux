@@ -10,7 +10,7 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 31 commits; wip95 validated; Arch+KDE image `91607fc7...` built with DTB #30 + #31 lazy CMDQ; validation on `e33431b0...`/`83ef5209...`; 2026-12-29)
+## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with DTB #30 + #31 + battery KCM/CLI, pending flash/live validation; last live-validated `91607fc7...`; 2026-12-30)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **31 logical commits** on local
@@ -19,10 +19,15 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   slot allocation), clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; full diff sha256
   `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`; see
-  `KERNEL_PATCHES.md`. Latest Arch image `91607fc7...` built 2026-12-29
-  (kernel build #60 Image rebuilt with #31 lazy CMDQ slot fix + #28/#29/#30 +
-  config-only `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins,
-  baked DP audio overlay + Vulkan packages; booted and validated live 2026-12-29). Previous image
+  `KERNEL_PATCHES.md`. Current Arch image `0d9f019d...` built 2026-12-30 UTC
+  (kernel build #60 + #31 lazy CMDQ slot fix + #28/#29/#30 + config-only
+  `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP
+  audio overlay + Vulkan packages + battery KCM/CLI with udev read/pkexec
+  auth, preflight passed; **flash/live validation pending**). Last
+  live-validated image `91607fc7...` (2026-12-29, archived
+  `work/archive/navi-arch-91607fc7/`) had 0 failed units, #31 cursor fix,
+  #30 clean, Vulkan `vkcube` rc=0, 3/3 RTC s2idle cycles, clamshell 4 cycles.
+  Previous image
   `83ef5209...` booted cleanly 2026-12-29 (0 failed units, #30 boot warning
   absent, Vulkan `vulkaninfo` sees Mali-G925/panvk) and exposed external-only
   hardware-cursor bottom-band/right-stretch artifact; root-caused to external
@@ -30,7 +35,8 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   live on `91607fc7...` (external hardware cursor artifact gone; internal event
   0x57 / external event 0x58). Previous `e33431b0...` validation live (kernel build
   #58/#29; display #29 hotplug + DP audio audible/unplug-replug/post-s2idle)
-  archived under `work/archive/navi-arch-e33431b0/`; `83ef5209...` archived
+  archived under `work/archive/navi-arch-91607fc7/`; `e33431b0...` archived under
+  `work/archive/navi-arch-e33431b0/`; `83ef5209...` archived
   under `work/archive/navi-arch-83ef5209/`; intermediate `20d71ad5...`
   archived under `work/archive/navi-arch-20d71ad5/`; `95227762...` (DP audio +
   DTB #30 before Vulkan bake) archived under `work/archive/navi-arch-95227762/`;
@@ -59,7 +65,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
   sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
   **Arch Linux ARM + KDE image built/offline-verified and hardware-validated
-  2026-12-27**; current image `91607fc7...` (kernel build #60 / 31 commits)
+  2026-12-27**; previous live-validated image `91607fc7...` (kernel build #60 / 31 commits)
   validated live 2026-12-29 for #31 external hardware-cursor fix,
   HDMI/Vulkan/#30 checks, 3/3 RTC s2idle cycles and clamshell
   (`arch-navi/ARCH_KDE.md`; Plasma Wayland login +
@@ -109,7 +115,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   `CONFIG_BT_RFCOMM` (`=m`, no module tree), proven with temporary `rfcomm.ko`
   (mSBC/CVSD profiles, capture/playback work); permanent `CONFIG_BT_RFCOMM=y`
   + `CONFIG_INPUT_UINPUT=y` in previous image `9ca0e2fa...` (same config in
-  current `91607fc7...`), reflashed and validated 2026-12-28 (built-in config +
+  live-validated `91607fc7...`), reflashed and validated 2026-12-28 (built-in config +
   `/dev/uinput`; HFP mSBC/CVSD switch,
   capture, cue playback, A2DP reconnect/playback, s2idle BT/HFP with post-resume
   HFP switch/capture; card defaults to A2DP after resume; one non-fatal SCO
@@ -117,7 +123,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   speech; CBJ 28/STO1 24 kept). Vulkan live-tested via `vulkan-panfrost`
   (`vulkaninfo` sees Mali-G925/PanVK; `vkcube` rc=0); packages
   `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1 are
-  now baked into current `91607fc7...`; Vulkan enumerate confirmed on
+  now baked into live-validated `91607fc7...`; Vulkan enumerate confirmed on
   `83ef5209...`, `vkcube --c 180` rc=0 on Wayland validated 2026-12-29.
   Volume-safety policy accepted as-is
   2026-12-28 (no extra clamp service; raw ALSA and >100% software residual
@@ -125,7 +131,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (UCM HDMI + WirePlumber S24_32LE; HDMI Jack/sink on, cue rc=0 width 24 no
   ASoC errors, audible on monitor 3.5 mm jack, physical unplug/replug
   re-enumerated sink, RTC s2idle post-resume cue rc=0); overlay baked into
-  current `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
+  live-validated `91607fc7...`; pinctrl I2S3 off-state bug fixed by DT #30 in current
   image (#30 boot warning absent and post-playback check clean on
   `91607fc7...`, 2026-12-29); external hardware-cursor artifact fixed by #31
   (validated live 2026-12-29 on `91607fc7...`). Vulkan runtime check
@@ -150,7 +156,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   built-in + modules-load masks and is reflash-validated 2026-12-27 with
   `/dev/fuse`, active xdg-document-portal + portal mount, clean modules-load).
   Validation on `e33431b0...` (kernel build #58 / 29 commits) / baked into
-  current `91607fc7...` (31 commits incl. DTB #30): hardware cursor + external
+  live-validated `91607fc7...` (31 commits incl. DTB #30): hardware cursor + external
   monitor plug/unplug with commit #29:
   no internal-eDP corruption/SMMU faults; cursor EXDMA active, external EXDMA
   suspended, shared LARB21 active; 0 SMMU faults/vblank timeout. Logs
@@ -181,7 +187,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 | Bluetooth | Dev-Ready | Working | MT7925 BT firmware loaded, hci0 up errors=0; firmware synced (wip81+); clean across suspend cycles |
 | Clocks | Dev-Ready | Working | clk_summary populated; all subsystems clocked |
 | CPUFreq | Dev-Ready | Working | mtk-cpufreq-hw; policies 0/4/7, ~339 MHz–3.626 GHz |
-| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28 on current image `91607fc7...` (#29 hardware-cursor fix); right native DP disabled |
+| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28/29 on live-validated `91607fc7...` (#29 hardware-cursor fix; same stack in current `0d9f019d...`); right native DP disabled |
 | Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28/29; ANX7625 DP audio validated 2026-12-28/29 (UCM HDMI + S24_32LE rule, cue rc=0, audible on monitor 3.5 mm jack, physical unplug/replug, post-s2idle playback rc=0; baked into `91607fc7...`) |
 | Disp - HDMI | Dev-Ready | N/A (hardware) | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode |
 | Disp - PWM | Dev-Ready | Working | GP PWM controllers registered; panel backlight via eDP AUX |
@@ -217,7 +223,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 - Right USB-C1 native DisplayPort is intentionally disabled; left USB-C0 via
   DSI0 -> ANX7625 is the supported path. ANX7625 `analogix,audio-enable` and
   `I2SOUT3_BE` link are in the Navi audio DT; dock DP audio validated
-  2026-12-28/29 and baked into current `91607fc7...`.
+  2026-12-28/29 and baked into live-validated `91607fc7...`.
 - External monitor unplug hardware-cursor corruption is fixed by commit #29
   (EXDMA layer runtime PM) and validated on `e33431b0...`; baked into current
   `91607fc7...`. Pinctrl I2S3 off-state bias bug fixed by #30 in current image
