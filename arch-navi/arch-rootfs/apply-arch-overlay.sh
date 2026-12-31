@@ -43,6 +43,7 @@ GENERIC="${NAVI_GENERIC:-0}"
 chown root:root \
   /etc/hostname /etc/hosts /etc/locale.conf /etc/locale.gen /etc/vconsole.conf \
   /etc/fstab /etc/resolv.conf /etc/nsswitch.conf \
+  /etc/pam.d/sddm /etc/sddm.conf.d/10-navi.conf \
   /etc/sudoers.d/90-navi-dev /etc/navi/battery-charge-limit.conf \
   /etc/systemd/system/navi-audio-init.service \
   /etc/systemd/system/navi-battery-charge-limit.service \
@@ -59,6 +60,7 @@ chown root:root \
   /usr/share/applications/kcm_navi_battery.desktop \
   /usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so
 chmod 0644 /etc/udev/rules.d/90-navi-cros-ec.rules \
+  /etc/pam.d/sddm /etc/sddm.conf.d/10-navi.conf \
   /usr/share/applications/kcm_navi_battery.desktop
 chmod 0755 /usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so
 chmod 0440 /etc/sudoers.d/90-navi-dev
@@ -103,10 +105,12 @@ else
 fi
 rm -rf /tmp/navi-private
 
-# Services: GUI is Plasma Login Manager; networking is NetworkManager only.
+# Services: GUI login manager is SDDM (Plasma Login Manager is kept installed but disabled);
+# networking is NetworkManager only.
 systemctl disable getty@tty1.service >/dev/null 2>&1 || true
+systemctl disable plasmalogin.service >/dev/null 2>&1 || true
 systemctl set-default graphical.target >/dev/null
-systemctl enable plasmalogin.service NetworkManager.service sshd.service \
+systemctl enable sddm.service NetworkManager.service sshd.service \
   sshdgenkeys.service bluetooth.service \
   navi-audio-init.service navi-battery-charge-limit.service \
   navi-grow-rootfs.service >/dev/null
@@ -119,8 +123,8 @@ rm -f /etc/systemd/system/multi-user.target.wants/systemd-networkd.service \
   /etc/systemd/system/sockets.target.wants/systemd-networkd-varlink-metrics.socket \
   /etc/systemd/system/sockets.target.wants/systemd-networkd-resolve-hook.socket \
   /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service
-# display-manager alias should point at plasmalogin
-ln -sfn /usr/lib/systemd/system/plasmalogin.service /etc/systemd/system/display-manager.service
+# display-manager alias should point at sddm
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
 # Keep machine-id empty and SSH host keys absent for first boot generation.
 : > /etc/machine-id
 rm -f /etc/ssh/ssh_host_*
@@ -129,5 +133,7 @@ rm -rf /tmp/* /var/tmp/* /run/* /var/log/journal/* \
   /root/.cache /home/linux/.cache /home/linux/.config 2>/dev/null || true
 find /usr/local -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 ' 2>&1 | tee /tmp/apply-arch-overlay.log
+# Never leave /dev bind placeholder files in the rootfs tree.
+find "$R/dev" -mindepth 1 -maxdepth 1 -delete 2>/dev/null || true
 sync
 echo "Overlay applied to $R"

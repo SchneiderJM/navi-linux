@@ -24,6 +24,7 @@ pipewire-pulse
 plasma-meta
 python
 python-pip
+sddm
 sudo
 vulkan-mesa-implicit-layers
 vulkan-panfrost

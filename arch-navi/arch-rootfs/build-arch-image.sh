@@ -63,7 +63,7 @@ echo "=== [3/7] Clean rootfs transient state and record package manifest ==="
 NAVI_ROOTFS="$R" "$DIR/run-chroot.sh" /bin/bash -c '
 set -e
 rm -rf /tmp/* /var/tmp/* /run/* /var/log/journal/* /var/cache/pacman/pkg/* \
-  /var/lib/plasmalogin /var/lib/systemd/random-seed \
+  /var/lib/plasmalogin /var/lib/sddm /var/lib/systemd/random-seed \
   /root/.cache /home/linux/.cache /home/linux/.config 2>/dev/null || true
 rm -f /etc/ssh/ssh_host_* /boot/* 2>/dev/null || true
 find /usr/local -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
@@ -89,9 +89,16 @@ ROOTFS_BYTES="$(stat -c%s "$ROOTFS_TMP")"
 ROOTFS_SHA="$(sha256sum "$ROOTFS_TMP" | awk '{print $1}')"
 
 echo "=== [5/7] Build initrd, kpart, and clean ext4 bootpart ==="
-# Keep boot/initrd firmware in sync with canonical firmware dir
-mkdir -p "$BOOT/initrd/lib/firmware"
+# Keep boot/initrd firmware and static busybox in sync with rootfs/firmware.
+mkdir -p "$BOOT/initrd/lib/firmware" "$BOOT/initrd/bin"
 cp -a --remove-destination "$FW/." "$BOOT/initrd/lib/firmware/"
+if [ -x "$R/usr/bin/busybox" ]; then
+  cp --remove-destination "$R/usr/bin/busybox" "$BOOT/initrd/bin/busybox"
+  chmod 0755 "$BOOT/initrd/bin/busybox"
+else
+  echo "ERROR: busybox missing from rootfs (add busybox to packages-explicit.txt)" >&2
+  exit 1
+fi
 INITRD_XZ="$TMP/navi-debug-initrd.img.xz"
 (cd "$BOOT/initrd" && find . -print0 | LC_ALL=C sort -z | \
   cpio --null -o --format=newc --owner=root:root --reproducible 2>/dev/null | \
@@ -99,6 +106,11 @@ INITRD_XZ="$TMP/navi-debug-initrd.img.xz"
 
 KSTAGE="$TMP/kstage"
 mkdir -p "$KSTAGE"
+# The vboot bootloader stub is a 4096-byte zero placeholder for this ARM64
+# depthcharge FIT image; generate it if missing (safe/redistributable).
+if [ ! -e "$BOOT/image-src/bootloader.bin" ]; then
+  truncate -s 4096 "$BOOT/image-src/bootloader.bin"
+fi
 cp "$BOOT/image-src/navi.its" "$BOOT/image-src/bootloader.bin" \
    "$BOOT/image-src/navi-arch.cmdline" "$KSTAGE/"
 cp "$BOOT/Image-wip95" "$KSTAGE/Image"

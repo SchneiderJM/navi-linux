@@ -63,6 +63,7 @@ diff -qr "$ROOT/firmware/lib/firmware" "$ROOT/boot/initrd/lib/firmware" >/tmp/na
 diff -qr "$ROOT/firmware/lib/firmware" "$R/usr/lib/firmware" >/tmp/navi-fw2.log 2>&1 && ok "rootfs firmware matches canonical" || { cat /tmp/navi-fw2.log; fail "rootfs firmware drift"; }
 
 echo "=== rootfs tree hygiene ==="
+cleanup_dev
 [ -e "$R/dev/null" ] && fail "transient /dev/null file baked into rootfs tree" || ok "no /dev placeholder files in rootfs tree"
 if [ -f "$R/usr/share/applications/kcm_navi_battery.desktop" ]; then
   ok "battery charge-limit KCM desktop entry"
@@ -79,6 +80,11 @@ if [ -x "$R/usr/lib/fprintd" ] && [ -f "$R/usr/lib/security/pam_fprintd.so" ] &&
 else
   fail "fingerprint stack incomplete (need fprintd, pam_fprintd, libfprint crfpmoc)"
 fi
+if [ -x "$R/usr/bin/sddm" ] && grep -q 'pam_fprintd.so' "$R/etc/pam.d/sddm" && grep -q 'pam_unix.so' "$R/etc/pam.d/sddm"; then
+  ok "SDDM display manager with password+fingerprint PAM"
+else
+  fail "SDDM display manager or PAM config missing"
+fi
 KCM_SO="$R/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so"
 if [ -f "$KCM_SO" ] && python3 - "$KCM_SO" <<'PYCHECK'
 import struct, sys
@@ -94,14 +100,17 @@ fi
 echo "=== rootfs chroot smoke ==="
 NAVI_ROOTFS="$R" "$DIR/run-chroot.sh" /bin/bash -c '
 set -e
-for u in navi-grow-rootfs.service navi-audio-init.service navi-battery-charge-limit.service NetworkManager.service sshd.service sshdgenkeys.service bluetooth.service plasmalogin.service; do
+for u in navi-grow-rootfs.service navi-audio-init.service navi-battery-charge-limit.service NetworkManager.service sshd.service sshdgenkeys.service bluetooth.service sddm.service; do
   systemctl is-enabled -q "$u"
 done
 if systemctl is-enabled -q systemd-networkd.service 2>/dev/null; then echo "systemd-networkd still enabled"; exit 1; fi
 [ "$(systemctl get-default)" = graphical.target ]
-[ -x /usr/bin/btrfs ] && [ -x /usr/local/bin/navi-grow-rootfs ]
+[ "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service ]
+[ -x /usr/bin/sddm ] && [ -x /usr/bin/sddm-greeter ] && [ -x /usr/bin/btrfs ] && [ -x /usr/local/bin/navi-grow-rootfs ]
 [ -x /usr/local/bin/navi-smoke ]
-[ -x /usr/bin/plasmalogin ] && [ -x /usr/bin/startplasma-wayland ] && [ -x /usr/bin/kwin_wayland ]
+[ -x /usr/bin/startplasma-wayland ] && [ -x /usr/bin/kwin_wayland ]
+test -f /etc/pam.d/sddm && grep -q 'pam_fprintd.so' /etc/pam.d/sddm && grep -q 'pam_unix.so' /etc/pam.d/sddm
+test -f /etc/sddm.conf.d/10-navi.conf
 test -f /etc/systemd/logind.conf.d/90-navi-suspend.conf
 for m in bluez.conf i2c-tools.conf ddcutil.conf; do
   [ -L "/etc/modules-load.d/$m" ] && [ "$(readlink "/etc/modules-load.d/$m")" = /dev/null ]

@@ -1036,6 +1036,7 @@ run-parts 5.25-1
 samba 2:4.25.4-1
 sane 1.4.0-4
 sbc 2.2-1
+sddm 0.21.0-7
 sdl2-compat 2.32.76-1
 sdl3 3.4.22-1
 sdl3_ttf 3.2.2-3
