@@ -11,8 +11,8 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
 **Latest Arch Linux ARM + KDE Plasma image `0d9f019d...`** (kernel build #60
-/ 31 commits, built 2026-12-30 UTC, preflight passed, **not yet flashed/live
-validated**; adds battery charge-limit KCM/CLI, `pkexec` auth, udev power-group
+/ 31 commits, built 2026-12-30 UTC, preflight passed, **live-validated
+2026-12-31**; adds battery charge-limit KCM/CLI, `pkexec` auth, udev power-group
 EC read; previous live-validated `91607fc7...` archived under
 `work/archive/navi-arch-91607fc7/`, validated 2026-12-29: 0 failed units; #31
 external cursor artifact gone; #30 boot/post-playback clean; Vulkan enumerate +
@@ -275,8 +275,11 @@ For the full per-feature laptop readiness checklist, see
   `ec_charge.py configure`/`status --json`, unit tests, read-only EC udev rule
   for group `power`, and `pkexec`-based Apply (no passwordless sudo). Built
   into image `0d9f019d...` (2026-12-30); offline validation passed (host/offscreen
-  KCM smoke test, aarch64 ELF, 7 helper tests, preflight); pending flash/live
-  validation on device.
+  KCM smoke test, aarch64 ELF, 7 helper tests, preflight) and live validation
+  passed 2026-12-31 (unprivileged status 78/82; polkit/pkexec enable/disable
+  Apply; config root:root 0644; service active; 0 failed units). `navi-smoke`
+  stale 160/60 audio guardrail fixed in source (approved 231/127) for next
+  rebuild.
 - [ ] **Internal UFS boot/rootfs:** move rootfs off USB to internal storage.
   Planning only (no writes done): read-only inventory and staged design in
   `UFS_MIGRATION_PLAN.md`; keep USB recovery and never touch firmware/SPI/GBB/

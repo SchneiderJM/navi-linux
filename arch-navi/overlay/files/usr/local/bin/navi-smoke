@@ -62,10 +62,10 @@ if [ -e /proc/asound/card0 ]; then
   spk=$(read_mixer_value 'Speaker Digital Volume')
   dac=$(read_mixer_value 'DAC1 Playback Volume')
   if [ -n "$spk" ]; then
-    if [ "$spk" -le 160 ]; then ok "Speaker Digital Volume=$spk (ceiling 160)"; else fail "Speaker Digital Volume=$spk exceeds 160"; fi
+    if [ "$spk" -le 231 ]; then ok "Speaker Digital Volume=$spk (approved ceiling 231)"; else fail "Speaker Digital Volume=$spk exceeds 231"; fi
   else warn "Speaker Digital Volume control not readable"; fi
   if [ -n "$dac" ]; then
-    if [ "$dac" -le 60 ]; then ok "DAC1 Playback Volume=$dac (ceiling 60)"; else fail "DAC1 Playback Volume=$dac exceeds 60"; fi
+    if [ "$dac" -le 127 ]; then ok "DAC1 Playback Volume=$dac (approved ceiling 127)"; else fail "DAC1 Playback Volume=$dac exceeds 127"; fi
   else warn "DAC1 Playback Volume control not readable"; fi
 else
   warn "sound card 0 not present"

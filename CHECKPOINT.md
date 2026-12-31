@@ -6,10 +6,15 @@ under `arch-navi/`.
 
 ## Current status
 
-- **Newly built image `0d9f019d...`** (built 2026-12-30 UTC, kernel build #60,
+- **Current image `0d9f019d...`** (built 2026-12-30 UTC, kernel build #60,
   31 commits + battery charge-limit KCM/CLI, udev `power`-group EC read, and
   `pkexec` authentication instead of passwordless sudo): offline preflight
-  passed; **not yet flashed/live-validated**. Previous live-validated
+  passed; **live-validated on device 2026-12-31** (0 failed units;
+  `/dev/cros_ec` `root:power 0640`; unprivileged `navi-battery-status --json`
+  EC/config 78/82; KCM plugin/desktop present, no MIT metadata; polkit agent +
+  `pkexec` successfully applied disable then enable 78/82; config root:root
+  0644; service active). `navi-smoke` stale 160/60 audio guardrail found and
+  fixed in source (approved ceilings 231/127) for next image rebuild. Previous live-validated
   `91607fc7...` is archived under `work/archive/navi-arch-91607fc7/`; the
   device is still running `91607fc7...`.
 - Device: live-validated image `91607fc7...` (kernel build #60, 31 commits: #28/#29/
@@ -67,7 +72,7 @@ under `arch-navi/`.
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
 - **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-30 UTC with kernel
-  #31; offline-verified, live validation pending next flash.** It bakes the
+  #31; offline-verified, live-validated 2026-12-31.** It bakes the
   DP audio overlay + DTB #30 + Vulkan packages + #31 lazy CMDQ allocation on
   top of #29, plus the battery charge-limit KDE KCM/CLI (`pkexec`
   authentication, `power`-group `/dev/cros_ec` read-only udev rule). Previous
@@ -196,7 +201,9 @@ under `arch-navi/`.
   no-backend startup log; UVC `/dev/videoN` numbering varies by probe order;
   `pam_lastlog2` SQLite lock; cosmetic `vblank wait timed out on crtc 0`
   warning when disabling internal eDP in clamshell/lid-close (functional, 0
-  SMMU faults, 0 failed units; 4 cycles observed); internal UFS rootfs/boot
+  SMMU faults, 0 failed units; 4 cycles observed); `navi-smoke` audio guardrail
+  in flashed `0d9f019d...` still checks old 160/60 ceilings (source fixed to
+  approved 231/127; pending next image rebuild); internal UFS rootfs/boot
   migration and update/rollback workflow are planned only
   (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`); fingerprint enrolment
   userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; combined

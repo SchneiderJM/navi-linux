@@ -21,7 +21,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
 > baked DP audio overlay + DTB #30 + Vulkan packages + battery KCM/CLI
 > (udev power read, pkexec auth; no passwordless sudo), preflight passed,
-> pending flash/live validation; previous live-validated `91607fc7...`
+> live-validated 2026-12-31; previous live-validated `91607fc7...`
 > (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
@@ -36,8 +36,8 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
 > packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` were validated
 > live on `91607fc7...` (2026-12-29) and remain baked into current
-> `0d9f019d...`. Battery KCM/CLI (pkexec/udev) built into current image; live
-> validation pending next flash.
+> `0d9f019d...`. Battery KCM/CLI (pkexec/udev) built into current image and
+> live-validated 2026-12-31 (unprivileged status + polkit/pkexec Apply).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor

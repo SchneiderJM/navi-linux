@@ -40,8 +40,10 @@ booting experiments:
   are under `arch-navi/kernel/`.
 - Current Arch Linux ARM + KDE Plasma image `0d9f019d...` (built 2026-12-30
   UTC; kernel build #60 + battery charge-limit KDE KCM/CLI with udev power-group
-  read and pkexec authentication): offline preflight passed; **not yet flashed
-  or live-validated**.
+  read and pkexec authentication): offline preflight passed and **live-validated
+  2026-12-31** (0 failed units; unprivileged EC status 78/82; polkit/pkexec
+  Apply enable/disable; no MIT metadata; service active). `navi-smoke` stale
+  160/60 audio guardrail fixed in source (approved 231/127) for next rebuild.
 - Last live-validated image `91607fc7...` (archived at
   `work/archive/navi-arch-91607fc7/`): 0 failed units; external
   hardware-cursor artifact fixed by #31; #30 pinctrl/post-playback clean;

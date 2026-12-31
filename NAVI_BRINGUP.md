@@ -56,7 +56,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   `CHECKPOINT.md` (manifests/logs retained).
 - **Arch Linux ARM + KDE Plasma image (latest built 2026-12-30 UTC, kernel
   build #60 Image / 31 commits incl. DTB #30 + #31; offline preflight passed;
-  NOT yet flashed/live-validated; bakes DP audio overlay + DTB #30 + Vulkan +
+  live-validated 2026-12-31; bakes DP audio overlay + DTB #30 + Vulkan +
   #31 lazy CMDQ + battery charge-limit KCM/CLI with pkexec/udev):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
   `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`

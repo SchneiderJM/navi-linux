@@ -78,8 +78,8 @@ appears.
   `CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP/ANX7625 audio UCM +
   WirePlumber `S24_32LE` overlay, Vulkan packages (`vulkan-panfrost`
   1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1), and battery
-  charge-limit KCM/CLI (udev pkexec); offline preflight passed, live
-  validation pending next flash (last live-validated `91607fc7...`);
+  charge-limit KCM/CLI (udev/pkexec); offline preflight passed and live
+  validation passed 2026-12-31 (previous live-validated `91607fc7...`);
   booted and validated live 2026-12-29. Validation: `e33431b0...` (kernel #58/29; display #29 +
   DP audio audible/unplug-replug/post-s2idle) archived in
   `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30; booted

@@ -11,7 +11,7 @@ read-only EC access; Apply via `pkexec` polkit auth, no passwordless sudo).
 It bakes the validated DP/ANX7625 audio UCM + WirePlumber `S24_32LE` rule, DTB
 #30, Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
 `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD `panfrost_icd.json`) on top of
-display #29. **Flash/live validation of `0d9f019d...` is pending.**
+display #29. **Live-validated on device 2026-12-31.**
 Last live-validated image `91607fc7...` (kernel build #60, same display/audio/
 Vulkan/display stack) booted cleanly and was validated live 2026-12-29: 0
 failed units; #31 external hardware cursor artifact gone (events `0x57`
@@ -157,7 +157,7 @@ not silently rely on `modprobe`.
     `ec_charge.py configure`/`status --json` CLI; status reads use the
     `power`-group `/dev/cros_ec` udev rule, Apply uses `pkexec` polkit auth so
     no passwordless sudo is needed; offline build/smoke tested, built into
-    current image, live validation pending next flash)
+    current image, live-validated 2026-12-31)
   - rootfs grow service, logind lid/suspend settings
     (`HandleLidSwitch=suspend`, docked ignore, 5 s holdoff), journald 100M cap
     + no-watchdog drop-in

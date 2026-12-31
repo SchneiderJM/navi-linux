@@ -158,7 +158,7 @@ Current display/audio/BT/Vulkan status (2026-12-30): current image
 bakes the validated DP/ANX7625 audio overlay (UCM HDMI + WirePlumber
 `S24_32LE`) + Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
 `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD rootfs); offline-verified,
-pending flash/live validation. Previous live-validated image `91607fc7...`
+live-validated 2026-12-31. Previous live-validated image `91607fc7...`
 (archived) had 0 failed units etc. Previous image `83ef5209...` booted 2026-12-29:
 0 failed units, #30 pinctrl boot warning absent, `vulkaninfo --summary` sees
 Mali-G925/PanVK; external monitor hardware-cursor bottom-band/right-stretch

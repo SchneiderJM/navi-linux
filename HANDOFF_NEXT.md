@@ -1,6 +1,6 @@
 # Navi handoff — next session
 
-Date: 2026-12-30. **Start here**, then follow the links below rather than
+Date: 2026-12-31. **Start here**, then follow the links below rather than
 duplicating detail.
 
 ## Read in this order
@@ -48,7 +48,7 @@ duplicating detail.
   `CHECKPOINT.md`). Built 2026-12-30 UTC from the validated overlay plus the
   battery charge-limit fixes (KDE KCM/CLI, `pkexec` auth, udev read-only EC
   access; MIT license removed; Debian reference frozen). **Preflight passed;
-  NOT yet flashed/live-validated.** Last live-validated image `91607fc7...`
+  live-validated 2026-12-31.** Last live-validated image `91607fc7...`
   (archived `work/archive/navi-arch-91607fc7/`) bakes DP/ANX7625 audio (UCM
   HDMI + WirePlumber `S24_32LE` rule) + Vulkan (`vulkan-panfrost` 1:26.3.3-1,
   `vulkan-mesa-implicit-layers` 1:26.3.3-1, `panfrost_icd.json`) + display #29
@@ -75,9 +75,10 @@ duplicating detail.
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme` (passwordless sudo still provisioned
   for dev, but battery KCM no longer relies on it); rootfs on USB. Device is
-  still running live-validated `91607fc7...` (kernel #60) booted to Plasma
-  Wayland/KWin with external monitor connected; #31 verified live (external
-  cursor artifact gone). Next flash should test `0d9f019d...`.
+  now running `0d9f019d...` (kernel #60) booted to Plasma Wayland/KWin with
+  external monitor connected; battery KCM/CLI live-validated 2026-12-31
+  (polkit/pkexec Apply, unprivileged status). `navi-smoke` stale 160/60 audio
+  guardrail fixed in source (231/127) for next rebuild.
   First #31 build `ac944bf2...` was flashed and black-screened (NULL
   `client->chan` in `cmdq_pkt_create()`); fixed in amended #31 and rebuilt as
   `91607fc7...`. Use monitor 3.5 mm audio jack for DP audio audible checks.
@@ -143,12 +144,13 @@ duplicating detail.
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
    s2idle power. **Battery KCM/CLI:** built into current `0d9f019d...` image
    (no passwordless sudo: status via `power`-group udev read, Apply via
-   `pkexec`; MIT metadata removed; Debian reference frozen); pending flash and
-   live validation on device. Test steps when flashing: `udevadm control
-   --reload`/reboot, `navi-battery-status --json` as user, `kcmshell6
-   kcm_navi_battery`/System Settings with polkit auth on Apply, verify config
-   `/etc/navi/battery-charge-limit.conf` + EC state; confirm no MIT string in
-   KCM metadata and desktop entry available.
+   `pkexec`; MIT metadata removed; Debian reference frozen). Live-validated
+   2026-12-31: `/dev/cros_ec` `root:power 0640`, unprivileged
+   `navi-battery-status --json` EC/config 78/82, polkit dialog + `pkexec`
+   successfully applied disable then enable 78/82, config root:root 0644,
+   service active, 0 failed units, no MIT metadata. Next rebuild should
+   include the `navi-smoke` audio guardrail fix (old 160/60 → approved
+   231/127).
 7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;

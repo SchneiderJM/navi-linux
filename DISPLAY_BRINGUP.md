@@ -4,7 +4,7 @@ Scope: current display chain, DT settings, display kernel commits, external DP
 policy, and validation. Historical failure trails are archived in
 `work/archive/docs-wip80/DISPLAY_BRINGUP.md`.
 
-## Current status (branch audio_bringup 31 commits; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with same display stack/DTB #30/#31, pending flash/live validation; last live-validated `91607fc7...` 2026-12-29)
+## Current status (branch audio_bringup 31 commits; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with same display stack/DTB #30/#31, live-validated 2026-12-31; last live-validated `91607fc7...` 2026-12-29)
 
 - **Internal eDP works:** `samsung,atna33xc20` panel on DVO0/eDP TX, enable
   GPIO216, `pp3300_edp_x` supply, DVO swing level 3; console/SSH/input work.

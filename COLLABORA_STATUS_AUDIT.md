@@ -10,7 +10,7 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with DTB #30 + #31 + battery KCM/CLI, pending flash/live validation; last live-validated `91607fc7...`; 2026-12-30)
+## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with DTB #30 + #31 + battery KCM/CLI, live-validated 2026-12-31; previous `91607fc7...` validated 2026-12-29; 2026-12-31)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **31 logical commits** on local
@@ -23,7 +23,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   (kernel build #60 + #31 lazy CMDQ slot fix + #28/#29/#30 + config-only
   `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP
   audio overlay + Vulkan packages + battery KCM/CLI with udev read/pkexec
-  auth, preflight passed; **flash/live validation pending**). Last
+  auth, preflight passed; **live-validated 2026-12-31**). Last
   live-validated image `91607fc7...` (2026-12-29, archived
   `work/archive/navi-arch-91607fc7/`) had 0 failed units, #31 cursor fix,
   #30 clean, Vulkan `vkcube` rc=0, 3/3 RTC s2idle cycles, clamshell 4 cycles.

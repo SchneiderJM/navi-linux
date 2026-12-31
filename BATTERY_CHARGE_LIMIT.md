@@ -6,9 +6,16 @@ refreshed base/wip95 image**, and **validated on fresh wip95 full flash**
 is enforced by the ChromeOS EC firmware; Linux only writes the threshold at
 boot. **User-facing KDE System Settings module + config CLI** were added to the
 canonical overlay source on 2026-12-29 and built into Arch image `0d9f019d...`
-on 2026-12-30 UTC (offline-verified; live KDE/EC validation pending next flash).
+on 2026-12-30 UTC (offline-verified; live KDE/EC validation passed 2026-12-31).
 The KCM status refresh reads EC state unprivileged via the `power`-group udev
 rule; Apply uses `pkexec` polkit auth, so no passwordless sudo is required.
+**Live validation passed 2026-12-31:** `/dev/cros_ec` is `root:power 0640`;
+`navi-battery-status --json` runs as user `linux` with no sudo (EC 78/82,
+config 78/82); KCM plugin/desktop installed with no MIT/license metadata;
+polkit agent prompted and `pkexec` successfully ran `configure --enabled 0`
+then `--enabled 1` (config root:root 0644, mtime updated, service active, 0
+failed units). `navi-smoke` had a stale audio guardrail (160/60); source fixed
+to approved ceilings 231/127 for the next image rebuild.
 
 ## TL;DR
 
@@ -228,7 +235,7 @@ power passthrough to peripherals is a separate feature.
 - Repo scripts: `work/rootfs-provision/files/usr/local/lib/navi-battery/ec_charge.py`,
   `work/media-tests/ec_charge_probe.py`, `work/media-tests/ec_charge_control.py`.
 
-## User-facing configurability (in Arch image; live validation pending)
+## User-facing configurability (in Arch image; live-validated 2026-12-31)
 
 The charge limit is now user-changeable without editing the config file or
 restarting the service:
@@ -244,7 +251,8 @@ restarting the service:
   read via udev rule); Apply uses `pkexec` polkit authentication — no
   passwordless sudo. Offline validation: host x86_64 build lists and passes
   `kcmshell6 --smoke-test`, aarch64 cross-build verified as ELF, built into the
-  new Arch image; live KDE/EC validation is pending the next flash.
+  Arch image; live KDE/EC validation passed 2026-12-31 (unprivileged status +
+  polkit/pkexec enable/disable Apply).
 - **CLI**: `pkexec ec_charge.py configure --enabled 1 --lower 78 --upper 82`
   (or `--enabled 0`; root/sudo also works) validates thresholds, atomically
   writes `/etc/navi/battery-charge-limit.conf` with 0644 root ownership, and
