@@ -43,9 +43,11 @@ commits; DP audio + DTB #30 + Vulkan) booted 2026-12-29 and exposed the
 external hardware-cursor artifact fixed by #31; `e33431b0...` live validation
 covered #29 hardware-cursor plug/unplug and DP audio; both plus
 `ac944bf2...`, `20d71ad5...`, `95227762...`, `9ca0e2fa...`, `cd3816a6...`,
-`c8381f47...` are archived under `work/archive/`. **Newly archived previous
-image:** `work/archive/navi-arch-91607fc7/`. Debian wip95 remains the
-known-good Debian fallback (reference frozen) in the parent `work/` tree.
+`c8381f47...` are archived under `work/archive/` (metadata-only after the
+2026-12-31 cleanup). Newer archived builds: `d0e54424...` (first SDDM image,
+live PAM fix verified), `e480f9e3...` (fingerprint/KDE), and `80fc2c43...`.
+Debian wip95 remains the known-good Debian fallback (reference frozen) in
+`work/navi-debian-wip95.img`.
 
 ## Artifacts (current build)
 
@@ -94,6 +96,11 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
   (kernel build #57, #28; audio/BT/Vulkan validation),
   `work/archive/navi-arch-cd3816a6/` (kernel build #56, #28),
   `work/archive/navi-arch-c8381f47/` (kernel #53).
+  **Cleanup 2026-12-31:** full image/rootfs/boot binaries in the older
+  `work/archive/navi-arch-*` directories were pruned; only their
+  `SHA256SUMS`/manifests and `PRUNED.txt` metadata remain. The flashable
+  current image lives in `arch-navi/arch-rootfs/navi-arch-kde.img`; the
+  validated Debian fallback remains `work/navi-debian-wip95.img`.
 
 ## Build / rebuild (self-contained, no parent `work/` dependency)
 

@@ -25,11 +25,14 @@ implemented now and what remains future work. No internal UFS changes here.
   checks layout, ChromeOS GPT attributes, labels and partition hashes.
 - **Preflight:** `preflight-arch.sh` verifies kernel/config/patch sync, image
   and partition hashes, btrfs/e2fsck/kpart vboot, firmware sync, rootfs chroot
-  services/config, and docs mirror/stale checks.
-- **Rollback today:** archived full images under `work/archive/navi-arch-*`
-  plus the known-good Debian wip95 fallback; reflash the archived image with
-  the same flash script (`EXPECTED_SHA256=<archive sha>` when the current
-  manifest differs). Keep `/tmp/navi_known_hosts` cleared after reflashes.
+  services/config, and docs layout/link/stale/hash checks.
+- **Rollback today:** current image `arch-navi/arch-rootfs/navi-arch-kde.img`
+  (rebuild/reflash) plus the known-good Debian fallback
+  `work/navi-debian-wip95.img`. Older `work/archive/navi-arch-*` directories
+  were pruned 2026-12-31 to metadata only (`SHA256SUMS`/manifest + `PRUNED.txt`)
+  and are not reflashable; reflash the current image or Debian fallback with
+  the same flash script (`EXPECTED_SHA256` when needed). Keep
+  `/tmp/navi_known_hosts` cleared after reflashes.
 
 ## Proposed kernel/boot A/B update (future)
 
@@ -71,7 +74,7 @@ while keeping a known-good slot for one-step rollback.
 
 | What | Rollback method |
 |---|---|
-| Full USB image | reflash archived image (`work/archive/navi-arch-*`) |
+| Full USB image | reflash current image (`arch-navi/arch-rootfs/navi-arch-kde.img`) or rebuild from tracked source; pruned old archives are metadata-only |
 | Full Debian fallback | `work/navi-debian-wip95.img` (known-good) |
 | New kernel slot on USB | restore saved slot payload + bootpart + GPT attrs, or re-enable old slot priority |
 | Future internal kernel | restore saved KERN-A/B payload and GPT attrs; boot USB recovery |

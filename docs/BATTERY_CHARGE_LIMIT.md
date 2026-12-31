@@ -17,8 +17,8 @@ rule; Apply uses `pkexec` polkit auth, so no passwordless sudo is required.
 config 78/82); KCM plugin/desktop installed with no MIT/license metadata;
 polkit agent prompted and `pkexec` successfully ran `configure --enabled 0`
 then `--enabled 1` (config root:root 0644, mtime updated, service active, 0
-failed units). `navi-smoke` had a stale audio guardrail (160/60); source fixed
-to approved ceilings 231/127 for the next image rebuild.
+failed units). `navi-smoke` audio guardrails are fixed to approved ceilings
+231/127 in current images.
 
 ## TL;DR
 
@@ -92,15 +92,13 @@ The Debian reference tree (`arch-navi/userspace/rootfs-provision-debian-referenc
 
 `apply-arch-overlay.sh` (Arch canonical) installs these files and enables the
 service. (The Debian reference provisioning is frozen at wip95; it has the
-older helper without these new UI/CLI changes.) The generic base was refreshed on 2026-12-26:
-`work/rootfs-snapshot-wip95.btrfs` (sha256 `c6534c9d...`) and
-`work/navi-debian-provisioned-base.img` (sha256 `e75ac1ab...`) now include the
-battery service (default 78/82), media test tools, rootfs VCP firmware, and
-desktop login stack, excluding per-unit VPD/audio state/user keyrings.
-`work/navi-debian-wip95.img` (sha256 `5a0ff51e...`, manifest
-`work/builds/wip95/`) is built from that base and **full-flash validated
-2026-12-26**; wip94 (previously refreshed base without desktop login) was
-superseded before flashing; wip93/snapshot-wip89 remain historical.
+older helper without these new UI/CLI changes.) The validated Debian fallback
+image `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`, manifest
+`work/builds/wip95/`) was built from the refreshed generic base and
+**full-flash validated 2026-12-26** (battery service default 78/82, media
+tools, VCP firmware, desktop login stack). The intermediate Debian base/snapshot
+files were pruned during the 2026-12-31 cleanup; wip94/wip93/snapshot-wip89
+are historical.
 
 ## Usage
 

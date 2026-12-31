@@ -59,9 +59,11 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > / external event 0x58). JPEG/H.264/H.265 media validated;
 > HEVC encode remains broken (`cores=0 dpb=0`, do not use), VCP suspend
 > status-register timeout fixed by #28 (included current #60). Camera UVC and
-> raw `/dev/cros_fp` fingerprint MCU work; fingerprint enrolment/verification,
-> EC RGB IIO and standard Linux charge-threshold sysfs are not implemented by
-> decision (battery sustainer works via userspace boot service 78/82). Navi is
+> `/dev/cros_fp` fingerprint MCU via userspace `fprintd` + local
+> `libfprint-crfpmoc` stack live-validated 2026-12-31 (KDE enrollment,
+> KScreenLocker, SDDM password/fingerprint login). EC RGB IIO and standard
+> Linux charge-threshold sysfs are not implemented by decision (battery
+> sustainer works via userspace boot service 78/82). Navi is
 > `s2idle`-only; production suspend/lid/RTC soak validated. Volume-safety
 > policy accepted as-is 2026-12-28 (no clamp service; raw ALSA/>100% residual
 > documented). ANX7625 DP audio validated 2026-12-28/29 with dock+monitor

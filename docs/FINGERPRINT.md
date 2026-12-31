@@ -137,8 +137,6 @@ The image uses **SDDM 0.21** instead of `plasmalogin`:
 - **Live-validated 2026-12-31 on device:** password login, fingerprint login
   (empty password + Enter then scan), KDE enrollment, and KScreenLocker
   unlock. Fingerprint-only login leaves KWallet locked (no password token).
-- KWallet cannot be unlocked by fingerprint alone; a fingerprint-only login
-  leaves the wallet locked until you enter your password.
 - `sddm.service` is enabled and `/etc/systemd/system/display-manager.service`
   points to it; `plasmalogin.service` is disabled.
 - This SDDM configuration is built into the image; live validation status is

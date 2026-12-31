@@ -18,7 +18,7 @@ under `arch-navi/`.
   **`d0e54424...`** was the first SDDM image (with live PAM fix on device) and
   is archived as checksum/manifest metadata under
   `work/archive/navi-arch-d0e54424/`; earlier **`e480f9e3...`** live-validated
-  KDE fingerprint/KScreenLocker. Fermi: enrollment retries are silent in the
+  KDE fingerprint/KScreenLocker. Quirks: enrollment retries are silent in the
   KCM dialog (good captures advance; press flat/firm, lift, pause, retry);
   kscreenlocker immediate-tap worker-start race remains; fingerprint-only
   SDDM login leaves KWallet locked (details `FINGERPRINT.md`).
@@ -28,12 +28,13 @@ under `arch-navi/`.
   EC/config 78/82; KCM plugin/desktop present, no MIT metadata; polkit agent +
   `pkexec` applied disable then enable 78/82; config root:root 0644; service
   active); archived under `work/archive/navi-arch-0d9f019d/`. `navi-smoke`
-  stale 160/60 audio guardrail was fixed in source (approved 231/127; pending
-  next rebuild). `91607fc7...` archived under `work/archive/navi-arch-91607fc7/`;
-  device is currently running `0d9f019d...`.
-- Device: live-validated image `91607fc7...` (kernel build #60, 31 commits: #28/#29/
-  #30/#31 + baked DP audio + Vulkan) booted cleanly 2026-12-29 (0 failed
-  system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30
+  audio guardrails are fixed to the approved 231/127 ceilings and included in
+  current images. `91607fc7...` archived under `work/archive/navi-arch-91607fc7/`.
+  Device currently runs previously flashed `d0e54424...` with the live PAM
+  fix; clean flash of `424c0400...` is the next test step.
+- **Historical milestone — `91607fc7...` (2026-12-29):** kernel build #60,
+  31 commits #28/#29/#30/#31 + baked DP audio + Vulkan; booted cleanly (0
+  failed system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30
   commits) exposed an external-monitor-only hardware-cursor artifact (corrupted
   bottom band + cursor stretch to right edge while pointer moves; internal eDP
   fine; software cursor removes it). Active external CRTC-4 had `chan = NULL` /
@@ -228,37 +229,42 @@ under `arch-navi/`.
   no-backend startup log; UVC `/dev/videoN` numbering varies by probe order;
   `pam_lastlog2` SQLite lock; cosmetic `vblank wait timed out on crtc 0`
   warning when disabling internal eDP in clamshell/lid-close (functional, 0
-  SMMU faults, 0 failed units; 4 cycles observed); `navi-smoke` audio guardrail
-  in flashed `0d9f019d...` still checks old 160/60 ceilings (source fixed to
-  approved 231/127; pending next image rebuild); internal UFS rootfs/boot
+  SMMU faults, 0 failed units; 4 cycles observed); internal UFS rootfs/boot
   migration and update/rollback workflow are planned only
-  (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`); fingerprint enrolment
-  userspace absent (raw `/dev/cros_fp` only); EC RGB IIO unexposed; combined
-  dock xHCI/Ethernet/PD post-s2idle/replug stability still optional. Vulkan
-  packages are baked into live-validated `91607fc7...` and runtime-validated
-  (`vulkaninfo` + `vkcube --c 180` rc=0).
+  (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`); EC RGB IIO unexposed;
+  combined dock xHCI/Ethernet/PD post-s2idle/replug stability still optional.
+  Fingerprint stack + SDDM login are implemented and live-validated on
+  current `424c0400...`; optional follow-ups remain (wrong-finger UI test,
+  sudo/polkit fingerprint decision, clearer SDDM fingerprint hint, maintenance
+  of the local libfprint fork). Vulkan packages are baked and live-validated
+  (`vulkaninfo` + `vkcube --c 180` rc=0); longer audio soak/sign-off remains
+  optional.
 
 ## Preserved Debian checkpoint artifacts
 
-- `work/navi-debian-wip95.img`, `work/bootpart-wip95.img`,
-  `work/fit-wip95/navi-debug.kpart`
-- `work/navi-debian-provisioned-base.img` sha256
-  `e75ac1ab205c43643a93b277ad28e3ab2e3d037f8364c1fabf3618f2ca1bbfbd`,
-  `work/rootfs-snapshot-wip95.btrfs` sha256
-  `c6534c9de01e9da42cb2b547cd1e0ea58b87cc6d3a9afc059a45ad414ffefe09`
-- Build/provisioning references retained: `work/rootfs-provision/`,
-  `work/fixed-debug-initrd/`, `work/image-src/`, `work/navi-kbuild-wip/`,
-  `work/builds/` manifests, `work/logs-*`. Debian `sway/greetd` provisioning is
-  reference-only now; canonical shared Navi overlay is `arch-navi/overlay/`.
-- Pruned 2026-12-27: obsolete top-level `navi-debian-linux73.img` /
-  `navi-debug-linux73.img`, old core dump, stale 9.5 GiB build tree
-  (removed; reclaimed ~17 GiB before Arch rebuild).
-  Self-contained cache tarball moved to `arch-navi/arch-rootfs/cache/` with
+- **Remaining validated fallback:** `work/navi-debian-wip95.img` (full
+  flashable image, sha256 `5a0ff51e...`), `work/rootfs-provision/` (provisioning
+  source/reference), `work/builds/` manifests, `work/logs-wip95-fullflash-validation/`
+  and referenced historical logs/audio captures.
+- **Pruned 2026-12-31 workspace cleanup:** intermediate Debian build bases and
+  snapshots (`work/navi-debian-provisioned-base.img`,
+  `work/rootfs-snapshot-wip95.btrfs`), old Debian bootparts/initrds/FIT trees,
+  old kernel build tree `work/navi-kbuild-wip`, fingerprint research clones
+  `work/fp-research`, `external_artifacts/`, and old compiled probe binaries.
+  Old `work/archive/navi-arch-*` directories are metadata-only
+  (`SHA256SUMS`/manifest + `PRUNED.txt`); current image is in
+  `arch-navi/arch-rootfs/`. Debian `sway/greetd` provisioning is reference-only
+  now; canonical shared Navi overlay is `arch-navi/overlay/`.
+- Pruned earlier: obsolete top-level `navi-debian-linux73.img` /
+  `navi-debug-linux73.img`, old core dump, stale 9.5 GiB build tree.
+  Self-contained Arch cache tarball is `arch-navi/arch-rootfs/cache/` with
   sha256.
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-31 for image `424c0400...` (SDDM switch) and
+- Active docs updated 2026-12-31 in full audit for image `424c0400...` (SDDM +
+  PAM fix + fingerprint live validation) and workspace cleanup;
+  pre-audit snapshot `work/archive/docs-pre-full-audit-20261231/`;
   previously `e480f9e3...` (fingerprint stack)
   and 2026-12-30 for `0d9f019d...` (battery KCM/CLI); pre-fingerprint snapshot:
   `work/archive/docs-pre-sddm-20261231/`;

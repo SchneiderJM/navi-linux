@@ -69,11 +69,12 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   previous full-flash-validated (VPD calibration/safe boot + speaker+DMIC
   audio; `work/logs-wip88-fullflash-test/`); wip84 earlier full-flash validated
   (Sway/Mesa base). wip89 PipeWire/WirePlumber + UCM + Sway volume keys
-  live-tested. Current Debian base `work/navi-debian-provisioned-base.img`
-  sha256 `e75ac1ab...`; snapshot `work/rootfs-snapshot-wip95.btrfs`
-  sha256 `c6534c9d...`; minimal ~3.3 MB initrd (+ TAS2563/VCP firmware).
-  **Arch Linux ARM + KDE image built/offline-verified and hardware-validated
-  2026-12-27**; previous live-validated image `91607fc7...` (kernel build #60 / 31 commits)
+  live-tested. Validated Debian fallback image `work/navi-debian-wip95.img`
+  (sha256 `5a0ff51e...`; manifests `work/builds/`); intermediate Debian
+  base/snapshot and old initrd/FIT/kbuild artifacts were pruned in the
+  2026-12-31 cleanup. Current Arch image `424c0400...` live-validated
+  2026-12-31 (SDDM password/fingerprint, KDE enrollment, KScreenLocker);
+  previous `91607fc7...` (kernel build #60 / 31 commits)
   validated live 2026-12-29 for #31 external hardware-cursor fix,
   HDMI/Vulkan/#30 checks, 3/3 RTC s2idle cycles and clamshell
   (`ARCH_KDE.md`; Plasma Wayland login +
@@ -151,8 +152,10 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP idle release fixes s2idle and
   cached query stops repeat timeouts. Open: HEVC hardware encode fails
   (`cores=0 dpb=0`; do not use), VCP suspend timeout fixed by #28 (included in
-  current image #59). Camera UVC capture works (wip92/93), fingerprint
-  MCU detected with raw `/dev/cros_fp` (no enrolment driver), EC ALS IIO works
+  current image #60 / `424c0400...`). Camera UVC capture works (wip92/93),
+  fingerprint MCU (`/dev/cros_fp`) works via userspace `fprintd` +
+  local `libfprint-crfpmoc` (KDE enrollment, KScreenLocker, SDDM login
+  live-validated 2026-12-31), EC ALS IIO works
   (RGB sensor needs backport), EC `EC_CMD_CHARGE_CONTROL` v3 sustainer
   verified (ChromeOS 80/80 persisted; SET 58/58 -> Discharging on AC, restore
   80/80 -> Charging) and **userspace boot service implemented/tested**
@@ -180,7 +183,9 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   driver stack and MT8196 DT nodes. Navi enablement + validation: commits
   #24–#26, logs `work/logs-wip90-media/notes.md`; HEVC encode open. Camera UVC,
   fingerprint MCU DT (#27) and EC light sensor validation are also in
-  `work/logs-wip90-media/` (fingerprint enrolment and EC RGB IIO remain open).
+  `work/logs-wip90-media/` (EC RGB IIO remains open; fingerprint enrolment/
+  verification is now implemented in userspace via fprintd +
+  libfprint-crfpmoc and live-validated 2026-12-31).
 - **Suspend note (not a Collabora row):** s2idle-only; production
   `systemctl suspend` works, lid-close/wake validated wip80; 30-min soak
   0.72 Wh / ~1.43 W average. See `SUSPEND_RESEARCH.md`.

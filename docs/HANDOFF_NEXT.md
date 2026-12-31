@@ -59,7 +59,7 @@ duplicating detail.
   `pam_fprintd` waits; fingerprint-only login leaves KWallet locked; enrollment
   retries are silent in KCM (good captures advance; retry flat/firm after a
   pause); kscreenlocker immediate-tap worker race remains. Next: flash
-  `424c0400...` (optional confirmation) and push local commits; remaining
+  clean test flash of `424c0400...` and push local commits; remaining
   optional follow-ups unchanged (wrong-finger UI test, sudo/polkit decision).
   Last fully live-validated image before this was `e480f9e3...` (KDE
   fingerprint/KScreenLocker); `0d9f019d...` (battery KCM/CLI, 2026-12-31)
@@ -73,7 +73,9 @@ duplicating detail.
   cosmetic crtc0 vblank timeout, 0 SMMU faults). Evidence/logs:
   `arch-navi/logs/display-artifact-20261229/` and
   `arch-navi/logs/autonomous-20261229/`.
-- **Previous images:** `0d9f019d...` (battery KCM/CLI; live-validated
+- **Previous images:** `d0e54424...` (first SDDM image with live PAM fix;
+  archived metadata under `work/archive/navi-arch-d0e54424/`),
+  `0d9f019d...` (battery KCM/CLI; live-validated
   2026-12-31) archived under `work/archive/navi-arch-0d9f019d/`;
   `91607fc7...` (kernel #60/31 commits; live-validated 2026-12-29) archived
   under `work/archive/navi-arch-91607fc7/`;
@@ -92,19 +94,23 @@ duplicating detail.
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme` (passwordless sudo still provisioned
   for dev, but battery KCM no longer relies on it); rootfs on USB. Device is
-  now running `0d9f019d...` (kernel #60) booted to Plasma Wayland/KWin with
-  external monitor connected; battery KCM/CLI live-validated 2026-12-31
-  (polkit/pkexec Apply, unprivileged status). `navi-smoke` stale 160/60 audio
-  guardrail fixed in source (231/127) for next rebuild.
-  First #31 build `ac944bf2...` was flashed and black-screened (NULL
-  `client->chan` in `cmdq_pkt_create()`); fixed in amended #31 and rebuilt as
-  `91607fc7...`. Use monitor 3.5 mm audio jack for DP audio audible checks.
+  currently running the previously flashed `d0e54424...` image with the live
+  `/etc/pam.d/sddm` PAM fix; clean test flash of `424c0400...` is pending.
+  SDDM password login, SDDM fingerprint login, KDE enrollment, and
+  KScreenLocker Meta+L unlock were live-validated 2026-12-31; battery KCM/CLI
+  was live-validated 2026-12-31 on `0d9f019d...` and carried forward.
+  `navi-smoke` audio guardrails are fixed to 231/127 in current images.
+  Earlier #31 build `ac944bf2...` black-screened (NULL `client->chan`) and was
+  fixed in amended #31. Use the monitor 3.5 mm audio jack for DP audible
+  checks.
 - **Debian fallback:** `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`),
   full-flash validated 2026-12-26.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-fingerprint snapshot
+- **Docs archive:** pre-full-audit snapshot
+  `work/archive/docs-pre-full-audit-20261231/`; pre-SDDM snapshot
+  `work/archive/docs-pre-sddm-20261231/`; pre-fingerprint snapshot
   `work/archive/docs-pre-fingerprint-20261231/`; pre-battery-KCM snapshot
   `work/archive/docs-pre-battery-kcm-20261229/`; pre-audit snapshot
   `work/archive/docs-pre-audit-20261229/`; pre-CMDQ-lazy snapshot
@@ -117,59 +123,33 @@ duplicating detail.
 
 ## Next steps (priority order)
 
-1. **DP/ANX7625 audio gate — DONE 2026-12-28/29:** validated live on
-   `e33431b0...` with dock+monitor: UCM `SectionDevice."HDMI"` (`PlaybackPCM
-   hw:${CardId},1`, `JackControl "HDMI Jack"`, DL2→I2SOUT3_CH1/2 csets) +
-   WirePlumber rule `60-navi-hdmi-format.conf` (`audio.format = "S24_32LE"`,
-   because ANX7625 rejects S32 width). `HDMI Jack`/sink on, quiet cue rc=0
-   (`width 24`, no ASoC errors), **audible on monitor 3.5 mm jack**, physical
-   unplug/replug re-enumerated sink/playback, RTC s2idle `success=2 fail=0`
-   with post-resume cue rc=0. Overlay changes are baked into current
-   `91607fc7...` image; booted and validated live 2026-12-29. Pinctrl `aud_gpio_i2s3_off` DT fix
-   (#30: `bias-pull-down = <MTK_PUPD_SET_R1R0_10>` with DT comment) is
-   compiled into `91607fc7...`; runtime confirmation (no `Invalid pull
-   argument`/`POST_PMD` warning) booted and validated live 2026-12-29. Logs
-   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-2. **Current image `91607fc7...` runtime checks:** #31 external hardware-cursor
-   fix **validated live 2026-12-29** (no bottom band/right-edge stretch; trace
-   shows internal `crtc-0` CMDQ event `0x57`, external `crtc-4` event `0x58`).
-   Autonomous checks 2026-12-29 (`arch-navi/logs/autonomous-20261229/`):
-   3/3 RTC s2idle cycles `success=3 fail=0`; HDMI cue rc=0 with no
-   pinctrl/ASoC warnings; `vulkaninfo` + `vkcube --c 180` rc=0; no SMMU
-   faults; clamshell 4 lid cycles (eDP disabled, DP active) clean except
-   known cosmetic `vblank wait timed out on crtc 0` on internal disable, 0
-   failed units. No audible monitor-jack confirmation in that run (monitor
-   has no built-in audio); earlier audible DP check remains baked overlay
-   evidence. Logs `arch-navi/logs/display-artifact-20261229/`.
-3. **Optional audio/BT re-validation + soak:** live-validated `91607fc7...` carries
-   the same audio/BT config but Bluetooth pairing resets on reflash;
-   re-pair/re-test if desired. 3/3 RTC s2idle cycles passed 2026-12-29; longer
-   speaker thermal soak and audio s2idle soak remain optional; final audio
-   sign-off after optional soak.
-4. **Internal UFS rootfs/boot migration** (largest structural item):
+1. **Clean test flash of `424c0400...`** (PAM fix baked in): flash via
+   `arch-navi/tools/flash-navi-arch-image.sh`, verify with
+   `verify-navi-arch-usb.sh`, reboot, and confirm SDDM password + fingerprint
+   login and KScreenLocker Meta+L unlock on the clean image (the same code was
+   validated live on the previous flashed image with the live PAM fix). After
+   validation, push local commit `f844b2b` (and confirm origin/main state).
+2. **Optional audio/BT re-validation + soak:** audio/BT config is carried in
+   current images; Bluetooth pairing resets on reflash, so re-pair/re-test if
+   desired. 3/3 RTC s2idle cycles passed 2026-12-29; longer speaker thermal
+   soak, audio s2idle soak, and final audio sign-off remain optional.
+3. **Internal UFS rootfs/boot migration** (largest structural item):
    read-only inventory + staged plan done (`UFS_MIGRATION_PLAN.md`); no UFS
    writes performed. Keep recovery USB; never modify firmware/SPI/GBB/VPD.
-5. **Update/rollback workflow:** kernel release/baseline/commit/diff metadata
-   is now parameterized (`arch-navi/kernel/kernel-{baseline,release}`,
+4. **Update/rollback workflow:** kernel metadata is parameterized
+   (`arch-navi/kernel/kernel-{baseline,release}`,
    `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up
    KernelA/B + bootpart update/rollback, verified against an image copy only
    (not live USB hardware). Design/back-up matrix in
    `UPDATE_ROLLBACK_PLAN.md`. Pacman handles userspace; watch UCM/firmware
    ownership.
-6. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
+5. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
-   s2idle power. **Battery KCM/CLI:** built into previous live-validated `0d9f019d...` image
-   (no passwordless sudo: status via `power`-group udev read, Apply via
-   `pkexec`; MIT metadata removed; Debian reference frozen). Live-validated
-   2026-12-31: `/dev/cros_ec` `root:power 0640`, unprivileged
-   `navi-battery-status --json` EC/config 78/82, polkit dialog + `pkexec`
-   successfully applied disable then enable 78/82, config root:root 0644,
-   service active, 0 failed units, no MIT metadata. Next rebuild should
-   include the `navi-smoke` audio guardrail fix (old 160/60 → approved
-   231/127).
-7. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
+   s2idle power, wrong-finger UI test, decision on sudo/polkit fingerprint
+   (currently not enabled), combined dock xHCI/Ethernet/PD stability.
+6. **When 7.4-based staging appears:** drop #04/#10/#11, rebase/recheck #08,
    recheck/drop #29 when upstream handles EXDMA layer runtime PM/shared
    LARBs, and recheck/drop #30 if upstream Rauru DT/pinctrl handles R1/R0 bias;
    regenerate patch series/manifests; keep 31 commits/config sync if still
@@ -197,10 +177,11 @@ duplicating detail.
   passwords); do not distribute. Use `NAVI_GENERIC=1`/`--generic` for
   sanitized rebuilds.
 - **Local-only assets are gitignored and absent from repo history:** firmware
-  blobs (`arch-navi/firmware/`, Debian reference `files/lib/firmware/`),
-  `arch-navi/boot/image-src/bootloader.bin`, and the compiled
-  `navi-input-actions` helper (plus `overlay/private/` keys/PSK). Restore/supply
-  them locally before builds; see `.env.example` and `arch-navi/README.md`.
+  blobs (`arch-navi/firmware/`, Debian reference `files/lib/firmware/`) and
+  the compiled `navi-input-actions` helper (plus `overlay/private/`
+  keys/PSK). `bootloader.bin` is generated (4 KiB zero stub) and initrd
+  `busybox` is copied from the bootstrapped rootfs; neither needs manual
+  supply. See `docs/ASSETS.md`, `.env.example`, and `arch-navi/README.md`.
   Preflight/build depend on these local files even though git status is clean.
 - **Public repo support policy:** this is an unofficial project; issues go to
   this repository only, never to Collabora/Google/Lenovo/MediaTek/upstream

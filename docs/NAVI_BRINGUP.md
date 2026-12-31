@@ -337,13 +337,26 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 ## Rootfs / initrd / userspace
 
-- **Arch phase:** use `arch-navi/overlay/` + `arch-navi/arch-rootfs/build-arch-image.sh`;
-  Debian provisioning below is retained as the wip95 fallback/reference.
+- **Workspace cleanup (2026-12-31):** Arch phase is active. Old
+  `work/archive/navi-arch-*` directories are metadata-only (checksums/manifests
+  + `PRUNED.txt`); current Arch image/rootfs live in `arch-navi/arch-rootfs/`.
+  The validated Debian fallback image `work/navi-debian-wip95.img`,
+  `work/rootfs-provision/`, `work/builds/`, and referenced logs remain.
+  Debian intermediate build inputs (`navi-debian-provisioned-base.img`,
+  `rootfs-snapshot-wip95.btrfs`, old bootparts/initrds/FIT trees,
+  `navi-kbuild-wip`) were pruned; the Debian workflow/commands below are
+  historical reference only.
+- **Arch phase:** use `arch-navi/overlay/` + `arch-navi/arch-rootfs/build-arch-image.sh`
+  (+ `render`/preflight tools); firmware is populated per `docs/ASSETS.md`,
+  `bootloader.bin` is generated and initrd static `busybox` is copied from the
+  rootfs at build time. Debian provisioning below is retained as the wip95
+  fallback/reference.
   Firmware blobs, `bootloader.bin`, compiled `navi-input-actions`, SSH
   keys, and WiFi profiles are **local-only/gitignored** and absent from repo
   history; supply them locally (see `.env.example`).
-- **Provisioned rootfs base (Debian reference):** `work/navi-debian-provisioned-base.img` from a
-  compact snapshot of the live rootfs. Provisioning source:
+- **Provisioned rootfs base (Debian reference; base image/snapshot pruned 2026-12-31; historical):**
+  formerly `work/navi-debian-provisioned-base.img` from a compact snapshot of
+  the live rootfs. Provisioning source:
   `work/rootfs-provision/provision-rootfs.sh` + `files/` (idempotent): SSH key,
   sudoers `NOPASSWD`, hostname `changeme`/machine-id, logind suspend drop-in,
   journald watchdog/100M cap, Mali arch13.8 firmware, **MT7925 WiFi/BT firmware
@@ -366,7 +379,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   swapfile/fstab entry (16G RAM; compact rootfs). The compact 3.9G image stays
   small: host `work/flash-navi-full-image.sh` grows partition 4 to the target
   disk end after flashing, and the first-boot service expands btrfs to fill it.
-  Current generic base snapshot `work/rootfs-snapshot-wip95.btrfs` excludes
+  Former generic base snapshot `work/rootfs-snapshot-wip95.btrfs` (pruned
+  2026-12-31; historical) excludes
   `/var/lib/navi-audio`, user WirePlumber/audio state and caches so each
   machine generates its own VPD calibration cache and fresh user audio state;
   `navi-audio-init.service` runs before `multi-user.target`, applies safe
@@ -375,7 +389,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   WirePlumber, pipewire-pulse start via global user-unit links; UCM applies
   fixed conservative hardware ceilings and PipeWire software volume defaults
   to 0.40.
-- **Initrd (`work/fixed-debug-initrd`):** ~3.3 MB compressed pure
+- **Initrd (`work/fixed-debug-initrd`, pruned 2026-12-31; design reference):**
+  ~3.3 MB compressed pure
   mount/switch_root initramfs (proc/sys/devtmpfs/devpts, wait `LABEL=rootpart`,
   mount btrfs rw, bind dev/proc/sys, switch_root). Boot-required firmware
   stays in initrd because built-in drivers probe before `/init`:
@@ -420,10 +435,16 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 ## Build / flash / device workflow
 
-- Build image: `work/build-navi-image.sh <name> [--base ...] [--bootpart-base ...] [--initrd-src ...] [--image-src ...] [--skip-kernel]`.
+- **Arch workflow (current):** `arch-navi/arch-rootfs/build-arch-image.sh`,
+  `arch-navi/tools/build-kernel.sh`, `fetch-arch-rootfs.sh`,
+  `fetch-firmware.sh`, `preflight-arch.sh`, `flash-navi-arch-image.sh`,
+  `verify-navi-arch-usb.sh`; see `docs/BUILDING.md` and `docs/ARCH_KDE.md`.
+- Historical Debian workflow (inputs pruned 2026-12-31):
+  `work/build-navi-image.sh <name> [--base ...] [--bootpart-base ...] [--initrd-src ...] [--image-src ...] [--skip-kernel]`.
   Defaults: base `work/navi-debian-provisioned-base.img`, bootpart
   `work/bootpart-display17.img`, initrd `work/fixed-debug-initrd`, image-src
-  `work/image-src`. After writing/verifying a full image,
+  `work/image-src` (these Debian inputs were pruned 2026-12-31; historical
+  reference only). After writing/verifying a full image,
   `work/flash-navi-full-image.sh` (default image `work/navi-debian-wip95.img`)
   moves the backup GPT and grows partition 4 to the end of the USB device;
   `work/verify-navi-usb.sh` checks wip95 partition hashes.
@@ -434,10 +455,12 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   `NAVI_BASE_REF` (default `f767ef494187...`), including committed branch work.
   `SOURCE_DATE_EPOCH=0`, `TZ=UTC`. (wip80 manifest was built before the 21
   logical commits; its diff sha matches `navi-wip80` tree exactly.)
-- Kernel build directly:
-  `make -C linux-mtk-wip O="$PWD/work/navi-kbuild-wip" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image dtbs`
-  (run from the project root; `O` must be absolute because `-C` changes
-  directory; link with `-j4`, as `-j12` can OOM).
+- Kernel build directly: use `arch-navi/tools/build-kernel.sh` (clones/applies
+  patch series, builds with O=`arch-navi/kernel/build-wip`, copies artifacts);
+  equivalent manual make:
+  `make -C linux-mtk-wip O="$PWD/arch-navi/kernel/build-wip" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image dtbs`
+  (from project root; `O` must be absolute because `-C` changes directory;
+  link with `-j4`, as `-j12` can OOM). Old `work/navi-kbuild-wip` was pruned.
 - Images are kept in `work/` only; never copy to Downloads. Use
   `cp --reflink=never` for working copies. Verify image with `sha256sum`,
   `sgdisk -v`, and `futility vbutil_kernel --verify`.
@@ -463,9 +486,12 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
 
 ## Repositories / paths / doc map
 
-- Kernel tree: `linux-mtk-wip` (active branch `audio_bringup`; baseline
-  `wip-mtk-staging` at `f767ef494187`; `navi-wip80` at `4979ca11438f` with the
-  first 21 commits); build dir `work/navi-kbuild-wip`.
+- Kernel tree: `linux-mtk-wip` (worktree of `linux-mtk`; active branch
+  `audio_bringup`; baseline `wip-mtk-staging` at `f767ef494187`; `navi-wip80`
+  at `4979ca11438f` with the first 21 commits); standalone build clone
+  `arch-navi/kernel/linux-mtk-wip/`; old build dir `work/navi-kbuild-wip`
+  pruned. Current source/build tools: `arch-navi/tools/check-kernel.sh`,
+  `build-kernel.sh`.
 - Historical display17 tree: `linux-mtk` branch `navi-dt-bringup`
   (`fc32e1fd188e`), diff `work/display17-bringup-kernel.patch`; its working
   tree currently has uncommitted historical modifications and is not used
@@ -500,9 +526,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   `work/builds/wip86/`, `work/builds/wip87/`, `work/builds/wip88/`,
   `work/builds/wip89/`, `work/builds/wip90/`, `work/builds/wip91/`,
   `work/builds/wip92/`, `work/builds/wip93/`, `work/builds/wip95/`
-  (manifest/full diff/config/initrd), `work/rootfs-snapshot-wip95.btrfs`,
-  `work/rootfs-provision/`, `work/fixed-debug-initrd/`,
-  `work/image-src/`, `work/logs-wip80-lid-test/`,
+  (manifest/full diff/config/initrd), `work/rootfs-provision/` (reference),
+  `work/logs-wip80-lid-test/`,
   `work/logs-wip80-fullflash-test/`, `work/logs-wip80-fw-sync/`,
   `work/logs-wip82-grow-rootfs/`, `work/logs-wip82-headless-gpu/`,
   `work/logs-wip82-sway-test/`, `work/logs-wip83-fullflash-test/`,

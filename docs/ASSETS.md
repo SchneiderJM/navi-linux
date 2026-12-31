@@ -95,8 +95,11 @@ Examples are tracked for reference:
 
 ## 5. Other local-only state
 
-- `work/` and `external_artifacts/` are ignored development logs/archives; not
-  needed to build.
+- `work/` is local-only ignored development logs/archives; not needed to
+  build. After the 2026-12-31 cleanup, old `work/archive/navi-arch-*` dirs are
+  metadata-only (`SHA256SUMS`/manifest + `PRUNED.txt`), and the validated
+  Debian fallback `work/navi-debian-wip95.img` is retained while Debian
+  intermediate bases/snapshots and old build/FIT/initrd trees were pruned.
 - `arch-navi/arch-rootfs/rootfs/`, `arch-navi/arch-rootfs/cache/`,
   `arch-navi/boot/Image-*`, generated `*.kpart`, `*.dtb`, `*.img`, and
   rootfs tree/cache and built images are ignored/generated.

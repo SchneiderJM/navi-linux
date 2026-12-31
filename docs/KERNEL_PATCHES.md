@@ -148,9 +148,9 @@ Breakdown by category:
 Related non-kernel cleanup in wip78–wip91:
 - Disabled `CONFIG_OPTEE`/`CONFIG_OPTEE_INSECURE_LOAD_IMAGE` and `CONFIG_I2C_GPIO`;
   removed `optee/tee.bin`.
-- Replaced debug initrd with minimal mount/switch_root initramfs (~3.3 MB after VCP firmware; was ~2.9 MB); all
-  provisioning moved to rootfs base `work/navi-debian-provisioned-base.img`
-  via `work/rootfs-provision/`.
+- Replaced debug initrd with minimal mount/switch_root initramfs (~3.3 MB after VCP firmware; was ~2.9 MB); Debian
+  reference provisioning was captured in a base image (pruned 2026-12-31) with
+  source retained in `work/rootfs-provision/`.
 - Removed `systemd.mask=suspend.target`; logind lid/suspend policy installed;
   journal capped 100M.
 - Removed Elan trackpad `wakeup-source` (lid-closed touch reports were aborting
@@ -341,7 +341,8 @@ Related non-kernel cleanup in wip78–wip91:
   register-offset fix (#28) drops once upstream corrects the offsets. Fingerprint
   DT (#27) is SKU5-only enablement; drop if upstream SKU5 DT enables it or if
   the unsupported sensor should not be advertised. No kernel C patch has been
-  added for fingerprint enrolment or EC RGB IIO; both are left raw-only/unexposed
+  added for fingerprint (now handled in userspace via fprintd + local
+  libfprint-crfpmoc, not a kernel C driver) or EC RGB IIO (left raw-only/unexposed)
   for now (future optional backports documented in `REMAINING_WORK.md`). Keep
   blocking open issue: HEVC encode does not work with this `vcp.img` firmware
   (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). VCP suspend timeout

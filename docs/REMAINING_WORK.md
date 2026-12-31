@@ -46,9 +46,13 @@ overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
 `work/archive/navi-arch-95227762/`; `9ca0e2fa...` (kernel build #57/#28;
 audio/BT/Vulkan validation) archived under `work/archive/navi-arch-9ca0e2fa/`;
 older `cd3816a6...` archived under `work/archive/navi-arch-cd3816a6/`;
-`c8381f47...` (kernel #53) under `work/archive/navi-arch-c8381f47/`. Debian
-wip95 remains full-flash-validated fallback in `work/`. Details:
-`ARCH_KDE.md`.
+`c8381f47...` (kernel #53) under `work/archive/navi-arch-c8381f47/`.
+**Cleanup 2026-12-31:** full binaries in those archive dirs were pruned; only
+`SHA256SUMS`/manifest + `PRUNED.txt` metadata remain. Debian intermediate
+bases/snapshots/bootparts/initrds/FIT/kbuild trees, `fp-research`, and
+`external_artifacts/` were pruned; validated Debian fallback
+`work/navi-debian-wip95.img`, `work/rootfs-provision/`, `work/builds/`, and
+referenced logs/audio captures remain. Details: `ARCH_KDE.md`.
 Hashes and artifacts:
 see `NAVI_BRINGUP.md`,
 `work/builds/wip84/`, `work/builds/wip87/`, `work/builds/wip88/`,
@@ -264,9 +268,8 @@ For the full per-feature laptop readiness checklist, see
   (2026-12-26):** EC supports `EC_CMD_CHARGE_CONTROL` v2+v3 (`0x0096`, mask
   `0x0c`), features `CHARGER(16)/BATTERY(17)/SMART_BATTERY(18)` set; ChromeOS
   sustainer persisted as `lower=80 upper=80` across AP full flash/reboots.
-  Base snapshot/base/wip95 image include it (refreshed 2026-12-26;
-  `work/rootfs-snapshot-wip95.btrfs`, base `e75ac1ab...`, wip95 full-flash
-  validated 2026-12-26; wip94 superseded before flashing).
+  Debian wip95 image includes it (`work/navi-debian-wip95.img`, full-flash
+  validated 2026-12-26; intermediate base/snapshot pruned 2026-12-31).
   `work/rootfs-provision/` adds `/usr/local/lib/navi-battery/ec_charge.py`,
   `/etc/navi/battery-charge-limit.conf` (default 78/82 hysteresis, `ENABLED=1`),
   `/usr/local/bin/navi-battery-status`, and
@@ -599,11 +602,11 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   powers down in suspend). Details `work/logs-wip80-lid-test/`.
 - [x] **Production `systemctl suspend`** unmasked; logind policy installed;
   RTC/keyboard/PMIC wake validated; 30-min soak clean.
-- [x] **Rootfs provisioning snapshot + minimal initrd:** provisioned base
-  snapshot, idempotent provisioning script/payload
-  (`work/rootfs-provision/`, `work/navi-debian-provisioned-base.img`), ~3.3 MB
-  minimal initrd; future rootfs changes must go through the script or a new
-  `--base` snapshot, not live SSH edits.
+- [x] **Rootfs provisioning snapshot + minimal initrd:** idempotent Debian
+  provisioning script/payload `work/rootfs-provision/` and minimal initrd
+  design retained in docs; intermediate Debian base/snapshot/initrd artifacts
+  were pruned in the 2026-12-31 cleanup (Debian reference frozen; Arch overlay
+  is canonical for new work).
 - [x] **Cleanup:** OP-TEE/tee.bin experiment removed; `CONFIG_I2C_GPIO`
   disabled; debug initrd/helpers/logs removed; temporary PSCI/cpuidle/SCMI/
   CM_MGR diagnostics and wip52 idle-state DTS override removed.
