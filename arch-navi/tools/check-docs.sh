@@ -1,78 +1,105 @@
 #!/bin/bash
-# Keep canonical top-level docs mirrored in arch-navi/docs and check for stale
-# status terms/artifact references. Usage: check-docs.sh [--sync]
+# Validate documentation layout, links, stale terms, and current artifact refs.
+# Usage: check-docs.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PROJECT="$(cd "$ROOT/.." && pwd)"
-SYNC=0
-[ "${1:-}" = "--sync" ] && SYNC=1
 DOCS=(
-  README.md SUPPORT.md
-  CHECKPOINT.md NAVI_BRINGUP.md HANDOFF_NEXT.md REMAINING_WORK.md
-  KERNEL_PATCHES.md BATTERY_CHARGE_LIMIT.md DISPLAY_BRINGUP.md
-  SUSPEND_RESEARCH.md COLLABORA_STATUS_AUDIT.md collabora_status.md
+  ARCH_KDE.md BATTERY_CHARGE_LIMIT.md CHECKPOINT.md
+  COLLABORA_STATUS_AUDIT.md collabora_status.md
   daily_driver_readiness.md daily_driver_readiness.html
-  DOCUMENT_AUDIT_INSTRUCTIONS.md UFS_MIGRATION_PLAN.md
-  UPDATE_ROLLBACK_PLAN.md
+  DISPLAY_BRINGUP.md DOCUMENT_AUDIT_INSTRUCTIONS.md FINGERPRINT.md
+  HANDOFF_NEXT.md KERNEL_PATCHES.md NAVI_BRINGUP.md REMAINING_WORK.md
+  SUSPEND_RESEARCH.md UFS_MIGRATION_PLAN.md UPDATE_ROLLBACK_PLAN.md
 )
-mkdir -p "$ROOT/docs"
-if [ "$SYNC" = "1" ]; then
-  for f in "${DOCS[@]}"; do cp -a "$PROJECT/$f" "$ROOT/docs/$f"; done
-  cp -a "$ROOT/ARCH_KDE.md" "$ROOT/docs/ARCH_KDE.md"
-  echo "Synced top-level docs -> $ROOT/docs"
-  exit 0
-fi
 FAIL=0
 for f in "${DOCS[@]}"; do
-  if [ ! -f "$PROJECT/$f" ]; then echo "FAIL missing canonical doc: $f"; FAIL=1; continue; fi
-  if [ ! -f "$ROOT/docs/$f" ]; then echo "FAIL missing mirror doc: arch-navi/docs/$f"; FAIL=1; continue; fi
-  if ! cmp -s "$PROJECT/$f" "$ROOT/docs/$f"; then echo "FAIL mirror differs: $f (run check-docs.sh --sync)"; FAIL=1; fi
+  [ -f "$PROJECT/docs/$f" ] || { echo "FAIL missing doc: docs/$f"; FAIL=1; }
 done
-if ! cmp -s "$ROOT/ARCH_KDE.md" "$ROOT/docs/ARCH_KDE.md"; then echo "FAIL arch-navi/docs/ARCH_KDE.md differs from arch-navi/ARCH_KDE.md"; FAIL=1; fi
+for f in README.md SUPPORT.md CONTRIBUTING.md; do
+  [ -f "$PROJECT/$f" ] || { echo "FAIL missing root doc: $f"; FAIL=1; }
+done
 
 # Stale-status terms that must not reappear in active docs
 STALE=(
   'wip80–wip93' 'wip80-wip93' 'wip93 remains latest' 'defaults to wip93'
   'verifies wip93' 'wip95 full-flash validation pending'
-  'wip95 full-flash validation pending' 'full-flash validation pending'
+  'full-flash validation pending'
   'no full desktop session yet' 'full desktop is not implemented'
   'images wip80–wip93' '81c353c2'
   'work/navi-debian-wip84.img' 'work/navi-debian-wip88.img'
   'work/navi-debian-wip93.img' 'work/navi-debian-wip80.img'
   'hardware boot pending' 'NOT YET HARDWARE-BOOTED' 'not yet hardware-booted'
   '97 Navi-required' '97 symbols' '~1,083' '1,083 `=m`'
+  'arch-navi/docs'
 )
 for term in "${STALE[@]}"; do
-  if grep -nF -- "$term" "$PROJECT"/*.md >/tmp/navi-doc-stale-hit 2>/dev/null; then
+  if grep -nF -- "$term" "$PROJECT"/docs/*.md "$PROJECT/README.md" "$PROJECT/SUPPORT.md" >/tmp/navi-doc-stale-hit 2>/dev/null; then
     echo "FAIL stale term '$term':"; cat /tmp/navi-doc-stale-hit; FAIL=1
   fi
 done
 
-# Key current artifact references
+# Tracked source inputs referenced by docs must exist in a clean checkout.
 for p in \
-  work/navi-debian-wip95.img work/navi-debian-provisioned-base.img \
-  work/rootfs-snapshot-wip95.btrfs work/builds/wip95/manifest.txt \
-  work/logs-wip95-fullflash-validation/notes.md \
-  arch-navi/arch-rootfs/navi-arch-kde.img \
+  README.md SUPPORT.md CONTRIBUTING.md .env.example \
+  docs/BUILDING.md docs/ASSETS.md docs/CHECKPOINT.md docs/FINGERPRINT.md \
+  docs/KERNEL_PATCHES.md docs/ARCH_KDE.md \
+  arch-navi/arch-rootfs/build-arch-image.sh \
+  arch-navi/arch-rootfs/bootstrap-arch-rootfs.sh \
+  arch-navi/arch-rootfs/apply-arch-overlay.sh \
   arch-navi/arch-rootfs/navi-arch-manifest.env \
   arch-navi/tools/preflight-arch.sh arch-navi/tools/check-navi-config.sh \
-  arch-navi/kernel/UPSTREAM_STATUS.md arch-navi/overlay/README.md \
-  arch-navi/kernel/kernel-baseline arch-navi/kernel/kernel-release \
-  arch-navi/tools/refresh-kernel-metadata.sh \
-  arch-navi/tools/update-usb-kernel.sh \
-  UFS_MIGRATION_PLAN.md UPDATE_ROLLBACK_PLAN.md; do
+  arch-navi/tools/check-kernel.sh arch-navi/tools/check-docs.sh \
+  arch-navi/tools/render-daily-driver-readiness.py \
+  arch-navi/tools/build-kernel.sh arch-navi/tools/fetch-arch-rootfs.sh \
+  arch-navi/tools/fetch-firmware.sh arch-navi/tools/check-build-inputs.sh \
+  arch-navi/tools/check-public-repo.sh CONTRIBUTING.md \
+  arch-navi/packages/libfprint-crfpmoc/build-in-rootfs.sh \
+  arch-navi/kernel/UPSTREAM_STATUS.md arch-navi/kernel/kernel-baseline \
+  arch-navi/kernel/kernel-release arch-navi/kernel/kernel.config-wip95 \
+  arch-navi/overlay/README.md arch-navi/overlay/files/etc/pam.d/sddm \
+  arch-navi/overlay/files/etc/sddm.conf.d/10-navi.conf \
+  arch-navi/firmware/README.md arch-navi/boot/initrd/README.md \
+  arch-navi/boot/image-src/README.md; do
   [ -e "$PROJECT/$p" ] || { echo "FAIL referenced current path missing: $p"; FAIL=1; }
 done
-# Manifest hash mentioned in ARCH_KDE/CHECKPOINT should match current image
-if [ -f "$ROOT/arch-rootfs/navi-arch-manifest.env" ]; then
+
+# Check relative Markdown links in public docs resolve.
+python3 - "$PROJECT" <<'PYCHK' || FAIL=1
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+files = [root/"README.md", root/"SUPPORT.md", root/"CONTRIBUTING.md"]
+files += sorted((root/"docs").glob("*.md"))
+files += [root/"arch-navi"/"README.md", root/"arch-navi"/"overlay"/"README.md"]
+link_re = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
+bad = 0
+for f in files:
+    if not f.exists():
+        continue
+    for m in link_re.finditer(f.read_text()):
+        target = m.group(1).strip().split('#',1)[0].strip()
+        if not target or '://' in target or target.startswith(('mailto:', '#')):
+            continue
+        if target.startswith('<') and target.endswith('>'):
+            target = target[1:-1]
+        resolved = (f.parent / target).resolve()
+        if not resolved.exists():
+            print(f"FAIL broken link in {f.relative_to(root)}: {m.group(1)}")
+            bad = 1
+sys.exit(bad)
+PYCHK
+
+# If local build artifacts exist, verify manifest/current hashes mentioned in docs.
+if [ -f "$ROOT/arch-rootfs/navi-arch-manifest.env" ] && [ -f "$ROOT/arch-rootfs/navi-arch-kde.img" ]; then
   # shellcheck disable=SC1091
   . "$ROOT/arch-rootfs/navi-arch-manifest.env"
   actual="$(sha256sum "$ROOT/arch-rootfs/navi-arch-kde.img" | awk '{print $1}')"
   [ "$actual" = "$IMAGE_SHA256" ] || { echo "FAIL manifest IMAGE_SHA256 mismatch (actual $actual)"; FAIL=1; }
-  grep -qF "$actual" "$ROOT/ARCH_KDE.md" || { echo "FAIL ARCH_KDE.md missing current image sha256"; FAIL=1; }
-  grep -qF "$actual" "$PROJECT/CHECKPOINT.md" || { echo "FAIL CHECKPOINT.md missing current image sha256"; FAIL=1; }
-  grep -qF "$actual" "$PROJECT/HANDOFF_NEXT.md" || { echo "FAIL HANDOFF_NEXT.md missing current image sha256"; FAIL=1; }
-  grep -qF "$actual" "$PROJECT/NAVI_BRINGUP.md" || { echo "FAIL NAVI_BRINGUP.md missing current image sha256"; FAIL=1; }
+  for f in docs/ARCH_KDE.md docs/CHECKPOINT.md docs/HANDOFF_NEXT.md docs/NAVI_BRINGUP.md; do
+    grep -qF "$actual" "$PROJECT/$f" || { echo "FAIL $f missing current image sha256"; FAIL=1; }
+  done
 fi
-if [ "$FAIL" -eq 0 ]; then echo "OK: docs mirror synced, no stale terms, current artifact refs/hashes valid."; else exit 1; fi
+
+if [ "$FAIL" -eq 0 ]; then echo "OK: docs layout, links, stale terms, and current artifact refs valid."; else exit 1; fi

@@ -8,7 +8,7 @@ MediaTek, Collabora, or upstream Linux kernel maintainers.
 
 Please open an issue in this repository for problems with:
 
-- scripts, image build/flash/preflight tooling, or documentation here
+- build scripts, image/flash/preflight tooling, or documentation here
 - local kernel patches in this repository's patch series
 - Arch/KDE or Debian bring-up configuration from this repository
 
@@ -21,9 +21,12 @@ their issue tracker.
 
 ## Before filing an issue
 
+- Check [docs/BUILDING.md](docs/BUILDING.md), [docs/ASSETS.md](docs/ASSETS.md),
+  and [docs/FINGERPRINT.md](docs/FINGERPRINT.md) for known setup steps and
+  limitations.
 - State the image/kernel build, hardware (Navi SKU5), and exact command used.
 - Attach relevant logs (`dmesg`, `journalctl -b`, script output), not secrets.
-- Remove WiFi keys, serial numbers, VPD contents, and personal identifiers.
-- Remember: experimental hardware bring-up, no warranty; never modify
-  firmware/SPI, GBB flags, VPD, or ChromeOS recovery partitions. Keep a recovery
-  USB. See `README.md` and `CHECKPOINT.md` before flashing.
+- Remove WiFi keys, serial numbers, VPD contents, firmware blobs, and personal
+  identifiers.
+- See [README.md](README.md) and [docs/CHECKPOINT.md](docs/CHECKPOINT.md)
+  before flashing.

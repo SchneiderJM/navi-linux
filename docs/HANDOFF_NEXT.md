@@ -5,7 +5,7 @@ duplicating detail.
 
 ## Read in this order
 
-1. `README.md` + `SUPPORT.md` — public repo scope/disclaimer (unofficial;
+1. `../README.md` + `../SUPPORT.md` — public repo scope/disclaimer (unofficial;
    do not contact Collabora/upstream maintainers about this repo) and
    issue-reporting policy.
 2. `NAVI_BRINGUP.md` — current status, hardware scope, build/flash/device
@@ -13,19 +13,19 @@ duplicating detail.
 3. `CHECKPOINT.md` — current image/kernel artifact hashes and inventory.
 4. `REMAINING_WORK.md` — open priorities and audio production-release gates.
 5. `DISPLAY_BRINGUP.md` — display chain and #29/#30/#31 display fixes.
-6. `arch-navi/ARCH_KDE.md` — Arch image build/flash and validation details.
+6. `ARCH_KDE.md` — Arch image build/flash and validation details.
 7. `KERNEL_PATCHES.md` + `arch-navi/kernel/UPSTREAM_STATUS.md` — patch
    inventory, unwind rules, upstream checks.
 8. `UFS_MIGRATION_PLAN.md` + `UPDATE_ROLLBACK_PLAN.md` — storage/update plans.
 9. `daily_driver_readiness.md` — per-feature laptop readiness matrix.
 
-## Current state (2026-12-29)
+## Current state (2026-12-31)
 
 - **Public repo:** top-level `main` tracks the GitHub `origin`. History was
   rewritten/sanitized on 2026-12-29 to remove the stray public SSH key,
   firmware/bootloader/compiled-binary blobs, personal paths, WiFi SSID filename,
   and local IP. Local-only payloads remain in gitignored paths and `.env.example`
-  documents overrides; do not re-add them. Keep `README.md`/`SUPPORT.md`
+  documents overrides; do not re-add them. Keep `../README.md`/`../SUPPORT.md`
   disclaimers intact. Commit author identity and unit GPT UUIDs in
   `UFS_MIGRATION_PLAN.md` remain visible unless the user requests another
   history rewrite.
@@ -43,12 +43,22 @@ duplicating detail.
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
+  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
   (kernel build #60 Image / 31 commits; other artifact hashes in
-  `CHECKPOINT.md`). Built 2026-12-30 UTC from the validated overlay plus the
-  battery charge-limit fixes (KDE KCM/CLI, `pkexec` auth, udev read-only EC
-  access; MIT license removed; Debian reference frozen). **Preflight passed;
-  live-validated 2026-12-31.** Last live-validated image `91607fc7...`
+  `CHECKPOINT.md`). Built 2026-12-31 17:13 UTC from the previous validated
+  overlay plus **SDDM 0.21** login (Breeze theme; `/etc/pam.d/sddm`
+  password-first / `pam_fprintd` on empty-password submit; `plasmalogin`
+  disabled) and `sddm`/`busybox` packages. **Preflight passed; pending
+  flash/live SDDM validation.** Previous `e480f9e3...` was live-validated
+  2026-12-31 (KDE System Settings fingerprint enrollment, `fprintd-verify`
+  `verify-match`, KScreenLocker fingerprint unlock; archived
+  `work/archive/navi-arch-e480f9e3/`). Next: flash `d0e54424...`, test SDDM
+  password login (KWallet unlock) and empty-password Enter → fingerprint
+  login, then KDE enrollment/screen unlock; quirk notes in `FINGERPRINT.md`.
+  KCM notice about boot/login unsupported is generic KDE text; sudo/polkit
+  fingerprint auth not enabled by default; wrong-finger UI test optional.
+  Last fully live-validated image `0d9f019d...` (battery KCM/CLI, 2026-12-31)
+  archived under `work/archive/navi-arch-0d9f019d/`. Earlier `91607fc7...`
   (archived `work/archive/navi-arch-91607fc7/`) bakes DP/ANX7625 audio (UCM
   HDMI + WirePlumber `S24_32LE` rule) + Vulkan (`vulkan-panfrost` 1:26.3.3-1,
   `vulkan-mesa-implicit-layers` 1:26.3.3-1, `panfrost_icd.json`) + display #29
@@ -58,8 +68,10 @@ duplicating detail.
   cosmetic crtc0 vblank timeout, 0 SMMU faults). Evidence/logs:
   `arch-navi/logs/display-artifact-20261229/` and
   `arch-navi/logs/autonomous-20261229/`.
-- **Previous images:** `91607fc7...` (kernel #60/31 commits; last live-validated
-  2026-12-29) archived under `work/archive/navi-arch-91607fc7/`;
+- **Previous images:** `0d9f019d...` (battery KCM/CLI; live-validated
+  2026-12-31) archived under `work/archive/navi-arch-0d9f019d/`;
+  `91607fc7...` (kernel #60/31 commits; live-validated 2026-12-29) archived
+  under `work/archive/navi-arch-91607fc7/`;
   `e33431b0...` (kernel build #58/#29; display #29 + live
   DP audio validation) archived under `work/archive/navi-arch-e33431b0/`;
   `83ef5209...` (kernel #58/30 commits; #30 + Vulkan) archived under
@@ -87,7 +99,8 @@ duplicating detail.
 - **Upstream repo check (2026-12-28):** `wip/mtk/mtk-staging` unchanged at
   `f767ef494187` (2026-12-01); no `mediatek-v7.4` branch yet; latest
   `mediatek-v7.3` is `325b60ff5a26` (2026-12-16, predates local work).
-- **Docs archive:** pre-battery-KCM snapshot
+- **Docs archive:** pre-fingerprint snapshot
+  `work/archive/docs-pre-fingerprint-20261231/`; pre-battery-KCM snapshot
   `work/archive/docs-pre-battery-kcm-20261229/`; pre-audit snapshot
   `work/archive/docs-pre-audit-20261229/`; pre-CMDQ-lazy snapshot
   `work/archive/docs-pre-cmdq-lazy-20261229/`; pre-Vulkan snapshot
@@ -142,7 +155,7 @@ duplicating detail.
    use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
-   s2idle power. **Battery KCM/CLI:** built into current `0d9f019d...` image
+   s2idle power. **Battery KCM/CLI:** built into previous live-validated `0d9f019d...` image
    (no passwordless sudo: status via `power`-group udev read, Apply via
    `pkexec`; MIT metadata removed; Debian reference frozen). Live-validated
    2026-12-31: `/dev/cros_ec` `root:power 0640`, unprivileged
@@ -186,7 +199,7 @@ duplicating detail.
   Preflight/build depend on these local files even though git status is clean.
 - **Public repo support policy:** this is an unofficial project; issues go to
   this repository only, never to Collabora/Google/Lenovo/MediaTek/upstream
-  maintainers. Keep `README.md`/`SUPPORT.md` banners and issue templates.
+  maintainers. Keep `../README.md`/`../SUPPORT.md` banners and issue templates.
 - **DTB changes require cold boot/flash**; kexec ignores userspace `--dtb`
   and `kexec_load -c` hangs without `CONFIG_PROC_KCORE`.
 - **Live SSH edits are not reproducible**; put changes in overlay/provisioning

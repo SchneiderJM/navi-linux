@@ -1,0 +1,23 @@
+# Example only. Copy to:
+#   arch-navi/overlay/private/etc/NetworkManager/system-connections/wifi.nmconnection
+# Fill in your SSID/PSK (mode 0600); never commit the real file.
+[connection]
+id=wifi
+uuid=00000000-0000-0000-0000-000000000000
+type=wifi
+interface-name=wlan0
+
+[wifi]
+mode=infrastructure
+ssid=YOUR_WIFI_SSID
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=YOUR_WIFI_PASSPHRASE
+
+[ipv4]
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=auto

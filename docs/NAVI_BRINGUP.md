@@ -5,12 +5,12 @@ MT8196 / Rauru) platform. Debian bring-up is validated at **wip95**; active
 workspace is the self-contained **Arch Linux ARM + KDE Plasma** image under
 `arch-navi/`. Historical journals are archived under `work/archive/`; Debian
 checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
-`arch-navi/ARCH_KDE.md`.
+`ARCH_KDE.md`.
 
 > **Unofficial project:** not affiliated with/endorsed by Google, Lenovo,
 > MediaTek, Collabora, or upstream kernel maintainers. Report issues with this
 > repository here only — do **not** contact Collabora/upstream maintainers
-> about it. See `SUPPORT.md`.
+> about it. See `../SUPPORT.md`.
 
 ## Status at a glance (2026-12-29)
 
@@ -54,24 +54,29 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   wip88 (VPD audio service + speaker/DMIC; logs
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
-- **Arch Linux ARM + KDE Plasma image (latest built 2026-12-30 UTC, kernel
-  build #60 Image / 31 commits incl. DTB #30 + #31; offline preflight passed;
-  live-validated 2026-12-31; bakes DP audio overlay + DTB #30 + Vulkan +
-  #31 lazy CMDQ + battery charge-limit KCM/CLI with pkexec/udev):**
+- **Arch Linux ARM + KDE Plasma image (latest `d0e54424...` built 2026-12-31
+  UTC, kernel build #60 Image / 31 commits incl. DTB #30 + #31; offline
+  preflight passed; pending flash/live SDDM validation; bakes DP audio overlay
+  + DTB #30 + Vulkan + #31 lazy CMDQ + battery KCM/CLI + fingerprint stack
+  fprintd/libfprint-crfpmoc + SDDM 0.21 login with password/fingerprint PAM):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
+  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
   (5,563,743,744 B); rootfs
-  `d84200e290e8d1b53711c561ea97d7cb6db6a3c744b44dcf228ca2ddcc30dc25`;
-  kpart `365474b545931f0c9c1f67c13c2794cf8be9d8856087ed72c400f050ef948b6c`;
-  bootpart `7ce5fc92d5fe59cdf2edbb30fa9f0e5bb48faedfc62723734fce602a7047bc86`;
+  `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`;
+  kpart `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`;
+  bootpart `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`;
   kernel `arch-navi/boot/Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`;
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`. New battery KCM/CLI
   replaces passwordless-sudo dependence (status via udev `power` read, Apply
   via `pkexec`; metadata license field removed; Debian reference frozen).
-  Previous live-validated image `91607fc7...` (kernel build #60, 31 commits;
-  archived `work/archive/navi-arch-91607fc7/`) booted cleanly 2026-12-29 and
-  passed #31 cursor/#30 playback/Vulkan/RTC/clamshell checks. Earlier
+  Previous live-validated image `0d9f019d...` (battery KCM/CLI live-validated
+  2026-12-31, archived `work/archive/navi-arch-0d9f019d/`) and `91607fc7...`
+  (archived `work/archive/navi-arch-91607fc7/`, 2026-12-29) passed
+  display/audio/Vulkan/RTC/clamshell checks; previous `e480f9e3...` was
+  live-validated 2026-12-31 with KDE fingerprint enrollment, fprintd
+  verify-match, and KScreenLocker fingerprint unlock; current `d0e54424...`
+  adds SDDM login PAM (pending flash test). Earlier
   `83ef5209...` (kernel build #58, 30 commits) booted cleanly 2026-12-29:
   0 failed units, #30 pinctrl boot warning absent, Vulkan `vulkaninfo` reports
   Mali-G925/panvk; external-monitor hardware-cursor bottom-band/right-stretch
@@ -181,8 +186,14 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 - **Camera / fingerprint / EC:** UVC camera `30c9:00fa` validates MJPG/YUYV
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
   swap between boots — identify by device name/caps); SKU5 DT enables
-  fingerprint MCU (`/dev/cros_fp` raw chardev; **raw-only by decision**, no
-  enrolment stack); EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB
+  fingerprint MCU (`/dev/cros_fp` via `fprintd` + local `libfprint-crfpmoc`
+  `crfpmoc` MOC driver; live-validated 2026-12-31 on previous `e480f9e3...`:
+  KDE System Settings enrollment, fprintd `verify-match`, KScreenLocker
+  fingerprint unlock; current `d0e54424...` adds SDDM `/etc/pam.d/sddm`
+  password-fallback + fingerprint login (pending flash test); known
+  worker-start race `Worker not ready yet, cannot authenticate` on immediate
+  tap after lock; templates encrypted with per-machine root-only key, max 3
+  slots; sudo/polkit not enabled by default; see `FINGERPRINT.md`); EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB
   left unexposed by decision (raw via `/dev/cros_ec`); EC charge-control
   userspace service default 78/82 validated (`BATTERY_CHARGE_LIMIT.md`; no
   standard sysfs).
@@ -473,6 +484,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   - `DOCUMENT_AUDIT_INSTRUCTIONS.md` — repeatable documentation audit/trim
     checklist and doc scope rules.
   - `HANDOFF_NEXT.md` — current next-session handoff/checklist.
+  - `FINGERPRINT.md` — ELAN/Nuvoton fingerprint MCU stack (fprintd +
+    libfprint-crfpmoc), live prototype results, limitations.
   - `UFS_MIGRATION_PLAN.md` — read-only UFS inventory + staged internal-rootfs
     migration plan (no internal writes yet).
   - `UPDATE_ROLLBACK_PLAN.md` — back-up matrix and KernelA/B update/rollback

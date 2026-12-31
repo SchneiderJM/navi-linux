@@ -10,4 +10,4 @@
   fix, #29 EXDMA runtime PM, #30 Rauru I2S3 off-state bias fix, and #31 lazy CMDQ slot allocation) as required by `check-kernel.sh`, while
   `manifest.txt`/image payloads
   remain the historical 27-commit wip95 Debian build record. Debian wip95
-  image/Image hashes are in `work/builds/wip95/` and `CHECKPOINT.md`.
+  image/Image hashes are in `work/builds/wip95/` and `docs/CHECKPOINT.md`.

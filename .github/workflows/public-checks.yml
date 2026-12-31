@@ -1,0 +1,15 @@
+name: public-repo checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public repo, syntax, and docs checks
+        run: |
+          ./arch-navi/tools/check-public-repo.sh
+          ./arch-navi/tools/check-docs.sh

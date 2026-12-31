@@ -1,4 +1,4 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-30; kernel #31, display cursor CMDQ fix + DP audio + I2S3 bias fix + battery KCM/CLI)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-31; kernel #31, display/audio/I2S3 fixes + battery KCM/CLI + fingerprint stack + SDDM login)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
@@ -6,17 +6,31 @@ under `arch-navi/`.
 
 ## Current status
 
-- **Current image `0d9f019d...`** (built 2026-12-30 UTC, kernel build #60,
-  31 commits + battery charge-limit KCM/CLI, udev `power`-group EC read, and
-  `pkexec` authentication instead of passwordless sudo): offline preflight
-  passed; **live-validated on device 2026-12-31** (0 failed units;
+- **Current image `d0e54424...`** (built 2026-12-31 17:13 UTC, kernel build
+  #60, 31 commits + battery KCM/CLI + fingerprint stack + **SDDM 0.21**
+  replacing disabled Plasma Login Manager; SDDM PAM supports password-first
+  login (KWallet unlock) or fingerprint on empty-password submit; rootfs now
+  also includes static `busybox` and `sddm`): offline preflight passed;
+  **pending flash/live SDDM validation**. Previous **`e480f9e3...`** was
+  live-validated 2026-12-31: KDE System Settings enrolled
+  `right-middle-finger`, `fprintd-verify` returned `verify-match`,
+  KScreenLocker unlocked the session via `kde-fingerprint`; archived under
+  `work/archive/navi-arch-e480f9e3/`. Fingerprint quirks: enrollment QML
+  warning; immediate tap after lock can log `Worker not ready yet, cannot
+  authenticate` until the worker starts (retry); screen unlock works; SDDM
+  boot-login fingerprint pending test (details `FINGERPRINT.md`). Live CLI
+  prototype on `0d9f019d...` 2026-12-31: ELAN FPMCU (`FP_INFO` v3, 80x80
+  14bpp, template v4, max 3 templates) enrollment succeeded and same-finger
+  verify returned `MATCH`; low-coverage touch correctly returned no-match.
+  **Previous `0d9f019d...`** (battery KCM/CLI, udev `power`-group EC read,
+  `pkexec` auth) was live-validated on device 2026-12-31 (0 failed units;
   `/dev/cros_ec` `root:power 0640`; unprivileged `navi-battery-status --json`
   EC/config 78/82; KCM plugin/desktop present, no MIT metadata; polkit agent +
-  `pkexec` successfully applied disable then enable 78/82; config root:root
-  0644; service active). `navi-smoke` stale 160/60 audio guardrail found and
-  fixed in source (approved ceilings 231/127) for next image rebuild. Previous live-validated
-  `91607fc7...` is archived under `work/archive/navi-arch-91607fc7/`; the
-  device is still running `91607fc7...`.
+  `pkexec` applied disable then enable 78/82; config root:root 0644; service
+  active); archived under `work/archive/navi-arch-0d9f019d/`. `navi-smoke`
+  stale 160/60 audio guardrail was fixed in source (approved 231/127; pending
+  next rebuild). `91607fc7...` archived under `work/archive/navi-arch-91607fc7/`;
+  device is currently running `0d9f019d...`.
 - Device: live-validated image `91607fc7...` (kernel build #60, 31 commits: #28/#29/
   #30/#31 + baked DP audio + Vulkan) booted cleanly 2026-12-29 (0 failed
   system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30
@@ -71,19 +85,24 @@ under `arch-navi/`.
   creation failed). No kernel source diff change from that config update;
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-30 UTC with kernel
-  #31; offline-verified, live-validated 2026-12-31.** It bakes the
-  DP audio overlay + DTB #30 + Vulkan packages + #31 lazy CMDQ allocation on
-  top of #29, plus the battery charge-limit KDE KCM/CLI (`pkexec`
-  authentication, `power`-group `/dev/cros_ec` read-only udev rule). Previous
-  `91607fc7...` was validated live 2026-12-29; live `83ef5209...` boot
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-31 UTC with kernel
+  #31; offline-verified, pending flash.** Adds SDDM login on top of the
+  previous live-validated `e480f9e3...` fingerprint/KDE build. It bakes the
+  DP audio overlay + DTB
+  #30 + Vulkan packages + #31 lazy CMDQ allocation + battery KCM/CLI + the
+  fingerprint stack (`fprintd` + local `libfprint-crfpmoc` crfpmoc driver).
+  Previous `e480f9e3...` (fingerprint/KDE) was live-validated 2026-12-31 and
+  archived under `work/archive/navi-arch-e480f9e3/`; `0d9f019d...` (battery
+  KCM/CLI) was live-validated 2026-12-31 and archived under
+  `work/archive/navi-arch-0d9f019d/`; `91607fc7...` was validated live
+  2026-12-29; live `83ef5209...` boot
   confirmed #30 boot warning absence and Vulkan enumerate; the external monitor
   cursor artifact was root-caused and fixed in #31. `e33431b0...` live
   validation covered #29 and DP audio. `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
-  (5,563,743,744 B); rootfs `d84200e290e8d1b53711c561ea97d7cb6db6a3c744b44dcf228ca2ddcc30dc25`
-  (4,753,195,008 B); kpart `365474b545931f0c9c1f67c13c2794cf8be9d8856087ed72c400f050ef948b6c`
-  (20,475,904 B); bootpart `7ce5fc92d5fe59cdf2edbb30fa9f0e5bb48faedfc62723734fce602a7047bc86`;
+  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
+  (5,572,132,352 B); rootfs `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`
+  (4,761,583,616 B); kpart `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`
+  (20,021,248 B); bootpart `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`;
   kernel `Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
   (kernel build #60 / 31 commits, includes #29 EXDMA runtime
@@ -101,8 +120,14 @@ under `arch-navi/`.
   RTC s2idle post-resume playback. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-  Previous images: `91607fc7...` (kernel #60/31 commits; live-validated
-  2026-12-29, archived under `work/archive/navi-arch-91607fc7/`),
+  Previous images: `80fc2c43...` (first SDDM build before reproducible
+  local-package rebuild; archived `work/archive/navi-arch-80fc2c43/`),
+  `e480f9e3...` (fingerprint/KDE live-validated 2026-12-31,
+  archived under `work/archive/navi-arch-e480f9e3/`), `0d9f019d...` (battery
+  KCM/CLI live-validated 2026-12-31, archived under
+  `work/archive/navi-arch-0d9f019d/`), `91607fc7...` (kernel
+  #60/31 commits; live-validated 2026-12-29, archived under
+  `work/archive/navi-arch-91607fc7/`),
   `e33431b0...` (kernel #58/29 commits; #29 + DP audio)
   archived under `work/archive/navi-arch-e33431b0/`; `83ef5209...` (kernel #58/30
   commits; DP audio + DTB #30 + Vulkan; booted/reflashed 2026-12-29)
@@ -231,8 +256,13 @@ under `arch-navi/`.
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-30 for image `0d9f019d...` (battery KCM/CLI +
-  pkexec/udev) and 2026-12-29 for `91607fc7...`; pre-battery-KCM snapshot:
+- Active docs updated 2026-12-31 for image `d0e54424...` (SDDM switch) and
+  previously `e480f9e3...` (fingerprint stack)
+  and 2026-12-30 for `0d9f019d...` (battery KCM/CLI); pre-fingerprint snapshot:
+  `work/archive/docs-pre-sddm-20261231/`;
+  `work/archive/docs-pre-fingerprint-20261231/`; pre-fingerprint-validation
+  snapshot `work/archive/docs-pre-fingerprint-live-validation-20261231/`;
+  pre-battery-KCM snapshot:
   `work/archive/docs-pre-battery-kcm-20261229/`; pre-CMDQ-lazy snapshot:
   `work/archive/docs-pre-cmdq-lazy-20261229/`; earlier snapshots:
   `work/archive/docs-pre-vulkan-20261229/`,
@@ -243,7 +273,7 @@ under `arch-navi/`.
   `work/archive/docs-volume-policy-20261228/`,
   `work/archive/docs-vcp-fix-20261228/`,
   `work/archive/docs-arch-audit-20261226/`.
-- Canonical docs are top-level `*.md`; `arch-navi/docs/` is a synced mirror.
+- Canonical documentation lives under `docs/`; the root `README.md`, `SUPPORT.md`, and project policy files stay at repository root. The old Arch mirror directory is no longer used.
 - Docs checks: `arch-navi/tools/check-docs.sh`; full preflight:
   `arch-navi/tools/preflight-arch.sh`.
 - Quick Debian verify after flashing USB:

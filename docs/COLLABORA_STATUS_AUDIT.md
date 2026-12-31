@@ -4,13 +4,13 @@
 > MAINTAINERS ABOUT THIS REPOSITORY.** This project is independent and not
 > affiliated with or endorsed by Collabora. The table audit below is a
 > reference snapshot; for issues with this repository, use **this
-> repository's issues only** (see `SUPPORT.md`).
+> repository's issues only** (see `../SUPPORT.md`).
 
 Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `0d9f019d...` built 2026-12-30 UTC with DTB #30 + #31 + battery KCM/CLI, live-validated 2026-12-31; previous `91607fc7...` validated 2026-12-29; 2026-12-31)
+## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `d0e54424...` built 2026-12-31 UTC with DTB #30/#31 + battery KCM/CLI + fingerprint stack + SDDM login, pending flash; previous `e480f9e3...` live-validated 2026-12-31; 2026-12-31)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **31 logical commits** on local
@@ -19,14 +19,20 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   slot allocation), clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; full diff sha256
   `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`; see
-  `KERNEL_PATCHES.md`. Current Arch image `0d9f019d...` built 2026-12-30 UTC
+  `KERNEL_PATCHES.md`. Current Arch image `d0e54424...` built 2026-12-31 UTC
   (kernel build #60 + #31 lazy CMDQ slot fix + #28/#29/#30 + config-only
   `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP
-  audio overlay + Vulkan packages + battery KCM/CLI with udev read/pkexec
-  auth, preflight passed; **live-validated 2026-12-31**). Last
-  live-validated image `91607fc7...` (2026-12-29, archived
-  `work/archive/navi-arch-91607fc7/`) had 0 failed units, #31 cursor fix,
-  #30 clean, Vulkan `vkcube` rc=0, 3/3 RTC s2idle cycles, clamshell 4 cycles.
+  audio overlay + Vulkan + battery KCM/CLI + fingerprint stack `fprintd` +
+  local `libfprint-crfpmoc` + SDDM 0.21 login with password/fingerprint PAM;
+  preflight passed; **pending flash**). Previous `e480f9e3...` was
+  live-validated 2026-12-31 (KDE System Settings enrollment, fprintd
+  `verify-match`, KScreenLocker fingerprint unlock).
+  Fingerprint CLI prototype on `0d9f019d...` 2026-12-31: ELAN FPMCU enroll +
+  same-finger verify `MATCH` (low coverage no-match). Previous `0d9f019d...`
+  (battery KCM live-validated 2026-12-31, archived
+  `work/archive/navi-arch-0d9f019d/`) and `91607fc7...` (2026-12-29, archived)
+  had 0 failed units, #31 cursor fix, #30 clean, Vulkan `vkcube` rc=0, 3/3
+  RTC s2idle cycles, clamshell 4 cycles.
   Previous image
   `83ef5209...` booted cleanly 2026-12-29 (0 failed units, #30 boot warning
   absent, Vulkan `vulkaninfo` sees Mali-G925/panvk) and exposed external-only
@@ -68,7 +74,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   2026-12-27**; previous live-validated image `91607fc7...` (kernel build #60 / 31 commits)
   validated live 2026-12-29 for #31 external hardware-cursor fix,
   HDMI/Vulkan/#30 checks, 3/3 RTC s2idle cycles and clamshell
-  (`arch-navi/ARCH_KDE.md`; Plasma Wayland login +
+  (`ARCH_KDE.md`; Plasma Wayland login +
   Xwayland, grow-rootfs, WiFi/SSH, camera/JPEG/VCP, audio safety defaults,
   idle s2idle `success=1 fail=0`).
 - **Result (31 rows): 27 working, 3 hardware N/A, 1 hardware-blocked/N/A.**
@@ -187,7 +193,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 | Bluetooth | Dev-Ready | Working | MT7925 BT firmware loaded, hci0 up errors=0; firmware synced (wip81+); clean across suspend cycles |
 | Clocks | Dev-Ready | Working | clk_summary populated; all subsystems clocked |
 | CPUFreq | Dev-Ready | Working | mtk-cpufreq-hw; policies 0/4/7, ~339 MHz–3.626 GHz |
-| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28/29 on live-validated `91607fc7...` (#29 hardware-cursor fix; same stack in current `0d9f019d...`); right native DP disabled |
+| Disp - DSI Video | Dev-Ready | Working | DSI0 -> ANX7625 left USB-C0 external DP test bars; Arch+KDE external monitor plug/unplug validated 2026-12-28/29 on live-validated `91607fc7...` (#29 hardware-cursor fix; same stack in previous live-validated `0d9f019d...`); right native DP disabled |
 | Disp - eDP/DP | Dev-Ready | Working | Internal eDP works; left USB-C0 external DP test bars + KDE monitor plug/unplug validated 2026-12-28/29; ANX7625 DP audio validated 2026-12-28/29 (UCM HDMI + S24_32LE rule, cue rc=0, audible on monitor 3.5 mm jack, physical unplug/replug, post-s2idle playback rc=0; baked into `91607fc7...`) |
 | Disp - HDMI | Dev-Ready | N/A (hardware) | No onboard HDMI; dock HDMI/DP uses USB-C DP-altmode |
 | Disp - PWM | Dev-Ready | Working | GP PWM controllers registered; panel backlight via eDP AUX |

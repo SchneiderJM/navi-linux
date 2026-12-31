@@ -69,7 +69,7 @@ git -C linux-mtk-wip diff f767ef494187f094c484e73756e1e54b49d86a6d..HEAD | sha25
    current baseline; do not bundle unrelated fixes or temporary workarounds.
 2. Keep the commit series in git; regenerate this directory with
    `git format-patch --no-signature -o work/patch-series-<tag> <base>..HEAD`.
-3. Update `KERNEL_PATCHES.md` with the new patch's files, reason, and exact
+3. Update `docs/KERNEL_PATCHES.md` with the new patch's files, reason, and exact
    upstream-supersession check/test.
 4. Build through `work/build-navi-image.sh <tag>` (it saves the full diff
    relative to `git_base_ref`); update manifest/docs/hashes.

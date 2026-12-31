@@ -4,9 +4,10 @@ from pathlib import Path
 import html
 import re
 
-ROOT = Path(__file__).resolve().parent.parent
-MD = ROOT / "daily_driver_readiness.md"
-OUT = ROOT / "daily_driver_readiness.html"
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
+MD = DOCS / "daily_driver_readiness.md"
+OUT = DOCS / "daily_driver_readiness.html"
 
 
 def inline(text):

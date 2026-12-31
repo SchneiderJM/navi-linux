@@ -1,26 +1,38 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **latest image built and offline-verified 2026-12-30 UTC (sha256
-`0d9f019d...`)** with kernel build #60 / 31-commit branch including #28 VCP
+Status: **latest image built and offline-verified 2026-12-31 UTC (sha256
+`d0e54424...`; pending flash)** — adds **SDDM 0.21** login with
+password/fingerprint PAM on top of kernel build #60 / 31-commit branch
+including #28 VCP
 suspend/resume register-offset fix, #29 EXDMA layer runtime-PM fix, #30 Rauru
 I2S3 off-state bias DT fix (pre-existing base-DT R1/R0 bug; DTBs unchanged),
 #31 lazy CMDQ slot allocation (fixes external hardware-cursor artifact), plus
 config-only `CONFIG_BT_RFCOMM=y` and `CONFIG_INPUT_UINPUT=y` (102 built-in
-symbols), and the battery charge-limit KDE KCM/CLI (udev `power`-group
-read-only EC access; Apply via `pkexec` polkit auth, no passwordless sudo).
+symbols), battery charge-limit KDE KCM/CLI (udev `power`-group read-only EC
+access; Apply via `pkexec` polkit auth, no passwordless sudo), and the
+fingerprint stack (`fprintd` 1.94.5 + local `libfprint-crfpmoc` 1.94.100-1 with
+the `crfpmoc` MOC driver for `/dev/cros_fp`, no state/key baked in).
 It bakes the validated DP/ANX7625 audio UCM + WirePlumber `S24_32LE` rule, DTB
 #30, Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
 `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD `panfrost_icd.json`) on top of
-display #29. **Live-validated on device 2026-12-31.**
-Last live-validated image `91607fc7...` (kernel build #60, same display/audio/
+display #29. **Built/offline-verified; flash/live SDDM login validation
+pending.** Previous `e480f9e3...` was live-validated 2026-12-31 (KDE System
+Settings fingerprint enrollment, fprintd `verify-match`, KScreenLocker
+fingerprint unlock; plus earlier CLI prototype on `0d9f019d...`). SDDM now
+replaces the disabled Plasma Login Manager; `/etc/pam.d/sddm` supports
+password-first login (KWallet auto-unlock) and `pam_fprintd` on empty password
+submit. Quirks in `FINGERPRINT.md`: kscreenlocker worker-start race on
+immediate tap, enrollment dialog QML warning, password fallback. Previous
+live-validated image `e480f9e3...` (fingerprint/KDE); earlier `91607fc7...`
+(kernel build #60, same display/audio/
 Vulkan/display stack) booted cleanly and was validated live 2026-12-29: 0
 failed units; #31 external hardware cursor artifact gone (events `0x57`
 internal / `0x58` external); #30 pinctrl warning absent and post-playback
 clean; `vulkaninfo` sees Mali-G925-Immortalis MC11 / panvk and `vkcube --c 180`
 rc=0; 3/3 RTC s2idle cycles (`success=3 fail=0`); clamshell 4 lid cycles with
 only the known cosmetic `vblank wait timed out on crtc 0` on internal disable,
-0 SMMU faults. Logs `logs/autonomous-20261229/` and
-`logs/display-artifact-20261229/`. Earlier `83ef5209...` (kernel #58/30
+0 SMMU faults. Logs `arch-navi/logs/autonomous-20261229/` and
+`arch-navi/logs/display-artifact-20261229/`. Earlier `83ef5209...` (kernel #58/30
 commits; DP audio + DTB #30 + Vulkan) booted 2026-12-29 and exposed the
 external hardware-cursor artifact fixed by #31; `e33431b0...` live validation
 covered #29 hardware-cursor plug/unplug and DP audio; both plus
@@ -34,18 +46,18 @@ known-good Debian fallback (reference frozen) in the parent `work/` tree.
 Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
-  `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,563,743,744 B, sha256
-  `0d9f019daf26a80623df28602072be03ddaeb61054e4814d117bfdf8d5baccbc`
+  `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,572,132,352 B, sha256
+  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `d84200e290e8d1b53711c561ea97d7cb6db6a3c744b44dcf228ca2ddcc30dc25`
-  (4,753,195,008 B; btrfs zstd:3; `btrfs check` clean)
+  sha256 `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`
+  (4,761,583,616 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `365474b545931f0c9c1f67c13c2794cf8be9d8856087ed72c400f050ef948b6c`
-  (20,475,904 B; kernel build #60 / #28 VCP fix + #29 EXDMA runtime PM +
+  `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`
+  (20,021,248 B; kernel build #60 / #28 VCP fix + #29 EXDMA runtime PM +
   #30 Rauru I2S3 bias DTB + #31 lazy CMDQ slot fix + `BT_RFCOMM=y`/
   `INPUT_UINPUT=y` config + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `7ce5fc92d5fe59cdf2edbb30fa9f0e5bb48faedfc62723734fce602a7047bc86`
+  `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Kernel `arch-navi/boot/Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
@@ -56,9 +68,14 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Rootfs package manifests: `arch-navi/arch-rootfs/packages.txt` (exact
   versions), `packages-explicit.txt`; cached tarball
   `arch-navi/arch-rootfs/cache/ArchLinuxARM-aarch64-latest.tar.gz` + `.sha256`.
-- Previous image archives: `work/archive/navi-arch-91607fc7/` (kernel #60/31
-  commits; last live-validated 2026-12-29, archived before the battery KCM/CLI
-  rebuild), `work/archive/navi-arch-e33431b0/` (kernel build
+- Previous image archives: `work/archive/navi-arch-80fc2c43/` (first SDDM
+  build, superseded after rebuilding stripped `libfprint-crfpmoc` through the
+  reproducible rootfs package builder), `work/archive/navi-arch-e480f9e3/`
+  (fingerprint stack live-validated 2026-12-31, archived before the SDDM
+  rebuild),
+  `work/archive/navi-arch-0d9f019d/` (battery KCM/CLI live-validated
+  2026-12-31, archived before the fingerprint-stack rebuild), `work/archive/navi-arch-91607fc7/` (kernel #60/31 commits;
+  live-validated 2026-12-29), `work/archive/navi-arch-e33431b0/` (kernel build
   #58/#29; display #29 + live DP audio validation),
   `work/archive/navi-arch-83ef5209/` (kernel #58/30 commits; DP audio + DTB #30
   + Vulkan; booted 2026-12-29, exposed external cursor artifact fixed by #31),
@@ -102,16 +119,22 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 ./arch-navi/tools/update-usb-kernel.sh --help
 ```
 
-Local-only binary inputs (`boot/image-src/bootloader.bin`, firmware blobs,
-and the Debian reference helper binary) are gitignored and not in history;
-supply them locally before building. See `boot/image-src/README.md` and
-`.env.example`. The battery KCM plugin is built from tracked source during
-overlay apply; the build host needs `clang++`, lld, and a Qt6 `moc`
-(`/usr/lib/qt6/moc`), using the rootfs tree's aarch64 headers/libs as sysroot.
+Local-only/non-redistributed inputs are documented with download links and
+hashes in [ASSETS.md](ASSETS.md): firmware blobs, TI TAS2563 firmware, and the
+Debian reference helper binary are gitignored and not in history. The vboot
+`bootloader.bin` is a generated 4096-byte zero stub, and the initrd static
+`busybox` is copied from the bootstrapped rootfs; neither needs a manual
+download. Build the kernel from the tracked patch series with
+`arch-navi/tools/build-kernel.sh`. See `.env.example` and `BUILDING.md`. The
+battery KCM plugin is built from tracked source during overlay apply; the
+build host needs `clang++`, lld, and a Qt6 `moc` (`/usr/lib/qt6/moc`), using
+the rootfs tree's aarch64 headers/libs as sysroot.
 
 `build-arch-image.sh` steps: assert required kernel drivers built-in → apply
-`overlay/files` + `overlay/private` + firmware → clean temp/state (never bakes
-`/dev` bind placeholders) → `mkfs.btrfs --shrink` → rebuild debug initrd/kpart
+`arch-navi/overlay/files` + `arch-navi/overlay/private` + firmware → clean temp/state (never bakes
+`/dev` bind placeholders) → `mkfs.btrfs --shrink` → copy rootfs static
+`busybox` + firmware into initrd and generate/bootstrap the 4 KiB zero
+`bootloader.bin` if absent → rebuild debug initrd/kpart
 with `futility` devkeys → fresh `mkfs.ext4 -d` bootpart → fresh GPT disk image
 from scratch (`sgdisk`; KernelA/B 128 MiB, bootpart 512 MiB, rootfs partition;
 ChromeOS vboot GPT attributes applied via `cgpt`: KernelA priority=10/tries=2/
@@ -136,10 +159,14 @@ not silently rely on `modprobe`.
   KDE Gear 26.08** (`plasma-meta`, `kde-applications-meta`), Firefox,
   Mesa/Xwayland, PipeWire/WirePlumber, NetworkManager, OpenSSH, BlueZ,
   `btrfs-progs`.
-- Login: KDE **`plasmalogin`** (`plasma-login-manager`) enabled as
-  display-manager; default `graphical.target`; `getty@tty1` disabled; SDDM
-  removed. Wayland session `/usr/share/wayland-sessions/plasma.desktop`.
-- Services enabled: `plasmalogin`, `NetworkManager`, `sshd`, `sshdgenkeys`,
+- Login: **SDDM 0.21** with Breeze theme enabled as display-manager;
+  default `graphical.target`; `getty@tty1` disabled; Plasma Login Manager
+  (`plasmalogin`) remains installed but disabled. SDDM PAM
+  (`/etc/pam.d/sddm`) supports password-first login (KWallet auto-unlock),
+  or `pam_fprintd` when the empty password field is submitted (Enter),
+  preserving password fallback. Plasma desktop sessions run Wayland via
+  `/usr/share/wayland-sessions/plasma.desktop`.
+- Services enabled: `sddm`, `NetworkManager`, `sshd`, `sshdgenkeys`,
   `bluetooth`, `navi-audio-init`, `navi-battery-charge-limit`,
   `navi-grow-rootfs`. `systemd-networkd` + wait-online are **disabled**
   (NetworkManager is the sole network manager; resolved kept). `navi-grow-rootfs`
@@ -188,13 +215,13 @@ The default image is **personal**: it contains this unit's WiFi PSK, SSH
 authorized key, default passwords and passwordless sudo. Do not distribute it.
 For a sanitized rootfs use `NAVI_GENERIC=1 ./arch-navi/arch-rootfs/apply-arch-overlay.sh`
 (or `./arch-navi/arch-rootfs/build-arch-image.sh --generic`), which omits
-`overlay/private/` and locks root/linux passwords; then rebuild and review
+`arch-navi/overlay/private/` and locks root/linux passwords; then rebuild and review
 before sharing.
 
 ### Intentionally not ported from Debian Sway setup
 
 `greetd`/`tuigreet`/`navi-sway-session`/`sway.conf` (replaced by
-plasmalogin/Plasma); `navi-net.sh`/`navi-udhcpc.sh` (NetworkManager handles
+SDDM/Plasma); `navi-net.sh`/`navi-udhcpc.sh` (NetworkManager handles
 Ethernet/WiFi); `navi-input-actions` brightness/backlight daemon (Plasma/KWin
 handles hotkeys; the compiled helper is local-only/gitignored and not in repo
 history — supply it locally if using the Debian reference provisioning).

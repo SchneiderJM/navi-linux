@@ -20,5 +20,5 @@ For a clean build, `bootstrap-arch-rootfs.sh` excludes
 `libfprint-crfpmoc` from the repository package install list and invokes the
 builder after creating the `linux` user. The resulting rootfs contains
 `fprintd` 1.94.5 + `libfprint-crfpmoc` 1.94.100 and the KDE/SDDM fingerprint
-integration. See `FINGERPRINT.md` at the repository root for usage,
+integration. See `docs/FINGERPRINT.md` at the repository root for usage,
 enrollment, SDDM login, and limitations.

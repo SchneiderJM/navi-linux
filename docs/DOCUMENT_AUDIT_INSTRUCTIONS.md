@@ -7,48 +7,48 @@ without cluttering current docs.
 
 ## 1. Inventory and define scopes first
 
-List active markdown docs and line counts (`ls -lh *.md`, `wc -l *.md`).
+List active docs and line counts (`ls -lh docs/*.md README.md SUPPORT.md`, `wc -l docs/*.md README.md SUPPORT.md`).
 Check that each file has one job; merge/trim overlap:
 
 | File | Scope |
 |---|---|
-| `README.md` | Public entry point, unofficial-project disclaimer, issue-reporting policy, doc map, safety warning |
-| `SUPPORT.md` | Issue-reporting scope and explicit "do not contact Collabora/upstream" guidance |
-| `NAVI_BRINGUP.md` | Entry point: current image/state, hardware scope, feature summary, build/flash/device workflow, paths, doc map |
-| `REMAINING_WORK.md` | Prioritized open work, deferred items, completed/known limitations, constraints |
-| `daily_driver_readiness.md` | Daily-driver feature matrix: every laptop feature with status (Working/Partial/Untested/Not implemented/Deferred/N/A) and short note |
-| `SUSPEND_RESEARCH.md` | s2idle technical reference: supported states, root cause, required commits, validation/soak, lid/touchpad/digitizer, remaining issues |
-| `DISPLAY_BRINGUP.md` | Display chain, DT facts, display commit list, external DP policy, remaining display work |
-| `COLLABORA_STATUS_AUDIT.md` | Navi-specific per-row Collabora audit and hardware N/A/blocked exceptions |
-| `collabora_status.md` | Upstream Collabora snapshot (reference only; do not contact them); keep its table intact, only update the short local Navi note |
-| `KERNEL_PATCHES.md` | Logical patch inventory, upstream-supersession checks, future patch workflow |
+| `../README.md` | Public entry point, unofficial-project disclaimer, issue-reporting policy, doc map, safety warning |
+| `../SUPPORT.md` | Issue-reporting scope and explicit "do not contact Collabora/upstream" guidance |
+| `docs/NAVI_BRINGUP.md` | Entry point: current image/state, hardware scope, feature summary, build/flash/device workflow, paths, doc map |
+| `docs/REMAINING_WORK.md` | Prioritized open work, deferred items, completed/known limitations, constraints |
+| `docs/daily_driver_readiness.md` | Daily-driver feature matrix: every laptop feature with status (Working/Partial/Untested/Not implemented/Deferred/N/A) and short note |
+| `docs/SUSPEND_RESEARCH.md` | s2idle technical reference: supported states, root cause, required commits, validation/soak, lid/touchpad/digitizer, remaining issues |
+| `docs/DISPLAY_BRINGUP.md` | Display chain, DT facts, display commit list, external DP policy, remaining display work |
+| `docs/COLLABORA_STATUS_AUDIT.md` | Navi-specific per-row Collabora audit and hardware N/A/blocked exceptions |
+| `docs/collabora_status.md` | Upstream Collabora snapshot (reference only; do not contact them); keep its table intact, only update the short local Navi note |
+| `docs/KERNEL_PATCHES.md` | Logical patch inventory, upstream-supersession checks, future patch workflow |
 | `DOCUMENT_AUDIT_INSTRUCTIONS.md` | This process guide |
 | `HANDOFF_NEXT.md` | Current next-session handoff/checklist and device/artifact state |
-| `BATTERY_CHARGE_LIMIT.md` | EC charge-control protocol, userspace service, future UI requirement |
-| `CHECKPOINT.md` | Validated checkpoint + artifact/pruning inventory |
-| `UFS_MIGRATION_PLAN.md` | Internal UFS migration plan (read-only inventory + staged future plan) |
-| `UPDATE_ROLLBACK_PLAN.md` | Update/rollback design, A/B kernel slots, backup matrix |
-| `arch-navi/ARCH_KDE.md` | Arch ARM + KDE build, hashes, credentials/security, validation checklist |
+| `docs/BATTERY_CHARGE_LIMIT.md` | EC charge-control protocol, userspace service, future UI requirement |
+| `docs/CHECKPOINT.md` | Validated checkpoint + artifact/pruning inventory |
+| `docs/UFS_MIGRATION_PLAN.md` | Internal UFS migration plan (read-only inventory + staged future plan) |
+| `docs/UPDATE_ROLLBACK_PLAN.md` | Update/rollback design, A/B kernel slots, backup matrix |
+| `docs/FINGERPRINT.md` | ELAN/Nuvoton FPMCU stack, fprintd/libfprint-crfpmoc setup, live validation, limitations |
+| `ARCH_KDE.md` | Arch ARM + KDE build, hashes, credentials/security, validation checklist |
 | `arch-navi/README.md` | Self-contained Arch workspace layout |
 | `arch-navi/kernel/UPSTREAM_STATUS.md` | Per-commit upstream classification/tracking table |
 
 Do not duplicate detailed tables/logs across multiple docs; summarize in
-`NAVI_BRINGUP.md` and link to the specialized doc.
+`docs/NAVI_BRINGUP.md` and link to the specialized doc.
 
 ## 2. Archive old docs before rewriting
 
 Never silently discard history. Before large rewrites:
 
 ```sh
-mkdir -p work/archive/docs-<tag>
 mkdir -p work/archive/docs-<tag>/arch-navi work/archive/docs-<tag>/overlay
-cp -a *.md daily_driver_readiness.html work/archive/docs-<tag>/
-cp -a arch-navi/ARCH_KDE.md arch-navi/README.md work/archive/docs-<tag>/arch-navi/
+cp -a README.md SUPPORT.md CONTRIBUTING.md docs work/archive/docs-<tag>/
+cp -a arch-navi/README.md work/archive/docs-<tag>/arch-navi/
 cp -a arch-navi/overlay/README.md work/archive/docs-<tag>/overlay/
 ```
 
 Also archive superseded patch splits/initrd scripts in `work/archive/`.
-Point to the archive from `NAVI_BRINGUP.md`; do not leave old journal content
+Point to the archive from `docs/NAVI_BRINGUP.md`; do not leave old journal content
 in active docs.
 
 ## 3. Establish current truth from artifacts, not old prose
@@ -63,7 +63,7 @@ Collect the authoritative state before writing:
   `kernel-source.patch`; confirm `git_diff_sha256` matches the branch diff.
 - Image/base hashes and rootfs partition hash from manifest/docs; confirm
   referenced files exist.
-- Patch inventory: `KERNEL_PATCHES.md` + `work/patch-series-<tag>/` must match
+- Patch inventory: `docs/KERNEL_PATCHES.md` + `arch-navi/kernel/patch-series-audio_bringup/` must match
   the git commits (`git log --reverse <baseline>..HEAD`).
 - Device/current behavior: use existing logs (`work/logs-*`) and only run
   hardware checks if needed. Do not infer current behavior from old wip logs.
@@ -85,7 +85,7 @@ For each doc:
 
 - Put a **scope sentence** at the top.
 - Lead with current status and key facts; put open work in
-  `REMAINING_WORK.md`.
+  `docs/REMAINING_WORK.md`.
 - Replace chronological “wipN did X” narratives with a short summary or a
   reference to archived logs; keep only milestones needed to explain current
   state.
@@ -115,9 +115,9 @@ Search active docs for known stale terms/claims and fix every hit:
 - old display delta counts / temporary CMDQ bypass claims
 - stale hashes, missing paths, or logs described as current
 
-Cross-check counts and statuses between `NAVI_BRINGUP.md`,
-`REMAINING_WORK.md`, `SUSPEND_RESEARCH.md`, `DISPLAY_BRINGUP.md`,
-`COLLABORA_STATUS_AUDIT.md`, `collabora_status.md`, and `KERNEL_PATCHES.md`.
+Cross-check counts and statuses between `docs/NAVI_BRINGUP.md`,
+`docs/REMAINING_WORK.md`, `docs/SUSPEND_RESEARCH.md`, `docs/DISPLAY_BRINGUP.md`,
+`docs/COLLABORA_STATUS_AUDIT.md`, `docs/collabora_status.md`, and `docs/KERNEL_PATCHES.md`.
 For example: working/N/A/blocked counts, wip80 hashes, branch/commit count,
 suspend soak figures, and pending validation items must agree.
 
@@ -126,17 +126,17 @@ suspend soak figures, and pending validation items must agree.
 - Check all paths mentioned in active docs exist (`work/...`, logs, bases,
   patch series, archive files).
 - Verify hashes against the manifest/current files.
-- **Keep companion previews in sync:** whenever `daily_driver_readiness.md`
-  changes, regenerate the colour-coded `daily_driver_readiness.html` with
-  `work/render-daily-driver-readiness.py` (green=Working, yellow=Partial/
+- **Keep companion previews in sync:** whenever `docs/daily_driver_readiness.md`
+  changes, regenerate the colour-coded `docs/daily_driver_readiness.html` with
+  `arch-navi/tools/render-daily-driver-readiness.py` (green=Working, yellow=Partial/
   Untested, red=Not implemented, grey=Deferred/Disabled/N/A). Never update one
   without the other.
 - Verify kernel git tree status is clean (`audio_bringup`, 31 commits) and docs
   don't claim uncommitted changes. Run `arch-navi/tools/check-kernel.sh`,
   `arch-navi/tools/check-navi-config.sh`, `arch-navi/tools/check-docs.sh`, and
   `arch-navi/tools/preflight-arch.sh` before calling docs/artifacts current.
-  Canonical docs are top-level `*.md`; sync `arch-navi/docs/` via the docs check.
-- Check `wc -l *.md`; active docs should be significantly shorter than the
+  Canonical docs live under `docs/` (root `README.md`/policy files stay at repo root); run `arch-navi/tools/check-docs.sh` and `arch-navi/tools/check-public-repo.sh`.
+- Check `wc -l docs/*.md README.md`; active docs should be significantly shorter than the
   archived versions unless genuinely new reference data was added.
 - Run a final stale-term grep over active docs.
 - If docs refer to current behavior that changed since the last hardware test,

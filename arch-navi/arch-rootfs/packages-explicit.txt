@@ -5,6 +5,7 @@ base
 bluez
 bluez-utils
 btrfs-progs
+busybox
 dhcpcd
 ex-vi-compat
 firefox

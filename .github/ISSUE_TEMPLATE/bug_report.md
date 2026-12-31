@@ -31,6 +31,6 @@ Do not paste WiFi keys, SSH keys, serial numbers, VPD contents, or personal data
 
 <!-- Attach relevant dmesg/journalctl lines with secrets removed. -->
 
-## Recovery/state
+## Environment
 
-- USB recovery available? internal UFS mounted/written? (never touch firmware/SPI/GBB/VPD)
+- USB image / hardware state:

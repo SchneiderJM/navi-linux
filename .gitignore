@@ -6,6 +6,7 @@
 /linux-mtk/
 /linux-mtk-wip/
 /arch-navi/kernel/linux-mtk-wip/
+/arch-navi/kernel/build-*/
 /arch-navi/arch-rootfs/rootfs/
 /arch-navi/arch-rootfs/rootfs.bootstrap/
 /arch-navi/arch-rootfs/cache/
@@ -19,7 +20,6 @@
 /arch-navi/boot/initrd/bin/
 /arch-navi/boot/initrd/lib/
 /arch-navi/logs/
-/arch-navi/docs/
 # Never commit secrets (per-unit WiFi PSK / SSH key)
 /arch-navi/overlay/private/
 *.nmconnection
@@ -34,7 +34,7 @@ __pycache__/
 # Additional generated / binary assets not tracked in source history
 *.sha256
 *.kpart
-/arch-navi/firmware/
+/arch-navi/firmware/lib/
 
 # Local-only payloads/secrets (never source-tracked; use .env.local or env vars)
 .env

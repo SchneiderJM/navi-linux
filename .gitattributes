@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.jpg binary
+*.img binary
+*.btrfs binary
+*.kpart binary
+*.dtb binary

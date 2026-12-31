@@ -6,7 +6,9 @@ refreshed base/wip95 image**, and **validated on fresh wip95 full flash**
 is enforced by the ChromeOS EC firmware; Linux only writes the threshold at
 boot. **User-facing KDE System Settings module + config CLI** were added to the
 canonical overlay source on 2026-12-29 and built into Arch image `0d9f019d...`
-on 2026-12-30 UTC (offline-verified; live KDE/EC validation passed 2026-12-31).
+on 2026-12-30 UTC (live KDE/EC validation passed 2026-12-31); carried forward
+into current `d0e54424...` image (built 2026-12-31 UTC, pending flash; live
+validation was on `0d9f019d...` and carried through `e480f9e3...`/`d0e54424...`).
 The KCM status refresh reads EC state unprivileged via the `power`-group udev
 rule; Apply uses `pkexec` polkit auth, so no passwordless sudo is required.
 **Live validation passed 2026-12-31:** `/dev/cros_ec` is `root:power 0640`;

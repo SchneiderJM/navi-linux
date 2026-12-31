@@ -6,7 +6,7 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > status reference. Navi bring-up here is an independent project, not a
 > Collabora/upstream project. For issues with this repository's images,
 > scripts, local patches, or configuration, use **this repository's issues
-> only** (see `SUPPORT.md`).
+> only** (see `../SUPPORT.md`).
 
 > **Local Navi audit note:** this file is the upstream Collabora status-table
 > snapshot. For actual Navi (Lenovo Chromebook 14 Plus, MT8196) status and
@@ -16,13 +16,17 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > validation and is archived; validation live on `e33431b0...` (archived);
 > `83ef5209...` booted 2026-12-29 (Vulkan enumerate + #30 boot warning check
 > passed) and is archived; intermediate `20d71ad5...` and `95227762...`
-> archived; **current image `0d9f019d...` built 2026-12-30 UTC with kernel
+> archived; **current image `d0e54424...` built 2026-12-31 UTC with kernel
 > build #60 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) +
 > config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
-> baked DP audio overlay + DTB #30 + Vulkan packages + battery KCM/CLI
-> (udev power read, pkexec auth; no passwordless sudo), preflight passed,
-> live-validated 2026-12-31; previous live-validated `91607fc7...`
-> (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
+> baked DP audio overlay + DTB #30 + Vulkan + battery KCM/CLI +
+> fingerprint stack (`fprintd` + local `libfprint-crfpmoc`), preflight passed,
+> offline-verified, pending flash (adds SDDM 0.21 login with
+> password/fingerprint PAM); previous `e480f9e3...` was live-validated
+> 2026-12-31 (KDE fingerprint enrollment, verify-match, KScreenLocker
+> unlock); `0d9f019d...` (battery KCM, 2026-12-31) and `91607fc7...`
+> (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked
+> USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
 > rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
@@ -36,8 +40,13 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
 > packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` were validated
 > live on `91607fc7...` (2026-12-29) and remain baked into current
-> `0d9f019d...`. Battery KCM/CLI (pkexec/udev) built into current image and
-> live-validated 2026-12-31 (unprivileged status + polkit/pkexec Apply).
+> `d0e54424...`. Battery KCM/CLI (pkexec/udev) live-validated 2026-12-31 on
+> `0d9f019d...` and carried into `e480f9e3...`/`d0e54424...`. Fingerprint
+> stack (`fprintd` + local `libfprint-crfpmoc`, crfpmoc MOC driver for
+> `/dev/cros_fp`) was live-validated on `e480f9e3...` 2026-12-31 (KDE System
+> Settings enrollment, `verify-match`, KScreenLocker unlock; immediate-tap
+> worker-start race documented in `FINGERPRINT.md`); `d0e54424...` adds SDDM
+> 0.21 login with password/fingerprint PAM (pending flash test).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor

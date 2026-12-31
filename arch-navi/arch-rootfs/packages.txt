@@ -75,6 +75,7 @@ breeze-icons 6.33.0-1
 brotli 1.2.1-1
 btrfs-progs 7.3-1
 bubblewrap 0.13.1-1
+busybox 1.36.1-4
 bzip2 1.0.8-6
 ca-certificates 20240618-1
 ca-certificates-mozilla 3.135-1
