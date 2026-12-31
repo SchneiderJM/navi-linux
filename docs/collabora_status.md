@@ -16,13 +16,14 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > validation and is archived; validation live on `e33431b0...` (archived);
 > `83ef5209...` booted 2026-12-29 (Vulkan enumerate + #30 boot warning check
 > passed) and is archived; intermediate `20d71ad5...` and `95227762...`
-> archived; **current image `d0e54424...` built 2026-12-31 UTC with kernel
+> archived; **current image `424c0400...` built 2026-12-31 UTC with kernel
 > build #60 / 31 commits (#31 lazy CMDQ slot fix + #28/#29/#30) +
 > config-only `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y` (102 built-ins),
 > baked DP audio overlay + DTB #30 + Vulkan + battery KCM/CLI +
 > fingerprint stack (`fprintd` + local `libfprint-crfpmoc`), preflight passed,
-> offline-verified, pending flash (adds SDDM 0.21 login with
-> password/fingerprint PAM); previous `e480f9e3...` was live-validated
+> live-validated 2026-12-31 (adds SDDM 0.21 password/fingerprint login with
+> `pam_permit.so` PAM fix; KDE enrollment + KScreenLocker unlock confirmed);
+> previous `e480f9e3...` was live-validated
 > 2026-12-31 (KDE fingerprint enrollment, verify-match, KScreenLocker
 > unlock); `0d9f019d...` (battery KCM, 2026-12-31) and `91607fc7...`
 > (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked
@@ -40,13 +41,14 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > `vulkan-panfrost` gives panvk/Mali-G925 (`vulkaninfo`, `vkcube` rc=0);
 > packages `vulkan-panfrost` + `vulkan-mesa-implicit-layers` were validated
 > live on `91607fc7...` (2026-12-29) and remain baked into current
-> `d0e54424...`. Battery KCM/CLI (pkexec/udev) live-validated 2026-12-31 on
-> `0d9f019d...` and carried into `e480f9e3...`/`d0e54424...`. Fingerprint
+> `424c0400...`. Battery KCM/CLI (pkexec/udev) live-validated 2026-12-31 on
+> `0d9f019d...` and carried into `e480f9e3...`/`424c0400...`. Fingerprint
 > stack (`fprintd` + local `libfprint-crfpmoc`, crfpmoc MOC driver for
 > `/dev/cros_fp`) was live-validated on `e480f9e3...` 2026-12-31 (KDE System
 > Settings enrollment, `verify-match`, KScreenLocker unlock; immediate-tap
-> worker-start race documented in `FINGERPRINT.md`); `d0e54424...` adds SDDM
-> 0.21 login with password/fingerprint PAM (pending flash test).
+> worker-start race documented in `FINGERPRINT.md`); `424c0400...` adds SDDM
+> 0.21 login with password/fingerprint PAM, live-validated 2026-12-31
+> (password login, fingerprint login, KDE enrollment, KScreenLocker unlock).
 > Display external-monitor unplug hardware-cursor corruption fixed by commit
 > #29 (EXDMA layer runtime PM) and validated on `e33431b0...`: hardware cursor
 > active, LARB21 active, no SMMU faults/vblank timeout; external monitor

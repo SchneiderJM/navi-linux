@@ -10,7 +10,7 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `d0e54424...` built 2026-12-31 UTC with DTB #30/#31 + battery KCM/CLI + fingerprint stack + SDDM login, pending flash; previous `e480f9e3...` live-validated 2026-12-31; 2026-12-31)
+## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `424c0400...` built 2026-12-31 21:09 UTC with DTB #30/#31 + battery KCM/CLI + fingerprint stack + SDDM login, live-validated 2026-12-31; previous `e480f9e3...` live-validated 2026-12-31; 2026-12-31)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **31 logical commits** on local
@@ -19,14 +19,16 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   slot allocation), clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; full diff sha256
   `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`; see
-  `KERNEL_PATCHES.md`. Current Arch image `d0e54424...` built 2026-12-31 UTC
+  `KERNEL_PATCHES.md`. Current Arch image `424c0400...` built 2026-12-31 UTC
   (kernel build #60 + #31 lazy CMDQ slot fix + #28/#29/#30 + config-only
   `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP
   audio overlay + Vulkan + battery KCM/CLI + fingerprint stack `fprintd` +
-  local `libfprint-crfpmoc` + SDDM 0.21 login with password/fingerprint PAM;
-  preflight passed; **pending flash**). Previous `e480f9e3...` was
-  live-validated 2026-12-31 (KDE System Settings enrollment, fprintd
-  `verify-match`, KScreenLocker fingerprint unlock).
+  local `libfprint-crfpmoc` + SDDM 0.21 login with password/fingerprint PAM
+  and `pam_permit.so` fix; preflight passed and **live-validated 2026-12-31**
+  — SDDM password login, SDDM fingerprint login, KDE enrollment,
+  KScreenLocker unlock). Previous `e480f9e3...` was live-validated 2026-12-31
+  (KDE System Settings enrollment, fprintd `verify-match`, KScreenLocker
+  fingerprint unlock).
   Fingerprint CLI prototype on `0d9f019d...` 2026-12-31: ELAN FPMCU enroll +
   same-finger verify `MATCH` (low coverage no-match). Previous `0d9f019d...`
   (battery KCM live-validated 2026-12-31, archived

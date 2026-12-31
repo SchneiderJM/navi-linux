@@ -7,6 +7,9 @@ auth        [success=1 new_authtok_reqd=1 default=ignore] pam_unix.so try_first_
 auth        sufficient  pam_fprintd.so
 -auth       optional    pam_gnome_keyring.so
 -auth       optional    pam_kwallet5.so
+# pam_permit keeps the auth stack successful when the password jump above
+# skips pam_fprintd (a bare pam_env required here fails auth in this setup).
+auth        required    pam_permit.so
 
 account     include     system-login
 

@@ -1,9 +1,9 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **latest image built and offline-verified 2026-12-31 UTC (sha256
-`d0e54424...`; pending flash)** — adds **SDDM 0.21** login with
-password/fingerprint PAM on top of kernel build #60 / 31-commit branch
-including #28 VCP
+Status: **latest image built 2026-12-31 21:09 UTC (sha256 `424c0400...`;
+offline-verified)** — adds **SDDM 0.21** login with password/fingerprint PAM
+(including the trailing `pam_permit` auth fix) on top of kernel build #60 /
+31-commit branch including #28 VCP
 suspend/resume register-offset fix, #29 EXDMA layer runtime-PM fix, #30 Rauru
 I2S3 off-state bias DT fix (pre-existing base-DT R1/R0 bug; DTBs unchanged),
 #31 lazy CMDQ slot allocation (fixes external hardware-cursor artifact), plus
@@ -15,15 +15,21 @@ the `crfpmoc` MOC driver for `/dev/cros_fp`, no state/key baked in).
 It bakes the validated DP/ANX7625 audio UCM + WirePlumber `S24_32LE` rule, DTB
 #30, Vulkan packages (`vulkan-panfrost` 1:26.3.3-1 +
 `vulkan-mesa-implicit-layers` 1:26.3.3-1, ICD `panfrost_icd.json`) on top of
-display #29. **Built/offline-verified; flash/live SDDM login validation
-pending.** Previous `e480f9e3...` was live-validated 2026-12-31 (KDE System
-Settings fingerprint enrollment, fprintd `verify-match`, KScreenLocker
-fingerprint unlock; plus earlier CLI prototype on `0d9f019d...`). SDDM now
-replaces the disabled Plasma Login Manager; `/etc/pam.d/sddm` supports
-password-first login (KWallet auto-unlock) and `pam_fprintd` on empty password
-submit. Quirks in `FINGERPRINT.md`: kscreenlocker worker-start race on
-immediate tap, enrollment dialog QML warning, password fallback. Previous
-live-validated image `e480f9e3...` (fingerprint/KDE); earlier `91607fc7...`
+display #29. **Live SDDM/password/fingerprint + KScreenLocker validation
+passed on device 2026-12-31** (the PAM fix was applied live on the flashed
+`d0e54424...` image and is baked into this `424c0400...` rebuild):
+  - KDE System Settings fingerprint enrollment succeeded (`right-middle-finger`)
+  - SDDM password login works and KWallet gets the password token
+  - SDDM fingerprint login works: submit empty password (Enter), wait for
+    “Place your right middle finger on the fingerprint reader”, then scan;
+    greeter appears busy while `pam_fprintd` waits; KWallet stays locked on
+    fingerprint-only login
+  - KScreenLocker Meta+L fingerprint unlock works
+  - Enrollment is finicky (good captures only advance; low coverage or
+    IMMOBILE retries are silent in the KCM dialog; press flat/firm, lift, pause
+    and retry); kscreenlocker immediate-tap worker-start race remains.
+  Earlier `e480f9e3...` was live-validated 2026-12-31 for KDE fingerprint /
+KScreenLocker; `0d9f019d...` for battery KCM; `91607fc7...`
 (kernel build #60, same display/audio/
 Vulkan/display stack) booted cleanly and was validated live 2026-12-29: 0
 failed units; #31 external hardware cursor artifact gone (events `0x57`
@@ -47,17 +53,17 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 
 - Flashable full disk image:
   `arch-navi/arch-rootfs/navi-arch-kde.img` — 5,572,132,352 B, sha256
-  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
+  `424c04006b7bef1230d2e4d97079ae852384f5b153e8acec2cdf318f0f7c3ed2`
 - Rootfs btrfs image: `arch-navi/arch-rootfs/navi-arch-rootfs.btrfs`
-  sha256 `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`
+  sha256 `0c8f9ee9c552b5a849a4f4da68c646e19cbf9ad0c4edb3a66139ff296fb36c21`
   (4,761,583,616 B; btrfs zstd:3; `btrfs check` clean)
 - `arch-navi/boot/navi-arch.kpart` sha256
-  `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`
+  `47dd37b181d2919b90bca0497311d13c78c5ad74309ee94b0b53595480c13e42`
   (20,021,248 B; kernel build #60 / #28 VCP fix + #29 EXDMA runtime PM +
   #30 Rauru I2S3 bias DTB + #31 lazy CMDQ slot fix + `BT_RFCOMM=y`/
   `INPUT_UINPUT=y` config + Arch cmdline + debug initrd)
 - `arch-navi/boot/bootpart-arch.img` sha256
-  `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`
+  `348312626d8b8297eb87220c8fad34e966a0e0eaf7d31370b8f3445efd628894`
   (clean 512 MiB ext4 label `bootpart`; Image/initrd/kpart/dtbs/cmdline)
 - Kernel `arch-navi/boot/Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
@@ -68,7 +74,8 @@ Manifest: `arch-navi/arch-rootfs/navi-arch-manifest.env`
 - Rootfs package manifests: `arch-navi/arch-rootfs/packages.txt` (exact
   versions), `packages-explicit.txt`; cached tarball
   `arch-navi/arch-rootfs/cache/ArchLinuxARM-aarch64-latest.tar.gz` + `.sha256`.
-- Previous image archives: `work/archive/navi-arch-80fc2c43/` (first SDDM
+- Previous image archives: `work/archive/navi-arch-d0e54424/` (first SDDM
+  build, live PAM fix verified on device), `work/archive/navi-arch-80fc2c43/` (first SDDM
   build, superseded after rebuilding stripped `libfprint-crfpmoc` through the
   reproducible rootfs package builder), `work/archive/navi-arch-e480f9e3/`
   (fingerprint stack live-validated 2026-12-31, archived before the SDDM

@@ -54,17 +54,19 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   wip88 (VPD audio service + speaker/DMIC; logs
   `work/logs-wip88-fullflash-test/`) are historical; images were pruned per
   `CHECKPOINT.md` (manifests/logs retained).
-- **Arch Linux ARM + KDE Plasma image (latest `d0e54424...` built 2026-12-31
-  UTC, kernel build #60 Image / 31 commits incl. DTB #30 + #31; offline
-  preflight passed; pending flash/live SDDM validation; bakes DP audio overlay
-  + DTB #30 + Vulkan + #31 lazy CMDQ + battery KCM/CLI + fingerprint stack
-  fprintd/libfprint-crfpmoc + SDDM 0.21 login with password/fingerprint PAM):**
+- **Arch Linux ARM + KDE Plasma image (latest `424c0400...` built 2026-12-31
+  21:09 UTC, kernel build #60 Image / 31 commits incl. DTB #30 + #31; offline
+  preflight passed; live-validated 2026-12-31 for SDDM password/fingerprint
+  login, KDE enrollment, KScreenLocker unlock; bakes DP audio overlay + DTB #30
+  + Vulkan + #31 lazy CMDQ + battery KCM/CLI + fingerprint stack
+  fprintd/libfprint-crfpmoc + SDDM 0.21 login with password/fingerprint PAM
+  and `pam_permit.so` fix):**
   `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
-  (5,563,743,744 B); rootfs
-  `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`;
-  kpart `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`;
-  bootpart `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`;
+  `424c04006b7bef1230d2e4d97079ae852384f5b153e8acec2cdf318f0f7c3ed2`
+  (5,572,132,352 B); rootfs
+  `0c8f9ee9c552b5a849a4f4da68c646e19cbf9ad0c4edb3a66139ff296fb36c21`;
+  kpart `47dd37b181d2919b90bca0497311d13c78c5ad74309ee94b0b53595480c13e42`;
+  bootpart `348312626d8b8297eb87220c8fad34e966a0e0aef7d31370b8f3445efd628894`;
   kernel `arch-navi/boot/Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`;
   manifest `arch-navi/arch-rootfs/navi-arch-manifest.env`. New battery KCM/CLI
@@ -75,8 +77,9 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   (archived `work/archive/navi-arch-91607fc7/`, 2026-12-29) passed
   display/audio/Vulkan/RTC/clamshell checks; previous `e480f9e3...` was
   live-validated 2026-12-31 with KDE fingerprint enrollment, fprintd
-  verify-match, and KScreenLocker fingerprint unlock; current `d0e54424...`
-  adds SDDM login PAM (pending flash test). Earlier
+  verify-match, and KScreenLocker fingerprint unlock; current `424c0400...`
+  adds SDDM password/fingerprint login (live-validated 2026-12-31; PAM
+  `pam_permit.so` fix baked in). Earlier
   `83ef5209...` (kernel build #58, 30 commits) booted cleanly 2026-12-29:
   0 failed units, #30 pinctrl boot warning absent, Vulkan `vulkaninfo` reports
   Mali-G925/panvk; external-monitor hardware-cursor bottom-band/right-stretch
@@ -187,13 +190,14 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   capture (privacy cover must be open; UVC/mdp3 `/dev/videoN` numbering can
   swap between boots — identify by device name/caps); SKU5 DT enables
   fingerprint MCU (`/dev/cros_fp` via `fprintd` + local `libfprint-crfpmoc`
-  `crfpmoc` MOC driver; live-validated 2026-12-31 on previous `e480f9e3...`:
+  `crfpmoc` MOC driver; live-validated 2026-12-31 on current `424c0400...`:
   KDE System Settings enrollment, fprintd `verify-match`, KScreenLocker
-  fingerprint unlock; current `d0e54424...` adds SDDM `/etc/pam.d/sddm`
-  password-fallback + fingerprint login (pending flash test); known
-  worker-start race `Worker not ready yet, cannot authenticate` on immediate
-  tap after lock; templates encrypted with per-machine root-only key, max 3
-  slots; sudo/polkit not enabled by default; see `FINGERPRINT.md`); EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB
+  fingerprint unlock, SDDM password login, and SDDM fingerprint login (empty
+  password submit + Enter then scan); known worker-start race `Worker not ready
+  yet, cannot authenticate` on immediate tap after lock; enrollment retries
+  silent in KCM; fingerprint-only SDDM login leaves KWallet locked; templates
+  encrypted with per-machine root-only key, max 3 slots; sudo/polkit not
+  enabled by default; see `FINGERPRINT.md`); EC clear ALS works via mainline `cros-ec-light` IIO; EC RGB
   left unexposed by decision (raw via `/dev/cros_ec`); EC charge-control
   userspace service default 78/82 validated (`BATTERY_CHARGE_LIMIT.md`; no
   standard sysfs).

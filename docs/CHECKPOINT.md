@@ -6,22 +6,22 @@ under `arch-navi/`.
 
 ## Current status
 
-- **Current image `d0e54424...`** (built 2026-12-31 17:13 UTC, kernel build
+- **Current image `424c0400...`** (built 2026-12-31 21:09 UTC, kernel build
   #60, 31 commits + battery KCM/CLI + fingerprint stack + **SDDM 0.21**
-  replacing disabled Plasma Login Manager; SDDM PAM supports password-first
-  login (KWallet unlock) or fingerprint on empty-password submit; rootfs now
-  also includes static `busybox` and `sddm`): offline preflight passed;
-  **pending flash/live SDDM validation**. Previous **`e480f9e3...`** was
-  live-validated 2026-12-31: KDE System Settings enrolled
-  `right-middle-finger`, `fprintd-verify` returned `verify-match`,
-  KScreenLocker unlocked the session via `kde-fingerprint`; archived under
-  `work/archive/navi-arch-e480f9e3/`. Fingerprint quirks: enrollment QML
-  warning; immediate tap after lock can log `Worker not ready yet, cannot
-  authenticate` until the worker starts (retry); screen unlock works; SDDM
-  boot-login fingerprint pending test (details `FINGERPRINT.md`). Live CLI
-  prototype on `0d9f019d...` 2026-12-31: ELAN FPMCU (`FP_INFO` v3, 80x80
-  14bpp, template v4, max 3 templates) enrollment succeeded and same-finger
-  verify returned `MATCH`; low-coverage touch correctly returned no-match.
+  replacing disabled Plasma Login Manager, with fixed `/etc/pam.d/sddm`
+  trailing `pam_permit.so`; rootfs includes static `busybox` and `sddm`):
+  offline preflight passed. **Live-validated on device 2026-12-31** (PAM fix
+  applied live on the flashed `d0e54424...` image, now baked into this
+  rebuild): SDDM password login works; SDDM fingerprint login works (empty
+  password submit + Enter then scan); KDE System Settings fingerprint
+  enrollment worked; KScreenLocker Meta+L unlock worked. Previous
+  **`d0e54424...`** was the first SDDM image (with live PAM fix on device) and
+  is archived as checksum/manifest metadata under
+  `work/archive/navi-arch-d0e54424/`; earlier **`e480f9e3...`** live-validated
+  KDE fingerprint/KScreenLocker. Fermi: enrollment retries are silent in the
+  KCM dialog (good captures advance; press flat/firm, lift, pause, retry);
+  kscreenlocker immediate-tap worker-start race remains; fingerprint-only
+  SDDM login leaves KWallet locked (details `FINGERPRINT.md`).
   **Previous `0d9f019d...`** (battery KCM/CLI, udev `power`-group EC read,
   `pkexec` auth) was live-validated on device 2026-12-31 (0 failed units;
   `/dev/cros_ec` `root:power 0640`; unprivileged `navi-battery-status --json`
@@ -85,13 +85,14 @@ under `arch-navi/`.
   creation failed). No kernel source diff change from that config update;
   `check-navi-config.sh` asserts **102** built-ins (`=y`).
   Self-contained kernel git copy in `arch-navi/kernel/linux-mtk-wip/`.
-- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-31 UTC with kernel
-  #31; offline-verified, pending flash.** Adds SDDM login on top of the
-  previous live-validated `e480f9e3...` fingerprint/KDE build. It bakes the
-  DP audio overlay + DTB
+- **Latest Arch Linux ARM + KDE Plasma image: built 2026-12-31 21:09 UTC with
+  kernel #31; offline-verified and live-validated on device 2026-12-31**
+  (SDDM password + fingerprint login, KDE enrollment, KScreenLocker unlock;
+  PAM fix baked into this rebuild). It bakes the DP audio overlay + DTB
   #30 + Vulkan packages + #31 lazy CMDQ allocation + battery KCM/CLI + the
   fingerprint stack (`fprintd` + local `libfprint-crfpmoc` crfpmoc driver).
-  Previous `e480f9e3...` (fingerprint/KDE) was live-validated 2026-12-31 and
+  Previous `d0e54424...` (first SDDM build/live PAM fix on device) archived
+  under `work/archive/navi-arch-d0e54424/`; `e480f9e3...` (fingerprint/KDE)
   archived under `work/archive/navi-arch-e480f9e3/`; `0d9f019d...` (battery
   KCM/CLI) was live-validated 2026-12-31 and archived under
   `work/archive/navi-arch-0d9f019d/`; `91607fc7...` was validated live
@@ -99,10 +100,10 @@ under `arch-navi/`.
   confirmed #30 boot warning absence and Vulkan enumerate; the external monitor
   cursor artifact was root-caused and fixed in #31. `e33431b0...` live
   validation covered #29 and DP audio. `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
-  (5,572,132,352 B); rootfs `93728f56b3eb024f436d926b1b998897f1cf92ee85884644b5b592fe1c0cf006`
-  (4,761,583,616 B); kpart `3bf1256b72077d29847156b9833b99d570ae21f092fecf89511300286564bc37`
-  (20,021,248 B); bootpart `d5e898e8acfb1933a192a5de6c45405637205d381ad7b609586f21f371d5b47b`;
+  `424c04006b7bef1230d2e4d97079ae852384f5b153e8acec2cdf318f0f7c3ed2`
+  (5,572,132,352 B); rootfs `0c8f9ee9c552b5a849a4f4da68c646e19cbf9ad0c4edb3a66139ff296fb36c21`
+  (4,761,583,616 B); kpart `47dd37b181d2919b90bca0497311d13c78c5ad74309ee94b0b53595480c13e42`
+  (20,021,248 B); bootpart `348312626d8b8297eb87220c8fad34e966a0e0aef7d31370b8f3445efd628894`;
   kernel `Image-wip95` sha256
   `593a34931c828873008f694091fb20ee8df96f8f2f2f3341b2e247b94e269123`
   (kernel build #60 / 31 commits, includes #29 EXDMA runtime
@@ -120,7 +121,8 @@ under `arch-navi/`.
   RTC s2idle post-resume playback. Logs
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/audio-validation-20261228/dp-audio-*`.
-  Previous images: `80fc2c43...` (first SDDM build before reproducible
+  Previous images: `d0e54424...` (first SDDM build, live PAM fix applied on
+  device), `80fc2c43...` (first SDDM build before reproducible
   local-package rebuild; archived `work/archive/navi-arch-80fc2c43/`),
   `e480f9e3...` (fingerprint/KDE live-validated 2026-12-31,
   archived under `work/archive/navi-arch-e480f9e3/`), `0d9f019d...` (battery
@@ -256,7 +258,7 @@ under `arch-navi/`.
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-31 for image `d0e54424...` (SDDM switch) and
+- Active docs updated 2026-12-31 for image `424c0400...` (SDDM switch) and
   previously `e480f9e3...` (fingerprint stack)
   and 2026-12-30 for `0d9f019d...` (battery KCM/CLI); pre-fingerprint snapshot:
   `work/archive/docs-pre-sddm-20261231/`;

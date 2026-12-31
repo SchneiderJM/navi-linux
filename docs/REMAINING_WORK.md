@@ -10,13 +10,14 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
-**Latest Arch Linux ARM + KDE Plasma image `d0e54424...`** (kernel build #60
-/ 31 commits, built 2026-12-31 17:13 UTC, preflight passed, **pending
-flash/live SDDM validation**; adds SDDM 0.21 login with password/fingerprint
-PAM on top of fingerprint stack fprintd + libfprint-crfpmoc; previous
-`e480f9e3...` live-validated 2026-12-31 for KDE fingerprint enrollment/
-lock-screen unlock, archived `work/archive/navi-arch-e480f9e3/`; previous
-`0d9f019d...` battery KCM/CLI archived under `work/archive/navi-arch-0d9f019d/`;
+**Latest Arch Linux ARM + KDE Plasma image `424c0400...`** (kernel build #60
+/ 31 commits, built 2026-12-31 21:09 UTC, preflight passed, **live-validated
+2026-12-31** with PAM fix baked in; adds SDDM 0.21 login with
+password/fingerprint PAM + fingerprint stack fprintd + libfprint-crfpmoc;
+SDDM password login, SDDM fingerprint login, KDE enrollment, KScreenLocker
+Meta+L unlock all validated; previous `d0e54424...` and `e480f9e3...` archived
+as metadata under `work/archive/`; previous `0d9f019d...` battery KCM/CLI
+archived under `work/archive/navi-arch-0d9f019d/`;
  previous live-validated `91607fc7...` archived under
 `work/archive/navi-arch-91607fc7/`, validated 2026-12-29: 0 failed units; #31
 external cursor artifact gone; #30 boot/post-playback clean; Vulkan enumerate +
@@ -229,8 +230,7 @@ For the full per-feature laptop readiness checklist, see
   `v4l2-ctl --list-devices` / caps, not a fixed `/dev/videoN`. Open:
   desktop-app capture testing and documenting privacy-cover behavior; no known
   driver blocker.
-- [x] **Fingerprint (live-validated on previous `e480f9e3...`, 2026-12-31;
-  current `d0e54424...` adds SDDM login PAM pending live test):**
+- [x] **Fingerprint + SDDM login (live-validated 2026-12-31):**
   commit `2536fc4603c5` enables `spi5`/`cros_ec_fp` on SKU5; `/dev/cros_fp`
   exposes ELAN/Nuvoton FPMCU (`FP_INFO` v3, 80x80 14bpp, template v4, max 3
   slots). Stack: local `libfprint-crfpmoc` (crfpmoc MOC driver from
@@ -243,11 +243,12 @@ For the full per-feature laptop readiness checklist, see
   starts (wait/retry); QML warning on enrollment dialog; KCM notice about
   password fallback intact. SDDM 0.21 now handles boot/login
   (`/etc/pam.d/sddm`: typed password first for KWallet; empty password submit
-  triggers `pam_fprintd`), but KWallet cannot unlock with fingerprint alone.
-  Optional follow-ups: wrong-finger UI test, decide whether to enable
-  sudo/polkit fingerprint (not enabled by default), consider packaging
-  upstream-ability, live-validate SDDM login on next flash. Details
-  `FINGERPRINT.md`.
+  triggers `pam_fprintd` + trailing required `pam_permit.so`); SDDM password
+  and fingerprint login validated live 2026-12-31. KWallet cannot unlock with
+  fingerprint alone. Optional follow-ups: wrong-finger UI test, decide whether
+  to enable sudo/polkit fingerprint (not enabled by default), consider
+  packaging upstream-ability, clearer SDDM fingerprint hint/theme optional.
+  Details `FINGERPRINT.md`.
 - [ ] **EC sensors (wip92–wip93, partial — leave RGB unexposed for now):**
   EC inventory has only sensor 0 LIGHT (type 4) and sensor 1 LIGHT_RGB
   (type 8); no accelerometer/gyro/prox. **Clear ALS works with no kernel

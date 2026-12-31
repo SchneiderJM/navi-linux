@@ -1,14 +1,14 @@
 # Navi fingerprint stack (ELAN sensor / Nuvoton fingerprint MCU)
 
-Status: **working and live-validated end-to-end on previous Arch image
-`e480f9e3...` (2026-12-31)**: KDE System Settings enrollment, fprintd
-`verify-match`, and KScreenLocker fingerprint unlock all succeeded. The
-initial realization happened on `0d9f019d...` with temporary `/tmp/fp-test`
-libfprint examples (enroll succeeded, same-finger verify returned `MATCH`, a
-partial touch returned `LOW COVERAGE`/no-match); the integrated stack is baked
-into current image **`d0e54424...`** (built 2026-12-31 UTC; preflight passed,
-**pending flash**) together with **SDDM 0.21 login** using password-first /
-`pam_fprintd` PAM. Previous `e480f9e3...` is archived under
+Status: **working and live-validated end-to-end on current Arch image
+`424c0400...` (built 2026-12-31 21:09 UTC; live-validated on device
+2026-12-31 with the PAM fix baked in)**: KDE System Settings enrollment,
+fprintd `verify-match`, KScreenLocker Meta+L fingerprint unlock, SDDM password
+login, and SDDM fingerprint login all succeeded. The initial realization
+happened on `0d9f019d...` with temporary `/tmp/fp-test` libfprint examples
+(enroll succeeded, same-finger verify returned `MATCH`, a partial touch
+returned `LOW COVERAGE`/no-match); previous `e480f9e3...` was live-validated
+for KDE enrollment/KScreenLocker and is archived under
 `work/archive/navi-arch-e480f9e3/`.
 
 ## Hardware / kernel interface
@@ -84,6 +84,11 @@ on `0d9f019d...`:
   after the initial validation. Screen unlock is supported by KScreenLocker;
   SDDM login via `pam_fprintd` is configured (see below).
 - **Known quirks:**
+  - Enrollment is finicky: only good captures advance the KCM progress
+    (stages logged at 1/6 increments); low-coverage or `IMMOBILE` retries are
+    silent in the dialog, so it can look unresponsive for a few attempts. Press
+    flat and firm, lift fully, pause between touches, and retry (varying
+    placement slightly); several good captures are needed.
   - If the sensor is tapped immediately after locking, `kscreenlocker_greet`
     can log `Worker not ready yet, cannot authenticate.` while the
     `kscreenlocker_worker kde-fingerprint` process starts; wait a moment or
@@ -95,6 +100,9 @@ on `0d9f019d...`:
     completion can appear to do nothing because the dialog/state has already
     moved on.
   - A partial/low-coverage touch returns no-match; press firmly and centered.
+  - SDDM fingerprint login looks like a hang while `pam_fprintd` waits; the
+    greeter info message prompts for the finger. Fingerprint-only login leaves
+    KWallet locked.
 - **Not enabled by default:** fingerprint for `sudo`/polkit/admin prompts is
   not wired into `system-auth`; screen unlock (`kde-fingerprint`) and SDDM
   login (`/etc/pam.d/sddm`) are enabled (password fallback remains). A
@@ -111,12 +119,24 @@ The image uses **SDDM 0.21** instead of `plasmalogin`:
   ```
   auth [success=1 new_authtok_reqd=1 default=ignore] pam_unix.so try_first_pass likeauth nullok
   auth sufficient pam_fprintd.so
+  -auth optional pam_gnome_keyring.so
+  -auth optional pam_kwallet5.so
+  auth required pam_permit.so
   ```
-  followed by keyring/kwallet optional auth and standard account/password/
-  session stacks.
+  followed by standard account/password/session stacks. The trailing
+  `pam_permit.so` is required: without it, when `pam_unix` succeeds and jumps
+  over `pam_fprintd` to the end of the auth stack, PAM returns Permission
+  denied. (`pam_env.so` as the trailing required auth module also failed in
+  this setup; keep it in the session stack only.)
 - At the SDDM login prompt: type your password and press Enter (normal login +
-  KWallet unlock), or leave the password field empty and press Enter to start
-  the fingerprint scan. You can retry with a password afterward.
+  KWallet unlock), or leave the password field empty and press Enter/click the
+  arrow. PAM starts `pam_fprintd`; SDDM/Greeter appears busy while waiting and
+  logs/displays “Place your right middle finger on the fingerprint reader”;
+  scan the finger to log in. You can retry with a password afterward. SDDM has
+  no dedicated fingerprint button; this is the normal PAM flow on Breeze.
+- **Live-validated 2026-12-31 on device:** password login, fingerprint login
+  (empty password + Enter then scan), KDE enrollment, and KScreenLocker
+  unlock. Fingerprint-only login leaves KWallet locked (no password token).
 - KWallet cannot be unlocked by fingerprint alone; a fingerprint-only login
   leaves the wallet locked until you enter your password.
 - `sddm.service` is enabled and `/etc/systemd/system/display-manager.service`

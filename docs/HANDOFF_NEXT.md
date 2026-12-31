@@ -43,21 +43,26 @@ duplicating detail.
   `arch-navi/kernel/linux-mtk-wip/`. Config-only `CONFIG_BT_RFCOMM=y` +
   `CONFIG_INPUT_UINPUT=y`; 102 built-ins asserted.
 - **Current Arch image:** `arch-navi/arch-rootfs/navi-arch-kde.img` sha256
-  `d0e54424586200f609bbc37f88bb59b2804522edd7b65a935c48ddaf89ba8180`
+  `424c04006b7bef1230d2e4d97079ae852384f5b153e8acec2cdf318f0f7c3ed2`
   (kernel build #60 Image / 31 commits; other artifact hashes in
-  `CHECKPOINT.md`). Built 2026-12-31 17:13 UTC from the previous validated
-  overlay plus **SDDM 0.21** login (Breeze theme; `/etc/pam.d/sddm`
-  password-first / `pam_fprintd` on empty-password submit; `plasmalogin`
-  disabled) and `sddm`/`busybox` packages. **Preflight passed; pending
-  flash/live SDDM validation.** Previous `e480f9e3...` was live-validated
-  2026-12-31 (KDE System Settings fingerprint enrollment, `fprintd-verify`
-  `verify-match`, KScreenLocker fingerprint unlock; archived
-  `work/archive/navi-arch-e480f9e3/`). Next: flash `d0e54424...`, test SDDM
-  password login (KWallet unlock) and empty-password Enter → fingerprint
-  login, then KDE enrollment/screen unlock; quirk notes in `FINGERPRINT.md`.
-  KCM notice about boot/login unsupported is generic KDE text; sudo/polkit
-  fingerprint auth not enabled by default; wrong-finger UI test optional.
-  Last fully live-validated image `0d9f019d...` (battery KCM/CLI, 2026-12-31)
+  `CHECKPOINT.md`). Built 2026-12-31 21:09 UTC from the validated overlay plus
+  **SDDM 0.21** login (Breeze theme; `/etc/pam.d/sddm` password-first /
+  `pam_fprintd` on empty-password submit, with trailing required
+  `pam_permit.so` fix), `sddm`/`busybox` packages. **Preflight passed;
+  live-validated on device 2026-12-31** (PAM fix applied live on the flashed
+  `d0e54424...` image and baked into this rebuild): SDDM password login, SDDM
+  fingerprint login (empty password + Enter, wait for “Place your right middle
+  finger on the fingerprint reader”, scan), KDE System Settings enrollment,
+  KScreenLocker Meta+L unlock all work. Previous `d0e54424...` archived under
+  `work/archive/navi-arch-d0e54424/`; `e480f9e3...` under
+  `work/archive/navi-arch-e480f9e3/`. Notes: SDDM appears busy while
+  `pam_fprintd` waits; fingerprint-only login leaves KWallet locked; enrollment
+  retries are silent in KCM (good captures advance; retry flat/firm after a
+  pause); kscreenlocker immediate-tap worker race remains. Next: flash
+  `424c0400...` (optional confirmation) and push local commits; remaining
+  optional follow-ups unchanged (wrong-finger UI test, sudo/polkit decision).
+  Last fully live-validated image before this was `e480f9e3...` (KDE
+  fingerprint/KScreenLocker); `0d9f019d...` (battery KCM/CLI, 2026-12-31)
   archived under `work/archive/navi-arch-0d9f019d/`. Earlier `91607fc7...`
   (archived `work/archive/navi-arch-91607fc7/`) bakes DP/ANX7625 audio (UCM
   HDMI + WirePlumber `S24_32LE` rule) + Vulkan (`vulkan-panfrost` 1:26.3.3-1,

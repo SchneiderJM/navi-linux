@@ -14,7 +14,7 @@ physical sectors, GPT (disk GUID `C303FE9D-A94D-2A46-928C-DC4FF7B9DCD6`).
 | Part | Size | Type / label | Notes |
 |---|---|---|---|
 | `sda1` | 230 GiB | Linux filesystem / `STATE` | no filesystem detected; candidate for Arch rootfs |
-| `sda2` | 32 MiB | ChromeOS kernel / `KERN-A` | 32 MiB fits current 20,475,904 B kpart |
+| `sda2` | 32 MiB | ChromeOS kernel / `KERN-A` | 32 MiB fits current 20,021,248 B kpart |
 | `sda3` | 4 GiB | ChromeOS root / `ROOT-A`, ext4 | too small for current 4.43 GiB btrfs image |
 | `sda4` | 32 MiB | ChromeOS kernel / `KERN-B` | second A/B kernel slot |
 | `sda5` | 4 GiB | ChromeOS root / `ROOT-B`, ext4 | too small for current rootfs |
