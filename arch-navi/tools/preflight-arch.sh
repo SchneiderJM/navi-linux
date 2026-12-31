@@ -74,6 +74,11 @@ if [ -f "$R/etc/udev/rules.d/90-navi-cros-ec.rules" ] && grep -q 'KERNEL=="cros_
 else
   fail "battery EC read-only udev rule missing"
 fi
+if [ -x "$R/usr/lib/fprintd" ] && [ -f "$R/usr/lib/security/pam_fprintd.so" ] && [ -f "$R/usr/lib/libfprint-2.so.2" ] && grep -aq crfpmoc "$R/usr/lib/libfprint-2.so.2.0.0"; then
+  ok "fingerprint stack (fprintd + pam_fprintd + libfprint crfpmoc)"
+else
+  fail "fingerprint stack incomplete (need fprintd, pam_fprintd, libfprint crfpmoc)"
+fi
 KCM_SO="$R/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_navi_battery.so"
 if [ -f "$KCM_SO" ] && python3 - "$KCM_SO" <<'PYCHECK'
 import struct, sys

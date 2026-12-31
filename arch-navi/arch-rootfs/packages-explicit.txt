@@ -8,7 +8,10 @@ btrfs-progs
 dhcpcd
 ex-vi-compat
 firefox
+fprintd
 kde-applications-meta
+libfprint-crfpmoc
+libgusb
 mesa
 nano
 net-tools

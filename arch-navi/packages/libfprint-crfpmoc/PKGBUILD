@@ -1,0 +1,37 @@
+# Local libfprint package with the crfpmoc driver for ChromeOS fingerprint
+# MCUs (/dev/cros_fp). Source is the crfpmoc branch of lugnut42/libfprint
+# (downstream of upstream libfprint MR !512). The stock Arch libfprint
+# 1.94.100 has no cros_fp driver.
+pkgname=libfprint-crfpmoc
+pkgver=1.94.100
+pkgrel=1
+pkgdesc="libfprint with the crfpmoc ChromeOS fingerprint MCU driver (/dev/cros_fp)"
+url="https://fprint.freedesktop.org/"
+arch=('aarch64' 'x86_64')
+license=('LGPL-2.1-or-later')
+groups=('fprint')
+depends=('libgcc' 'glib2' 'glibc' 'libgudev' 'libgusb' 'openssl' 'pixman')
+makedepends=('git' 'glib2-devel' 'meson' 'pkgconf' 'systemd' 'zstd')
+provides=('libfprint=1.94.100' 'libfprint-2.so=2-64')
+conflicts=('libfprint' 'libfprint-git')
+options=('!debug')
+
+_repo=${LIBFPRINT_REPO:-https://github.com/lugnut42/libfprint.git}
+_commit=e0cebe40636941b7684666d63e1068cec527f105
+source=("libfprint::git+$_repo#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+  meson setup libfprint build \
+    --prefix=/usr \
+    --libdir=lib \
+    -D drivers=crfpmoc \
+    -D introspection=false \
+    -D doc=false \
+    -D installed-tests=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

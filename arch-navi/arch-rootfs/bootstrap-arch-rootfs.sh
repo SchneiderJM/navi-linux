@@ -75,7 +75,7 @@ sed -i "/^\[options\]/a DisableSandbox" /etc/pacman.conf
 mkdir -p /tmp/navi-alpm-hooks
 mv /usr/share/libalpm/hooks/*mkinitcpio*.hook /tmp/navi-alpm-hooks/ 2>/dev/null || true
 pacman -Syu --noconfirm --disable-download-timeout
-mapfile -t PKGS < <(grep -vE "^\s*(#|$)" /packages-explicit.txt)
+mapfile -t PKGS < <(grep -vE "^\s*(#|$)" /packages-explicit.txt | grep -vx 'libfprint-crfpmoc')
 pacman -S --needed --noconfirm --disable-download-timeout "${PKGS[@]}"
 mv /tmp/navi-alpm-hooks/*mkinitcpio*.hook /usr/share/libalpm/hooks/ 2>/dev/null || true
 rmdir /tmp/navi-alpm-hooks 2>/dev/null || true
@@ -102,6 +102,9 @@ systemd-sysusers >/dev/null 2>&1 || true
 systemd-tmpfiles --create >/dev/null 2>&1 || true
 rm -f /packages-explicit.txt
 '
+
+echo "=== Build/install local libfprint-crfpmoc package ==="
+"$ROOT/packages/libfprint-crfpmoc/build-in-rootfs.sh" "$OUT"
 
 echo "=== Apply canonical overlay/firmware and service enablement ==="
 NAVI_ROOTFS="$OUT" "$DIR/apply-arch-overlay.sh" "$OUT"

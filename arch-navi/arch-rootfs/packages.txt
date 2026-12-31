@@ -154,6 +154,7 @@ flatpak-kcm 6.8.4-1
 fluidsynth 2.6.4-1
 fmt 12.2.1-1
 fontconfig 2:2.18.4-1
+fprintd 1.94.5-2
 frameworkintegration 6.33.0-1
 francis 26.12.0-1
 freecell-solver 6.16.0-2
@@ -593,6 +594,7 @@ libfdk-aac 3.0.0-1
 libffi 3.8.3-1
 libfido2 1.17.0-2
 libfontenc 1.1.10-1
+libfprint-crfpmoc 1.94.100-1
 libfreeaptx 0.2.2-1
 libfyaml 0.9.6-3
 libgcc 16.1.1+r12+g301eb08fa2c5-1
@@ -607,6 +609,7 @@ libgpg-error 1.62-1
 libgphoto2 2.5.34-1
 libgravatar 26.12.0-1
 libgudev 238-4
+libgusb 0.4.9-2
 libheif 1.23.7-2
 libical 4.0.9-1
 libice 1.1.2-1
