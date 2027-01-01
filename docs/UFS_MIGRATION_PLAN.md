@@ -44,8 +44,9 @@ initrd; cmdline is `root=LABEL=rootpart rootwait rw`; userspace mounts
 - **Do not write `/dev/sda*` during planning.** Any migration step requires an
   explicit user go-ahead, a verified USB recovery image and a GPT/kernel-slot
   backup first.
-- Never modify firmware/SPI, GBB flags, VPD or the ChromeOS recovery/miniOS
-  partitions.
+- Never modify firmware/SPI, VPD or the ChromeOS recovery/miniOS partitions;
+  GBB dev-mode flag changes are only allowed via `GBB_DEV_FLAGS.md` (Ti50 CCD
+  recovery prep first; currently unapplied).
 - Preserve the existing GPT unless a later, separately approved step needs a
   partition edit; if editing, use 4K-sector-aware tools and keep a raw GPT
   backup.
@@ -118,7 +119,7 @@ initrd; cmdline is `root=LABEL=rootpart rootwait rw`; userspace mounts
   header; keep the validated USB image.
 - If internal boot fails: boot USB recovery (`Ctrl+U`), restore `KERN-A/B` and
   GPT attributes, or restore the archived USB image; never touch firmware/SPI/
-  GBB/VPD.
+  VPD, and only change GBB via `GBB_DEV_FLAGS.md`.
 - If Stage 1 rootfs fails: USB remains the boot medium; point its cmdline back
   to `LABEL=rootpart` or restore the USB rootfs archive.
 

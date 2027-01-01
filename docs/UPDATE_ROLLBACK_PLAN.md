@@ -79,7 +79,8 @@ while keeping a known-good slot for one-step rollback.
 | New kernel slot on USB | restore saved slot payload + bootpart + GPT attrs, or re-enable old slot priority |
 | Future internal kernel | restore saved KERN-A/B payload and GPT attrs; boot USB recovery |
 | Userspace/rootfs | rebuild from overlay/pinned packages or restore archived btrfs/USB image |
-| Chip firmware/SPI/GBB/VPD | **never modified**; recovery USB + ChromeOS recovery path retained |
+| Chip firmware/SPI/VPD | **never modified**; recovery USB + ChromeOS recovery path retained |
+| Dev-mode GBB flags | only via `GBB_DEV_FLAGS.md` (backup + Ti50 CCD/SuzyQ recovery prep + rehearsal; restore original GBB/RO to roll back) |
 
 ## Implementation checklist (future, after hardware validation)
 

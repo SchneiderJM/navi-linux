@@ -17,7 +17,8 @@ duplicating detail.
 7. `KERNEL_PATCHES.md` + `arch-navi/kernel/UPSTREAM_STATUS.md` — patch
    inventory, unwind rules, upstream checks.
 8. `UFS_MIGRATION_PLAN.md` + `UPDATE_ROLLBACK_PLAN.md` — storage/update plans.
-9. `daily_driver_readiness.md` — per-feature laptop readiness matrix.
+9. `GBB_DEV_FLAGS.md` — dev-mode GBB flags + Ti50 CCD/SuzyQ recovery prep.
+10. `daily_driver_readiness.md` — per-feature laptop readiness matrix.
 
 ## Current state (2026-12-31)
 
@@ -140,7 +141,9 @@ duplicating detail.
    soak, audio s2idle soak, and final audio sign-off remain optional.
 3. **Internal UFS rootfs/boot migration** (largest structural item):
    read-only inventory + staged plan done (`UFS_MIGRATION_PLAN.md`); no UFS
-   writes performed. Keep recovery USB; never modify firmware/SPI/GBB/VPD.
+   writes performed. Keep recovery USB; do not modify firmware/SPI/VPD; dev-mode
+  GBB flag changes only via `GBB_DEV_FLAGS.md` (currently unapplied: flags
+  `0x0`; includes Ti50 CCD/SuzyQ recovery prep/backup/rehearsal).
 4. **Update/rollback workflow:** kernel metadata is parameterized
    (`arch-navi/kernel/kernel-{baseline,release}`,
    `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up
@@ -175,7 +178,8 @@ duplicating detail.
   unwinding. Keep kernel tree clean and `check-kernel.sh`,
   `check-navi-config.sh`, `check-docs.sh` passing.
 - **Never write internal ChromeOS storage** (`/dev/sda*`) without a plan;
-  never modify firmware/SPI/GBB/VPD; keep ChromeOS recovery USB.
+  do not modify firmware/SPI/VPD; GBB dev-mode flags only via
+  `GBB_DEV_FLAGS.md`; keep ChromeOS recovery USB.
 - **Arch rootfs changes** go through `arch-navi/overlay/` +
   `build-arch-image.sh`, not live SSH. Flash with
   `arch-navi/tools/flash-navi-arch-image.sh /dev/sdX`, verify with

@@ -639,6 +639,8 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
   headset, media keys, speaker stress, BT A2DP/HFP-diagnostic validation and
   external DP audio are done; final production sign-off/optional soak remain
   open; volume-safety policy accepted as-is/no clamp (see above). Keep ChromeOS recovery USB; do not
-  modify firmware/SPI/GBB/VPD.
+  modify firmware/SPI/VPD; dev-mode GBB flag changes only via the Ti50
+  CCD/SuzyQ-backed procedure in `GBB_DEV_FLAGS.md` (currently unapplied: flags
+  `0x0`).
 - Historical logs and superseded image hashes are retained in `work/logs-*`
   and `work/archive/`; do not treat them as current state.

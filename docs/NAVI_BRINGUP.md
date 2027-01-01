@@ -249,9 +249,12 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   PS5511 hub (`1da0:5511/55a1`, "NAVI_V1.1.7.3") on `ssusb0`; `ssusb1` is the
   internal camera. No exposed direct DRD/role-switch port exists without
   hardware change. The MTU3 gadget driver itself is mainlined in 7.3.
-- **Do not touch firmware/SPI or GBB flags/developer mode.** Keep a ChromeOS
-  recovery USB; external boot has a 30 s developer warning + beep (`Ctrl+U`
-  skips). Never boot the old 6.6.76 vendor image.
+- **Firmware/GBB safety:** do not modify firmware/SPI/VPD; changing dev-mode
+  GBB flags requires the Ti50 CCD/SuzyQ recovery prep, private full-SPI backup,
+  SuzyQ write rehearsal, and rollback procedure in `GBB_DEV_FLAGS.md`. Current
+  state remains unapplied (GBB flags `0x0`, 30 s developer warning + beep;
+  `Ctrl+U` skips). Keep a ChromeOS recovery USB; never boot the old 6.6.76
+  vendor image.
 
 ## Suspend / lid / power
 
