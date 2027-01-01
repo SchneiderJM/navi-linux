@@ -9,20 +9,38 @@ $BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
 $BB mkdir -p /dev/pts /newroot
 $BB mount -t devpts devpts /dev/pts 2>/dev/null || true
 
+ROOTSPEC=""
+if [ -r /proc/cmdline ]; then
+    for arg in $($BB cat /proc/cmdline); do
+        case "$arg" in
+            root=*) ROOTSPEC="${arg#root=}" ;;
+        esac
+    done
+fi
+[ -n "$ROOTSPEC" ] || ROOTSPEC="LABEL=rootpart"
+echo "navi-init: root spec $ROOTSPEC"
+
 ROOTDEV=""
 i=0
 while [ "$i" -lt 30 ]; do
-    ROOTDEV=$($BB findfs LABEL=rootpart 2>/dev/null) || ROOTDEV=""
+    case "$ROOTSPEC" in
+        LABEL=*|UUID=*)
+            ROOTDEV=$($BB findfs "$ROOTSPEC" 2>/dev/null) || ROOTDEV=""
+            ;;
+        *)
+            [ -b "$ROOTSPEC" ] && ROOTDEV="$ROOTSPEC" || ROOTDEV=""
+            ;;
+    esac
     [ -n "$ROOTDEV" ] && break
     $BB sleep 1
     i=$((i + 1))
 done
 if [ -z "$ROOTDEV" ]; then
-    echo "navi-init: ERROR rootpart not found; rebooting in 20s"
+    echo "navi-init: ERROR root device ($ROOTSPEC) not found; rebooting in 20s"
     $BB sync; $BB sleep 20; $BB reboot -f
 fi
 if ! $BB mount -t btrfs -o rw "$ROOTDEV" /newroot; then
-    echo "navi-init: ERROR failed to mount rootpart; rebooting in 20s"
+    echo "navi-init: ERROR failed to mount root device ($ROOTDEV); rebooting in 20s"
     $BB sync; $BB sleep 20; $BB reboot -f
 fi
 

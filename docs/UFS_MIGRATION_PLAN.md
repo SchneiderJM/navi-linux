@@ -55,9 +55,10 @@ initrd; cmdline is `root=LABEL=rootpart rootwait rw`; userspace mounts
 
 ## Proposed target design (future)
 
-1. **Rootfs on `STATE` (`sda1`, 230 GiB):** reformat to btrfs with a distinct
-   label (e.g. `navi-root`) and use `root=PARTUUID=102ea47c-aad3-9942-bf36-1cc5af92ca2e`
-   (or a new explicit root label) so the USB `LABEL=rootpart` cannot collide.
+1. **Rootfs on `STATE` (`sda1`, 230 GiB):** reformat to btrfs with distinct
+   label **`navi-root`** and use `root=LABEL=navi-root` (busybox `findfs`
+   supports LABEL/UUID but not PARTUUID; avoids colliding with USB
+   `LABEL=rootpart`).
    `navi-grow-rootfs.service` works unchanged on btrfs. Preserve/archive the
    current 4.43 GiB rootfs and resize to the partition size.
 2. **Kernel slots on `KERN-A`/`KERN-B` (32 MiB each):** keep ChromeOS A/B
@@ -83,14 +84,17 @@ initrd; cmdline is `root=LABEL=rootpart rootwait rw`; userspace mounts
 
 ## Staged migration plan (not started)
 
-**Stage 0 — backup and preparation**
-- Confirm user approval; save/archive the current working USB image and its
-  manifest/hashes; keep a second recovery USB if possible.
-- Capture GPT header/table and partition metadata for `/dev/sda` read-only into
-  a host backup; record existing partition UUIDs/attrs.
-- Prepare an internal-rootfs test image/kpart variant (distinct root label or
-  PARTUUID, `/boot` inside rootfs, no bootpart dependency) and run offline
-  preflight. Do not flash internal storage yet.
+**Stage 0 — backup and preparation (in progress)**
+- [x] Confirm user approval; current validated USB image metadata archived at
+  `work/archive/navi-arch-424c0400/`; current image/manifest remain in place.
+- [ ] Capture GPT header/table and partition metadata for `/dev/sda` read-only
+  into a host backup (`arch-navi/tools/backup-ufs-gpt.sh`); record existing
+  partition UUIDs/attrs.
+- [x] Prepared internal-rootfs test assets in `work/ufs/` via
+  `arch-navi/arch-rootfs/build-ufs-assets.sh` (rootfs btrfs label `navi-root`
+  with internal fstab; UFS kpart `root=LABEL=navi-root`; initrd now parses
+  `root=`); `arch-navi/tools/preflight-ufs.sh` passes. Do not flash internal
+  storage yet.
 
 **Stage 1 — internal rootfs while still booting kernel from USB**
 - With explicit approval, create btrfs on `sda1`, copy the Arch rootfs (or

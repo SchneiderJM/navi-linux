@@ -22,9 +22,10 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
     (`arch-navi/tools/build-kernel.sh` clones upstream + applies patches)
   - `build-wip/` — **generated/gitignored** kernel build output
 - `boot/`:
-  - `image-src/` — tracked FIT `navi.its`, cmdlines, README; generated
+  - `image-src/` — tracked FIT `navi.its`, USB/UFS cmdlines, README; generated
     `bootloader.bin` zero stub (4 KiB)
-  - `initrd/` — tracked `init` + README; generated `bin/busybox`, firmware
+  - `initrd/` — tracked `init` (reads root= from cmdline; defaults to
+    `LABEL=rootpart`) + README; generated `bin/busybox`, firmware
   - `Image-wip95`, `dtb-sku{0,1,2,5}.dtb`, `navi-arch.kpart`,
     `bootpart-arch.img` — generated/gitignored (built by `build-kernel.sh` /
     `build-arch-image.sh`)
@@ -50,6 +51,8 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
     tarball + explicit package list + overlay
   - `build-arch-image.sh` — rebuild rootfs btrfs, initrd/kpart/bootpart, GPT
     disk image, manifest/checksums
+  - `build-ufs-assets.sh` — build internal-UFS rootfs (`navi-root`) + kpart in
+    `work/ufs/` without touching current USB artifacts
   - `apply-arch-overlay.sh` — apply overlay/firmware/KCM and service enablement
   - `run-chroot.sh`, `run-host-pacman.sh` — unprivileged userns + qemu chroot
   - `packages-explicit.txt`, `packages.txt`, `navi-arch-manifest.env` — package
@@ -72,6 +75,9 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
   - `render-daily-driver-readiness.py` — regenerate
     `../docs/daily_driver_readiness.html` from markdown
   - `preflight-arch.sh` — offline preflight before flashing
+  - `preflight-ufs.sh` — offline preflight for internal-UFS rootfs/kpart
+    assets (`work/ufs/`)
+  - `backup-ufs-gpt.sh` — read-only internal-UFS GPT/metadata backup
   - `flash-navi-arch-image.sh`, `verify-navi-arch-usb.sh` — USB image flash/test
   - `update-usb-kernel.sh` — backed-up KernelA/B + bootpart update/rollback
     for USB image/disk (image-copy tested; hardware test pending)
