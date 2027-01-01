@@ -134,9 +134,14 @@ The image uses **SDDM 0.21** instead of `plasmalogin`:
   logs/displays “Place your right middle finger on the fingerprint reader”;
   scan the finger to log in. You can retry with a password afterward. SDDM has
   no dedicated fingerprint button; this is the normal PAM flow on Breeze.
-- **Live-validated 2026-12-31 on device:** password login, fingerprint login
-  (empty password + Enter then scan), KDE enrollment, and KScreenLocker
-  unlock. Fingerprint-only login leaves KWallet locked (no password token).
+- **Live-validated 2026-12-31 on device; clean flash validated 2027-01-01:**
+  password login, fingerprint login (empty password + Enter then scan), KDE
+  enrollment, and KScreenLocker unlock. Fingerprint-only login leaves KWallet
+  locked (no password token). The FPMCU reports coverage progress 0-100% and
+  needs roughly 13-14 good captures (each good capture adds ~7-8% coverage),
+  while `crfpmoc` advertises only 5 stages — the KCM progress stops updating
+  around 5/6 (`.833`) even though enrollment is still accumulating coverage;
+  keep scanning until firmware reaches 100% and commits/downloads.
 - `sddm.service` is enabled and `/etc/systemd/system/display-manager.service`
   points to it; `plasmalogin.service` is disabled.
 - This SDDM configuration is built into the image; live validation status is

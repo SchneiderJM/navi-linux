@@ -10,11 +10,12 @@ under `arch-navi/`.
   #60, 31 commits + battery KCM/CLI + fingerprint stack + **SDDM 0.21**
   replacing disabled Plasma Login Manager, with fixed `/etc/pam.d/sddm`
   trailing `pam_permit.so`; rootfs includes static `busybox` and `sddm`):
-  offline preflight passed. **Live-validated on device 2026-12-31** (PAM fix
-  applied live on the flashed `d0e54424...` image, now baked into this
-  rebuild): SDDM password login works; SDDM fingerprint login works (empty
-  password submit + Enter then scan); KDE System Settings fingerprint
-  enrollment worked; KScreenLocker Meta+L unlock worked. Previous
+  offline preflight passed. **Clean flash of `424c0400...` validated on device
+  2027-01-01** (and same configuration live-validated 2026-12-31 on the
+  previous flashed image with the PAM fix applied): SDDM password login works;
+  SDDM fingerprint login works (empty password submit + Enter then scan); KDE
+  System Settings fingerprint enrollment worked; KScreenLocker Meta+L unlock
+  worked. Previous
   **`d0e54424...`** was the first SDDM image (with live PAM fix on device) and
   is archived as checksum/manifest metadata under
   `work/archive/navi-arch-d0e54424/`; earlier **`e480f9e3...`** live-validated
@@ -30,8 +31,8 @@ under `arch-navi/`.
   active); archived under `work/archive/navi-arch-0d9f019d/`. `navi-smoke`
   audio guardrails are fixed to the approved 231/127 ceilings and included in
   current images. `91607fc7...` archived under `work/archive/navi-arch-91607fc7/`.
-  Device currently runs previously flashed `d0e54424...` with the live PAM
-  fix; clean flash of `424c0400...` is the next test step.
+  Device runs the clean-flashed `424c0400...` image; SDDM password/fingerprint
+  login and KScreenLocker unlock validated 2027-01-01.
 - **Historical milestone — `91607fc7...` (2026-12-29):** kernel build #60,
   31 commits #28/#29/#30/#31 + baked DP audio + Vulkan; booted cleanly (0
   failed system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30

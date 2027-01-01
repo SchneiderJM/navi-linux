@@ -12,7 +12,7 @@ greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 Xwayland/camera/media/fingerprint/EC).
 **Latest Arch Linux ARM + KDE Plasma image `424c0400...`** (kernel build #60
 / 31 commits, built 2026-12-31 21:09 UTC, preflight passed, **live-validated
-2026-12-31** with PAM fix baked in; adds SDDM 0.21 login with
+2026-12-31** with PAM fix baked in; clean flash validated 2027-01-01; adds SDDM 0.21 login with
 password/fingerprint PAM + fingerprint stack fprintd + libfprint-crfpmoc;
 SDDM password login, SDDM fingerprint login, KDE enrollment, KScreenLocker
 Meta+L unlock all validated; previous `d0e54424...` and `e480f9e3...` archived

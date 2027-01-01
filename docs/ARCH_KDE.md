@@ -28,7 +28,9 @@ passed on device 2026-12-31** (the PAM fix was applied live on the flashed
   - Enrollment is finicky (good captures only advance; low coverage or
     IMMOBILE retries are silent in the KCM dialog; press flat/firm, lift, pause
     and retry); kscreenlocker immediate-tap worker-start race remains.
-  Earlier `e480f9e3...` was live-validated 2026-12-31 for KDE fingerprint /
+  Clean flash of `424c0400...` was validated on device 2027-01-01 (SDDM
+  password + fingerprint login, fingerprint enrollment, KScreenLocker Meta+L
+  unlock). Earlier `e480f9e3...` was live-validated 2026-12-31 for KDE fingerprint /
 KScreenLocker; `0d9f019d...` for battery KCM; `91607fc7...`
 (kernel build #60, same display/audio/
 Vulkan/display stack) booted cleanly and was validated live 2026-12-29: 0

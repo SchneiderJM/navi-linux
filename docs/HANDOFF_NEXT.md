@@ -48,19 +48,21 @@ duplicating detail.
   `CHECKPOINT.md`). Built 2026-12-31 21:09 UTC from the validated overlay plus
   **SDDM 0.21** login (Breeze theme; `/etc/pam.d/sddm` password-first /
   `pam_fprintd` on empty-password submit, with trailing required
-  `pam_permit.so` fix), `sddm`/`busybox` packages. **Preflight passed;
-  live-validated on device 2026-12-31** (PAM fix applied live on the flashed
-  `d0e54424...` image and baked into this rebuild): SDDM password login, SDDM
+  `pam_permit.so` fix), `sddm`/`busybox` packages. **Preflight passed; clean
+  flash validated on device 2027-01-01** (configuration first live-validated
+  2026-12-31 with the PAM fix applied on `d0e54424...` and baked into this
+  rebuild; enrollment re-tested on the clean flash): SDDM password login, SDDM
   fingerprint login (empty password + Enter, wait for “Place your right middle
   finger on the fingerprint reader”, scan), KDE System Settings enrollment,
   KScreenLocker Meta+L unlock all work. Previous `d0e54424...` archived under
   `work/archive/navi-arch-d0e54424/`; `e480f9e3...` under
   `work/archive/navi-arch-e480f9e3/`. Notes: SDDM appears busy while
   `pam_fprintd` waits; fingerprint-only login leaves KWallet locked; enrollment
-  retries are silent in KCM (good captures advance; retry flat/firm after a
-  pause); kscreenlocker immediate-tap worker race remains. Next: flash
-  clean test flash of `424c0400...` and push local commits; remaining
-  optional follow-ups unchanged (wrong-finger UI test, sudo/polkit decision).
+  firmware coverage needs ~13-14 good captures (0-100%) while `crfpmoc`
+  advertises 5 stages, so the KCM looks stuck around 5/6 — keep giving good
+  captures until firmware hits 100% and commits/downloads; kscreenlocker
+  immediate-tap worker race remains. Remaining optional follow-ups unchanged
+  (wrong-finger UI test, sudo/polkit decision, progress-reporting tweak).
   Last fully live-validated image before this was `e480f9e3...` (KDE
   fingerprint/KScreenLocker); `0d9f019d...` (battery KCM/CLI, 2026-12-31)
   archived under `work/archive/navi-arch-0d9f019d/`. Earlier `91607fc7...`
@@ -93,12 +95,15 @@ duplicating detail.
   validated live 2026-12-29).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme` (passwordless sudo still provisioned
-  for dev, but battery KCM no longer relies on it); rootfs on USB. Device is
-  currently running the previously flashed `d0e54424...` image with the live
-  `/etc/pam.d/sddm` PAM fix; clean test flash of `424c0400...` is pending.
-  SDDM password login, SDDM fingerprint login, KDE enrollment, and
-  KScreenLocker Meta+L unlock were live-validated 2026-12-31; battery KCM/CLI
-  was live-validated 2026-12-31 on `0d9f019d...` and carried forward.
+  for dev, but battery KCM no longer relies on it); rootfs on USB. Device runs
+  the clean-flashed `424c0400...` image. SDDM password login, SDDM fingerprint
+  login, KDE enrollment, and KScreenLocker Meta+L unlock were validated on the
+  clean flash 2027-01-01 (same config live-validated 2026-12-31 on the prior
+  flash with the live PAM fix); battery KCM/CLI was live-validated 2026-12-31
+  on `0d9f019d...` and carried forward. Enrollment quirk: firmware reports
+  coverage 0-100% (needs ~13-14 good captures) while `crfpmoc` advertises 5
+  stages, so the KCM looks stuck around 5/6; keep giving good captures until
+  firmware reaches 100% (template then commits/downloads).
   `navi-smoke` audio guardrails are fixed to 231/127 in current images.
   Earlier #31 build `ac944bf2...` black-screened (NULL `client->chan`) and was
   fixed in amended #31. Use the monitor 3.5 mm audio jack for DP audible
