@@ -334,8 +334,10 @@ With WP still disabled and back in ChromeOS:
 futility gbb --flash --flags=0x19
 ```
 
-`futility gbb --flash` reads the FMAP + GBB, rewrites only the `GBB` region, and
-refuses if write protection is still enabled. Then read back and verify:
+This is **not a full firmware reflash**: `futility gbb --flash` reads the FMAP
++ GBB, rewrites only the 12 KiB `GBB` region (`0x003f3000`-`0x003f5eff`), and
+refuses if write protection is still enabled. Full-image flashrom writes are
+only for rollback/recovery. Then read back and verify:
 
 ```bash
 sudo futility read -p host "$BACKUP_DIR/navi-spi-after.bin"
