@@ -224,6 +224,18 @@ Each capability change may prompt for a power-button press; complete the
 prompts. Verify in `gsctool -a -I` that `AllowUnverifiedRo`, `OverrideWP`,
 `FlashAP`, `FlashEC`, `OpenNoDevMode`, and `OpenFromUSB` show `Always`.
 
+There is no separate "SuzyQ mode" switch. The capabilities that actually enable
+SuzyQ/CCD flashing are `FlashAP:always` (allows AP SPI programming over CCD
+regardless of CCD privilege state) plus `OverrideWP:always` (allows GSC to
+override hardware write protect). `OpenNoDevMode:always` +
+`OpenFromUSB:always` make it possible to run `ccd open` from the GSC console
+without developer mode if the AP is unbootable, after the transient CCD Open
+state is lost. `AllowUnverifiedRo:always` lets the modified RO/GBB boot and is
+required before disabling WP. `FlashEC:always` optionally does the same for EC
+flashing. All are set in the Part B commands above and persist across power
+cycles; the SuzyQ cable is still required to attach the host to Ti50's CCD USB
+interface.
+
 Security tradeoff: these capabilities let someone with physical access to the
 SuzyQ/CCD port flash AP/EC firmware and override WP even while CCD is locked.
 That is intentional for brick recovery. Keep the device physically secure; to
