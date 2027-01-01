@@ -10,7 +10,7 @@ DOCS=(
   COLLABORA_STATUS_AUDIT.md collabora_status.md
   daily_driver_readiness.md daily_driver_readiness.html
   DISPLAY_BRINGUP.md DOCUMENT_AUDIT_INSTRUCTIONS.md FINGERPRINT.md
-  GBB_DEV_FLAGS.md HANDOFF_NEXT.md KERNEL_PATCHES.md NAVI_BRINGUP.md REMAINING_WORK.md
+  HANDOFF_NEXT.md KERNEL_PATCHES.md NAVI_BRINGUP.md REMAINING_WORK.md
   SUSPEND_RESEARCH.md UFS_MIGRATION_PLAN.md UPDATE_ROLLBACK_PLAN.md
 )
 FAIL=0
@@ -44,7 +44,7 @@ done
 for p in \
   README.md SUPPORT.md CONTRIBUTING.md .env.example \
   docs/BUILDING.md docs/ASSETS.md docs/CHECKPOINT.md docs/FINGERPRINT.md \
-  docs/KERNEL_PATCHES.md docs/ARCH_KDE.md \
+  docs/KERNEL_PATCHES.md docs/ARCH_KDE.md dev_mode_tweaks/README.md \
   arch-navi/arch-rootfs/build-arch-image.sh \
   arch-navi/arch-rootfs/bootstrap-arch-rootfs.sh \
   arch-navi/arch-rootfs/apply-arch-overlay.sh \
@@ -73,6 +73,7 @@ root = Path(sys.argv[1])
 files = [root/"README.md", root/"SUPPORT.md", root/"CONTRIBUTING.md"]
 files += sorted((root/"docs").glob("*.md"))
 files += [root/"arch-navi"/"README.md", root/"arch-navi"/"overlay"/"README.md"]
+files += [root/"dev_mode_tweaks"/"README.md"]
 link_re = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
 bad = 0
 for f in files:

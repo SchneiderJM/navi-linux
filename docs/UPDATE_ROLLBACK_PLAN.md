@@ -80,7 +80,7 @@ while keeping a known-good slot for one-step rollback.
 | Future internal kernel | restore saved KERN-A/B payload and GPT attrs; boot USB recovery |
 | Userspace/rootfs | rebuild from overlay/pinned packages or restore archived btrfs/USB image |
 | Chip firmware/SPI/VPD | **never modified**; recovery USB + ChromeOS recovery path retained |
-| Dev-mode GBB flags | only via `GBB_DEV_FLAGS.md` (backup + Ti50 CCD/SuzyQ recovery prep + rehearsal; restore original GBB/RO to roll back) |
+| Dev-mode GBB flags | only via `dev_mode_tweaks/README.md` (backup + Ti50 CCD/SuzyQ recovery prep + rehearsal; restore original GBB/RO to roll back) |
 
 ## Implementation checklist (future, after hardware validation)
 

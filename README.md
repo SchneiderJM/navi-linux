@@ -44,7 +44,7 @@ sudo ./arch-navi/tools/flash-navi-arch-image.sh /dev/sdX \
 Details: [docs/BUILDING.md](docs/BUILDING.md) ·
 [docs/ASSETS.md](docs/ASSETS.md) · [docs/ARCH_KDE.md](docs/ARCH_KDE.md) ·
 [docs/FINGERPRINT.md](docs/FINGERPRINT.md) ·
-[docs/GBB_DEV_FLAGS.md](docs/GBB_DEV_FLAGS.md) ·
+[dev_mode_tweaks/README.md](dev_mode_tweaks/README.md) ·
 [docs/CHECKPOINT.md](docs/CHECKPOINT.md) ·
 [CONTRIBUTING.md](CONTRIBUTING.md)
 

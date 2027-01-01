@@ -251,7 +251,7 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
   hardware change. The MTU3 gadget driver itself is mainlined in 7.3.
 - **Firmware/GBB safety:** do not modify firmware/SPI/VPD; changing dev-mode
   GBB flags requires the Ti50 CCD/SuzyQ recovery prep, private full-SPI backup,
-  SuzyQ write rehearsal, and rollback procedure in `GBB_DEV_FLAGS.md`. Current
+  SuzyQ write rehearsal, and rollback procedure in `dev_mode_tweaks/README.md`. Current
   state remains unapplied (GBB flags `0x0`, 30 s developer warning + beep;
   `Ctrl+U` skips). Keep a ChromeOS recovery USB; never boot the old 6.6.76
   vendor image.
