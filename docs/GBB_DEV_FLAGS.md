@@ -143,16 +143,17 @@ sudo chmod 700 "$BACKUP_DIR"
 Read the complete 8 MiB AP SPI flash twice and verify they are identical:
 
 ```bash
-sudo futility read -p host "$BACKUP_DIR/navi-spi-full-1.bin"
-sudo futility read -p host "$BACKUP_DIR/navi-spi-full-2.bin"
+sudo futility read "$BACKUP_DIR/navi-spi-full-1.bin"
+sudo futility read "$BACKUP_DIR/navi-spi-full-2.bin"
 ls -l "$BACKUP_DIR"/navi-spi-full-*.bin
 sha256sum "$BACKUP_DIR"/navi-spi-full-*.bin | tee "$BACKUP_DIR/spi-sha256.txt"
 cmp "$BACKUP_DIR/navi-spi-full-1.bin" "$BACKUP_DIR/navi-spi-full-2.bin"
 ```
 
-The size must be `8388608` bytes (`0x800000`). If `futility read -p host` fails,
-check `flashrom -p host -r ...` or `flashrom -p linux_mtd -r ...`; do not
-continue until two reads match.
+The size must be `8388608` bytes (`0x800000`). `futility read` defaults to the `internal` programmer; do not pass `-p host`
+(libflashrom does not have a programmer named `host`). If it still fails, try
+`futility read -p internal ...`, or read `/dev/mtd0` from the Arch USB
+(`sudo cat /dev/mtd0 > ...`); do not continue until two reads match.
 
 Save the current GBB state, FMAP, VPD, and metadata:
 
@@ -315,7 +316,7 @@ ChromeOS and verifying readback:
 ORIG_FLAGS=$(futility gbb --flags "$BACKUP_DIR/navi-spi-full-1.bin" | awk '{print $2}')
 echo "original flags: $ORIG_FLAGS"
 futility gbb --flash --flags="$ORIG_FLAGS"
-sudo futility read -p host "$BACKUP_DIR/navi-spi-rehearsal.bin"
+sudo futility read "$BACKUP_DIR/navi-spi-rehearsal.bin"
 cmp -l "$BACKUP_DIR/navi-spi-full-1.bin" "$BACKUP_DIR/navi-spi-rehearsal.bin"
 ```
 
@@ -340,7 +341,7 @@ refuses if write protection is still enabled. Full-image flashrom writes are
 only for rollback/recovery. Then read back and verify:
 
 ```bash
-sudo futility read -p host "$BACKUP_DIR/navi-spi-after.bin"
+sudo futility read "$BACKUP_DIR/navi-spi-after.bin"
 futility gbb --flags --explicit "$BACKUP_DIR/navi-spi-after.bin"
 cmp -l "$BACKUP_DIR/navi-spi-full-1.bin" "$BACKUP_DIR/navi-spi-after.bin"
 ```
@@ -398,7 +399,8 @@ sudo flashrom -p host -w "$BACKUP_DIR/navi-spi-full-1.bin"
 ```
 
 For the full restore use the programmer matching the booted environment
-(`-p host` in ChromeOS, `-p linux_mtd` in Linux with `/dev/mtd0`). Then
+(ChromeOS `flashrom -p host`/`-p internal` as supported; `-p linux_mtd` in
+Linux with `/dev/mtd0`). Then
 re-enable SW WP with `futility flash --wp-enable` and restore HW WP with
 `gsctool -a -w follow`.
 
