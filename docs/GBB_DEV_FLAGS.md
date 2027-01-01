@@ -106,8 +106,11 @@ opening the device and using an external SPI programmer.
 
 1. Keep the validated Arch USB image (`424c0400...` or newer known-good) and a
    ChromeOS recovery USB untouched as recovery media.
-2. Complete and verify all backups, Ti50 CCD recovery capabilities, and a
-   SuzyQ host read/write rehearsal before modifying GBB.
+2. Complete and verify all backups and Ti50 CCD recovery capabilities before
+   modifying GBB. If you have a SuzyQ/Servo cable, also complete the host
+   read/write rehearsal in Part C. If you do not, follow the no-SuzyQ variant in
+   Part C and understand that the external host recovery path is only exercised
+   if/when a cable is needed.
 3. Never run `ccd reset factory` (the GSC documentation notes it can
    permanently disable write protection). Do not enable CCD testlab mode or
    change GSC firmware as part of this procedure.
@@ -227,7 +230,7 @@ That is intentional for brick recovery. Keep the device physically secure; to
 revert later, restore the original RO firmware first and set the capabilities
 back to `default` (keep `AllowUnverifiedRo:always` while modified RO remains).
 
-## Part C — Verify SuzyQ/CCD recovery before writing
+## Part C — Verify SuzyQ/CCD recovery before writing (if you have a cable)
 
 Connect the SuzyQ cable to the host and Navi (SuzyQ cannot charge; ensure Navi
 is charged). On the host:
@@ -252,6 +255,42 @@ cmp -n 4194304 /path/to/navi-firmware-.../navi-spi-full-1.bin /tmp/navi-ccd-chec
   possible.
 
 Do **not** proceed if SuzyQ read fails or the read-only region mismatch occurs.
+
+### No-SuzyQ variant: prepare now, buy a cable only if needed
+
+You can open CCD and enable the persistent recovery capabilities in Part B
+without owning a SuzyQ: `gsctool -a -o` and `gsctool -a -I ...` use the AP's
+TPM vendor interface, not the external CCD USB interface. The capabilities
+(`AllowUnverifiedRo`, `OverrideWP`, `FlashAP`, `FlashEC`, `OpenNoDevMode`,
+`OpenFromUSB` all `always`) are stored in Ti50 and persist across power cycles;
+CCD Open state itself does not, but `OpenNoDevMode` + `OpenFromUSB` are
+specifically what let you reopen CCD from the GSC console later if the AP cannot
+boot.
+
+If no cable is available before the change:
+
+1. Complete Part A backups and Part B CCD open + persistent capabilities.
+2. Cold power-off/power-on and verify with `gsctool -a -I` that all six
+   capabilities still show `Always` (and `AllowUnverifiedRo` is not `default`).
+   Keep the backup file and its SHA-256 stored off Navi.
+3. Before the final flag write, do an **internal write rehearsal** in ChromeOS
+   after Part E disables WP: write the original GBB flags back with the same
+   `futility gbb --flash` mechanism, read back full SPI, verify it matches
+   (allowing only expected `RW_NVRAM` drift), and cold-boot once. Re-check WP and
+   re-disable it before the real write. This proves the internal write/readback
+   path, though not the external CCD host path.
+4. If the final write leaves the AP unbootable, first try booting a ChromeOS
+   recovery USB; if an OS cannot boot, buy/borrow a SuzyQ or Servo v4 and use
+   the rollback section below. The capabilities were already enabled, so from
+   the GSC console `ccd open` (press power button when prompted) and `wp disable`
+   are available without developer mode. You may need ChromiumOS `futility`
+   (`futility flash --ccd_without_servod --wp-disable`) on the host to clear
+   software WP before restoring the full backup.
+5. Residual risk: without a cable you cannot pre-test the external host flash
+   path or the Ti50 CCD console before relying on them. The internal rehearsal
+   and persistent `Always` capabilities substantially reduce that risk, but if
+   the AP is bricked and no SuzyQ is available, the fallback is opening the
+   device and using an external SPI programmer.
 
 ## Part D — Prepare and verify the offline GBB candidate
 
@@ -315,10 +354,11 @@ futility flash --wp-status
 `gsctool -a -w` should report hardware WP disabled/forced off; `futility flash
 --wp-status` should report WP disabled.
 
-**Strongly recommended recovery rehearsal before changing flags:** with WP
-disabled, verify the host can actually write `WP_RO` over SuzyQ by rewriting
-the original `GBB` region with identical bytes, then read it back. On the host,
-substitute the actual path where you copied `navi-spi-full-1.bin`:
+**Optional SuzyQ recovery rehearsal before changing flags (recommended when a
+cable is available):** with WP disabled, verify the host can actually write
+`WP_RO` over SuzyQ by rewriting the original `GBB` region with identical bytes,
+then read it back. On the host, substitute the actual path where you copied
+`navi-spi-full-1.bin`:
 
 ```bash
 # On the host (AP will be reset while flashing):
@@ -337,6 +377,21 @@ use `futility flash --ccd_without_servod --wp-disable` from a host with
 ChromiumOS futility, then retry. After the AP reset, boot back into ChromeOS
 and re-check `gsctool -a -w` / `futility flash --wp-status`; disable WP again
 for the final write if the reset re-enabled either layer.
+
+**No-cable internal rehearsal:** instead of the host rehearsal above, write the
+original (unchanged) flags through ChromeOS and verify readback:
+
+```bash
+ORIG_FLAGS=$(futility gbb --flags "$BACKUP_DIR/navi-spi-full-1.bin" | awk '{print $2}')
+echo "original flags: $ORIG_FLAGS"
+futility gbb --flash --flags="$ORIG_FLAGS"
+sudo futility read -p host "$BACKUP_DIR/navi-spi-rehearsal.bin"
+cmp -l "$BACKUP_DIR/navi-spi-full-1.bin" "$BACKUP_DIR/navi-spi-rehearsal.bin"
+```
+
+Expect zero differences, or only `RW_NVRAM` differences if state changed. Then
+cold-boot once to prove the internal path still boots, re-verify/disable WP if
+necessary, and only then write `0x19` in Part F.
 
 ## Part F — Write the flags in ChromeOS and restore protection
 
