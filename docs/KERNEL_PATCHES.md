@@ -345,7 +345,9 @@ Related non-kernel cleanup in wip78–wip91:
   libfprint-crfpmoc, not a kernel C driver) or EC RGB IIO (left raw-only/unexposed)
   for now (future optional backports documented in `REMAINING_WORK.md`). Keep
   blocking open issue: HEVC encode does not work with this `vcp.img` firmware
-  (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). VCP suspend timeout
+  (`cores=0 dpb=0`; earlier attempt caused VCP watchdog). Deferred 2027-01-01 —
+  re-test only after future kernel/firmware updates (Linux v7.4 mainline lacks
+  MT8196 VCP encoder support; staging unchanged). VCP suspend timeout
   warnings are fixed by kernel #28 (included in current image #60).
 - Audio (#22): drop when official Navi RT5682S/TAS2563/DMIC audio DT lands;
   retire #23 when upstream machine driver removes the stray `Ext_Speaker_Amp`

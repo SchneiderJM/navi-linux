@@ -226,7 +226,9 @@ under `arch-navi/`.
   UFS migration and update/rollback designs are in `UFS_MIGRATION_PLAN.md` /
   `UPDATE_ROLLBACK_PLAN.md`. Test evidence for the 2026-12-29 audit is under
   `arch-navi/logs/autonomous-20261229/`.
-- Known open issues: HEVC hardware encode broken (`cores=0 dpb=0`); Discover
+- Known open issues: HEVC hardware encode broken (`cores=0 dpb=0`; deferred
+  2027-01-01 — re-test after future kernel/firmware updates; Linux v7.4
+  mainline lacks MT8196 VCP encoder support); Discover
   no-backend startup log; UVC `/dev/videoN` numbering varies by probe order;
   `pam_lastlog2` SQLite lock; cosmetic `vblank wait timed out on crtc 0`
   warning when disabling internal eDP in clamshell/lid-close (functional, 0

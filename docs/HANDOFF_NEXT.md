@@ -148,8 +148,10 @@ duplicating detail.
    (not live USB hardware). Design/back-up matrix in
    `UPDATE_ROLLBACK_PLAN.md`. Pacman handles userspace; watch UCM/firmware
    ownership.
-5. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; do not
-   use), Discover no-backend startup log, UVC `/dev/videoN` numbering,
+5. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; deferred
+   2027-01-01 — leave alone and re-test only after future kernel/firmware
+   updates; Linux v7.4 mainline has no MT8196 VCP encoder support), Discover
+   no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
    s2idle power, wrong-finger UI test, decision on sudo/polkit fingerprint
