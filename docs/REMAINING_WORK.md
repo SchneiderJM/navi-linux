@@ -209,12 +209,19 @@ For the full per-feature laptop readiness checklist, see
   H.265 hardware decode validated live on Navi; VCP idle feature release fixes
   s2idle (`success=2 fail=0`) and cached capability query stops repeated 1 s
   timeouts. Remaining:
-  - [ ] **HEVC hardware encode is broken:** fails with `invalid firmware
-    buffer counts: cores=0 dpb=0` (firmware did not populate shared VSI counts);
+  - [ ] **HEVC hardware encode is broken — deferred 2027-01-01:** fails with
+    `invalid firmware buffer counts: cores=0 dpb=0` (firmware did not populate
+    shared VSI counts; `venc_common_if.c` validation rejects zero `core_num`);
     earlier non-explicit attempt caused `VCP core watchdog timeout` until
-    reboot. Do not use H265 encode until firmware/driver mismatch is resolved;
-    requires driver/firmware investigation (documented in
-    `work/logs-wip90-media/notes.md`).
+    reboot. **Leave alone for now; re-test after future kernel/firmware
+    updates.** Checked Linux **v7.4** mainline: no MT8196 VCP encoder support
+    (`venc_common_if.c` absent; only legacy H.264/VP8 encoder, no MT8196
+    encoder pdata), so not fixed there; Collabora `wip/mtk/mtk-staging` has no
+    v7.4 branch and still carries the same validation. If revisited: try a
+    newer `mediatek/mt8196/vcp.img` or test allowing firmware-managed H.265
+    buffers (`core_num=dpb_size=0`) with backup/rollback — potential VCP wedge
+    risk. H.264 encode/decode and H.265 decode work; notes in
+    `work/logs-wip90-media/notes.md`.
   - [x] **VCP suspend handshake warning (fixed by kernel #28; included in current image #60):** wrong cfg-sec offsets (`R_GPR2_SEC`/`R_GPR3_SEC` were 0x0008/0x000C instead of 0x0028/0x002C) caused the 100 ms `vcp suspend timeout GPIC` and core-stop timeout warnings; corrected in commit `4e4275742122`, verified warning-free in experimental kernel #55 and in #56/#57/#58 boots; carried in previous live-validated image `91607fc7...`.
   - [ ] **Remaining media coverage:** VP9/AV1 hardware decode tests;
     userspace GStreamer conversion of MM21/NV12_16L32S (`videoconvert`/
