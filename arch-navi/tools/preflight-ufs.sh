@@ -35,6 +35,7 @@ if [ -f "$KPART" ]; then
   futility vbutil_kernel --verify "$KPART" >/tmp/navi-preflight-ufs-kpart.log 2>&1 && grep -q 'Body verification succeeded' /tmp/navi-preflight-ufs-kpart.log && ok "kpart vboot verify" || fail "kpart vboot verify failed"
   futility dump_kernel_config "$KPART" 2>/dev/null | grep -q 'root=LABEL=navi-root' && ok "kpart cmdline root=LABEL=navi-root" || fail "kpart cmdline missing root=LABEL=navi-root"
   ! futility dump_kernel_config "$KPART" 2>/dev/null | grep -q 'bootpart' && ok "kpart cmdline has no bootpart dependency" || fail "kpart cmdline references bootpart"
+  futility dump_kernel_config "$KPART" 2>/dev/null | grep -q 'systemd.gpt_auto=0' && ok "kpart cmdline has systemd.gpt_auto=0" || fail "kpart cmdline missing systemd.gpt_auto=0"
 fi
 
 if [ "$FAIL" -eq 0 ]; then echo "UFS ASSET PREFLIGHT PASSED"; else echo "UFS ASSET PREFLIGHT FAILED ($FAIL)" >&2; exit 1; fi

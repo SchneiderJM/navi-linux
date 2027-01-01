@@ -77,11 +77,11 @@ if [ -x /usr/local/bin/navi-battery-status ]; then navi-battery-status 2>&1 | se
 check_path /etc/navi/battery-charge-limit.conf
 
 echo "=== desktop ==="
-systemctl is-enabled plasmalogin.service >/dev/null 2>&1 && ok "plasmalogin enabled" || fail "plasmalogin not enabled"
+systemctl is-enabled sddm.service >/dev/null 2>&1 && ok "sddm enabled" || fail "sddm not enabled"
 [ "$(systemctl get-default 2>/dev/null)" = "graphical.target" ] && ok "default target graphical" || fail "default target is not graphical"
 check_path /usr/bin/startplasma-wayland
 check_path /usr/bin/kwin_wayland
-check_path /usr/bin/plasmalogin
+check_path /usr/bin/sddm
 
 if [ "${1:-}" = "--suspend" ]; then
   echo "=== s2idle smoke ==="

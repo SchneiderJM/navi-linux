@@ -58,7 +58,8 @@ btrfs check --readonly "$ROOTFS_TMP" >/tmp/navi-ufs-btrfs-check.log 2>&1 || {
 }
 
 echo "=== [3/5] Build initrd ==="
-mkdir -p "$TMP/initrd/bin" "$TMP/initrd/lib/firmware"
+mkdir -p "$TMP/initrd/bin" "$TMP/initrd/lib/firmware" \
+  "$TMP/initrd/proc" "$TMP/initrd/sys" "$TMP/initrd/dev" "$TMP/initrd/newroot"
 cp -a "$BOOT/initrd/init" "$TMP/initrd/init"
 chmod 0755 "$TMP/initrd/init"
 cp -a "$FW/." "$TMP/initrd/lib/firmware/"

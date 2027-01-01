@@ -3,6 +3,7 @@ BB=/bin/busybox
 KREL=7.3.0-rc5-next-20260928+
 echo "navi-init: starting Arch Linux userspace (kernel $KREL)"
 
+$BB mkdir -p /proc /sys /dev /newroot
 $BB mount -t proc proc /proc
 $BB mount -t sysfs sysfs /sys
 $BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
