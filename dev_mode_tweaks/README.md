@@ -70,19 +70,30 @@ verify CCD state is Opened:
 gsctool -a -I
 gsctool -a -I AllowUnverifiedRo:always
 gsctool -a -I OverrideWP:always
-gsctool -a -I FlashAP:always
-gsctool -a -I FlashEC:always
-gsctool -a -I OpenNoDevMode:always
-gsctool -a -I OpenFromUSB:always
-gsctool -a -I          # confirm all six show Always
+gsctool -a -I          # confirm those two show Always
 ```
 
-`AllowUnverifiedRo:always` is required because Ti50 AP RO verification
-requires GBB flags to be zero (the GSCVD range hash zeroes the flags field, but
-the embedded verifier still fails on nonzero flags). `FlashAP` + `OverrideWP`
-enable SuzyQ flashing; `OpenNoDevMode` + `OpenFromUSB` let the GSC console
-reopen CCD without developer mode if the AP dies. Cold power-off/power-on and re-check `gsctool -a -I` shows the six
-capabilities still `Always`.
+Ti50 only allows those two capability changes through the AP/TPM path;
+`FlashAP`, `FlashEC`, `OpenNoDevMode`, and `OpenFromUSB` return
+`Got error 7(NotAllowed)` via `gsctool`. Set those four from the GSC console
+over SuzyQ (lowest `/dev/ttyUSB*`, 115200 baud) while CCD is open:
+
+```text
+(gsc) ccd set FlashAP Always
+(gsc) ccd set FlashEC Always
+(gsc) ccd set OpenNoDevMode Always
+(gsc) ccd set OpenFromUSB Always
+(gsc) ccd
+```
+
+Without a SuzyQ they remain at `IfOpened`: once CCD is opened they allow
+flashing, but reopening CCD from the GSC console after AP brick/power loss
+requires the battery-disconnect bypass rather than `OpenNoDevMode`/`OpenFromUSB`.
+`AllowUnverifiedRo:always` is required because Ti50 AP RO verification requires
+GBB flags to be zero (the GSCVD range hash zeroes the flags field, but the
+embedded verifier still fails on nonzero flags). Cold power-off/power-on and
+re-check `gsctool -a -I` shows the persistent capabilities (`AllowUnverifiedRo`
+and `OverrideWP` as `Always`).
 
 ## Step 3 — Disable WP, write flags, restore WP
 
