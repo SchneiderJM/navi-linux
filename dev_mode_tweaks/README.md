@@ -77,10 +77,11 @@ gsctool -a -I OpenFromUSB:always
 gsctool -a -I          # confirm all six show Always
 ```
 
-`AllowUnverifiedRo:always` is required because GBB is in `WP_RO` on Ti50.
-`FlashAP` + `OverrideWP` enable SuzyQ flashing; `OpenNoDevMode` +
-`OpenFromUSB` let the GSC console reopen CCD without developer mode if the AP
-dies. Cold power-off/power-on and re-check `gsctool -a -I` shows the six
+`AllowUnverifiedRo:always` is required because Ti50 AP RO verification
+requires GBB flags to be zero (the GSCVD range hash zeroes the flags field, but
+the embedded verifier still fails on nonzero flags). `FlashAP` + `OverrideWP`
+enable SuzyQ flashing; `OpenNoDevMode` + `OpenFromUSB` let the GSC console
+reopen CCD without developer mode if the AP dies. Cold power-off/power-on and re-check `gsctool -a -I` shows the six
 capabilities still `Always`.
 
 ## Step 3 — Disable WP, write flags, restore WP
