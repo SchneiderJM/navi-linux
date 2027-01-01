@@ -1,6 +1,6 @@
 # Navi handoff — next session
 
-Date: 2026-12-31. **Start here**, then follow the links below rather than
+Date: 2027-01-01. **Start here**, then follow the links below rather than
 duplicating detail.
 
 ## Read in this order
@@ -22,6 +22,24 @@ duplicating detail.
 
 ## Current state (2026-12-31)
 
+- **Storage/boot (2027-01-01):** the device now boots **internal UFS**:
+  rootfs `/dev/sda1` btrfs label `navi-root` and signed UFS kpart in **both**
+  internal `KERN-A`/`KERN-B` slots (priority 15 / tries 0 / successful).
+  Cold boot with USB removed works; `/` is `/dev/sda1`, 230 GiB, 0 failed
+  units, `navi-smoke FAIL=0`. Internal cmdline adds **`systemd.gpt_auto=0`**
+  because systemd otherwise tries to mount internal `sda12` EFI-SYSTEM at
+  `/boot` (512-byte FAT on 4K-sector UFS), and that failed mount breaks
+  `dbus-broker`, NetworkManager and SDDM. During testing a reboot selected the
+  original internal ChromeOS kernels and ChromeOS repair reformatted `sda1` to
+  ext4; recovered by booting USB Arch, rewriting the fresh btrfs `navi-root`
+  rootfs, and installing the UFS kpart in both internal kernel slots so
+  ChromeOS can no longer auto-repair. Backups: pre-stage1 GPT
+  `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`, pre-stage2 original
+  internal ChromeOS `KERN-A/B` raw payloads
+  `work/ufs-backup/20270101-pre-stage2/`. Current UFS assets: rootfs
+  `640043a7…` (4,761,583,616 B) and kpart `9b9266cb…` (20,021,248 B) in
+  `work/ufs/`; `preflight-ufs.sh` passes. USB image `424c0400…` remains the
+  recovery/fallback drive. Details: `UFS_MIGRATION_PLAN.md`.
 - **Public repo:** top-level `main` tracks the GitHub `origin`. History was
   rewritten/sanitized on 2026-12-29 to remove the stray public SSH key,
   firmware/bootloader/compiled-binary blobs, personal paths, WiFi SSID filename,
@@ -96,11 +114,13 @@ duplicating detail.
   validated live 2026-12-29).
 - **Device:** SSH `linux@<device-ip>` (clear `/tmp/navi_known_hosts` after
   each reflash); user `linux`/`changeme` (passwordless sudo still provisioned
-  for dev, but battery KCM no longer relies on it); rootfs on USB. Device runs
-  the clean-flashed `424c0400...` image. SDDM password login, SDDM fingerprint
-  login, KDE enrollment, and KScreenLocker Meta+L unlock were validated on the
-  clean flash 2027-01-01 (same config live-validated 2026-12-31 on the prior
-  flash with the live PAM fix); battery KCM/CLI was live-validated 2026-12-31
+  for dev, but battery KCM no longer relies on it); **rootfs/kernel on
+  internal UFS** (`sda1`/`KERN-A/B`), USB recovery available. The clean-flashed
+  USB `424c0400...` image validated SDDM password login, SDDM fingerprint
+  login, KDE enrollment, and KScreenLocker Meta+L unlock 2027-01-01 (same
+  config live-validated 2026-12-31 on the prior flash with the live PAM fix);
+  internal-UFS SDDM/KDE login and full Stage 3 device validation are pending.
+  Battery KCM/CLI live-validated 2026-12-31
   on `0d9f019d...` and carried forward. Enrollment quirk: firmware reports
   coverage 0-100% (needs ~13-14 good captures) while `crfpmoc` advertises 5
   stages, so the KCM looks stuck around 5/6; keep giving good captures until
@@ -129,32 +149,28 @@ duplicating detail.
 
 ## Next steps (priority order)
 
-1. **Clean test flash of `424c0400...`** (PAM fix baked in): flash via
-   `arch-navi/tools/flash-navi-arch-image.sh`, verify with
-   `verify-navi-arch-usb.sh`, reboot, and confirm SDDM password + fingerprint
-   login and KScreenLocker Meta+L unlock on the clean image (the same code was
-   validated live on the previous flashed image with the live PAM fix). After
-   validation, push local commit `f844b2b` (and confirm origin/main state).
-2. **Optional audio/BT re-validation + soak:** audio/BT config is carried in
-   current images; Bluetooth pairing resets on reflash, so re-pair/re-test if
-   desired. 3/3 RTC s2idle cycles passed 2026-12-29; longer speaker thermal
-   soak, audio s2idle soak, and final audio sign-off remain optional.
-3. **Internal UFS rootfs/boot migration** (largest structural item):
-   read-only inventory + staged plan done (`UFS_MIGRATION_PLAN.md`); no UFS
-   writes performed. Keep recovery USB; do not modify firmware/SPI/VPD; dev-mode
-  GBB flag changes only via `dev_mode_tweaks/README.md` (currently unapplied: flags
-  `0x0`; includes Ti50 CCD/SuzyQ recovery prep/backup/rehearsal).
-4. **Update/rollback workflow:** kernel metadata is parameterized
-   (`arch-navi/kernel/kernel-{baseline,release}`,
-   `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up
-   KernelA/B + bootpart update/rollback, verified against an image copy only
-   (not live USB hardware). Design/back-up matrix in
-   `UPDATE_ROLLBACK_PLAN.md`. Pacman handles userspace; watch UCM/firmware
-   ownership.
-5. **Optional follow-ups:** HEVC hardware encode (`cores=0 dpb=0`; deferred
-   2027-01-01 — leave alone and re-test only after future kernel/firmware
-   updates; Linux v7.4 mainline has no MT8196 VCP encoder support), Discover
-   no-backend startup log, UVC `/dev/videoN` numbering,
+1. **Validate internal UFS Stage 3:** on the internal `navi-root` boot, confirm
+   SDDM password + fingerprint login, KDE session, enrollment/KScreenLocker,
+   RTC s2idle/resume, clamshell, audio/Vulkan/BT smoke, and reboot stability
+   with USB removed. Keep the USB recovery image available.
+2. **Update/rollback workflow (now the main structural item):** implement/test
+   internal kernel A/B updates (write inactive internal slot, verify, flip
+   attrs, fallback) and btrfs snapshot/rollback + pacman userspace updates.
+   Kernel metadata is parameterized (`arch-navi/kernel/kernel-{baseline,release}`,
+   `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports USB
+   KernelA/B + bootpart backup/rollback on an image copy (not live hardware).
+   Design/back-up matrix in `UPDATE_ROLLBACK_PLAN.md`.
+3. **Optional USB image refresh:** current USB `424c0400...` remains
+   recovery; if rebuilding, archive metadata first and include the SDDM
+   `navi-smoke` fix. Audio/BT re-validation/soak remains optional (3/3 RTC
+   s2idle cycles passed 2026-12-29; reflash resets Bluetooth pairing).
+4. **Deferred/blocked:** SuzyQ purchase for GBB `0x19` dev-mode flags and the
+   four GSC-console-only Ti50 capabilities (see `dev_mode_tweaks/README.md`;
+   currently CCD locked/defaults restored, GBB `0x0`, firmware/SPI/VPD
+   untouched). HEVC hardware encode remains deferred (`cores=0 dpb=0`; Linux
+   v7.4 mainline has no MT8196 VCP encoder support).
+5. **Optional follow-ups:** HEVC re-test after future kernel/firmware updates,
+   Discover no-backend startup log, UVC `/dev/videoN` numbering,
    cosmetic `vblank wait timed out on crtc 0` in clamshell/lid-close,
    `pam_lastlog2` lock, VP9/AV1/GStreamer MM21 caveat, portal warnings, lower
    s2idle power, wrong-finger UI test, decision on sudo/polkit fingerprint
@@ -177,9 +193,13 @@ duplicating detail.
   kernel patches; one logical change per commit; document every patch for
   unwinding. Keep kernel tree clean and `check-kernel.sh`,
   `check-navi-config.sh`, `check-docs.sh` passing.
-- **Never write internal ChromeOS storage** (`/dev/sda*`) without a plan;
-  do not modify firmware/SPI/VPD; GBB dev-mode flags only via
-  `dev_mode_tweaks/README.md`; keep ChromeOS recovery USB.
+- **Internal storage is now in use** (`sda1` `navi-root` + `KERN-A/B`
+  UFS kpart). Before any further internal write, back up target slots/GPT;
+  do not modify firmware/SPI/VPD or ChromeOS recovery/miniOS partitions; GBB
+  dev-mode flags only via `dev_mode_tweaks/README.md`; keep recovery USB.
+  Never let default-internal boot select ChromeOS kernels against `navi-root`
+  (`systemd.gpt_auto=0` is required on internal cmdline; both internal kernel
+  slots currently hold the UFS kpart).
 - **Arch rootfs changes** go through `arch-navi/overlay/` +
   `build-arch-image.sh`, not live SSH. Flash with
   `arch-navi/tools/flash-navi-arch-image.sh /dev/sdX`, verify with

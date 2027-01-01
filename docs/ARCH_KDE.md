@@ -263,6 +263,33 @@ image, verifies full readback, moves backup GPT, and grows partition 4 to the
 device end. First boot mounts `rootpart`/`bootpart` by label and
 `navi-grow-rootfs.service` expands the btrfs filesystem.
 
+## Internal UFS boot (2027-01-01)
+
+The device now boots from internal UFS instead of the USB image:
+
+- `sda1` (230 GiB) is btrfs `navi-root`; internal fstab mounts only `/`.
+  Built by `arch-navi/arch-rootfs/build-ufs-assets.sh` into `work/ufs/`
+  (rootfs sha256 `640043a7...`, kpart sha256 `9b9266cb...`);
+  `preflight-ufs.sh` passes.
+- Both internal `KERN-A` (`sda2`) and `KERN-B` (`sda4`) hold the signed UFS
+  kpart (`root=LABEL=navi-root … systemd.gpt_auto=0`), priority 15 / tries 0 /
+  successful. Cold boot with USB removed verified: `/` on `/dev/sda1`, 0 failed
+  units, D-Bus/NetworkManager/sshd/SDDM active, `navi-smoke FAIL=0`.
+- `systemd.gpt_auto=0` is required: otherwise systemd-gpt-auto-generator tries
+  to mount the 4K-sector internal `sda12` EFI-SYSTEM vfat at `/boot`, fails,
+  and breaks `dbus-broker` mount namespaces (cascading NetworkManager/SDDM
+  failure). `/boot` stays inside internal rootfs; no bootpart is required.
+- Buildup incident: default-internal timeout selected original ChromeOS
+  kernels and ChromeOS repair reformatted `sda1` to ext4; USB Arch boot +
+  fresh UFS rootfs restore + writing both internal kernel slots fixed it.
+  Backups: `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/` and
+  `work/ufs-backup/20270101-pre-stage2/` (original internal `KERN-A/B`
+  payloads). USB `424c0400...` remains recovery media.
+- New `navi-smoke` fix checks SDDM instead of `plasmalogin`; initrd pre-creates
+  `/proc /sys /dev /newroot` and parses `root=`. Stage 3 full internal
+  validation and internal update/rollback tooling remain pending; see
+  `UFS_MIGRATION_PLAN.md` and `UPDATE_ROLLBACK_PLAN.md`.
+
 ## Cleanup rebuild 2026-12-27 (hardware-validated 2026-12-27)
 
 - Kernel config changes (no kernel source patch): `CONFIG_FUSE_FS=y`,

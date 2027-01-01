@@ -22,8 +22,9 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
     (`arch-navi/tools/build-kernel.sh` clones upstream + applies patches)
   - `build-wip/` — **generated/gitignored** kernel build output
 - `boot/`:
-  - `image-src/` — tracked FIT `navi.its`, USB/UFS cmdlines, README; generated
-    `bootloader.bin` zero stub (4 KiB)
+  - `image-src/` — tracked FIT `navi.its`, USB/UFS cmdlines
+    (`navi-arch.cmdline`, `navi-arch-ufs.cmdline` with `systemd.gpt_auto=0`),
+    README; generated `bootloader.bin` zero stub (4 KiB)
   - `initrd/` — tracked `init` (reads root= from cmdline; defaults to
     `LABEL=rootpart`) + README; generated `bin/busybox`, firmware
   - `Image-wip95`, `dtb-sku{0,1,2,5}.dtb`, `navi-arch.kpart`,
@@ -52,7 +53,8 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
   - `build-arch-image.sh` — rebuild rootfs btrfs, initrd/kpart/bootpart, GPT
     disk image, manifest/checksums
   - `build-ufs-assets.sh` — build internal-UFS rootfs (`navi-root`) + kpart in
-    `work/ufs/` without touching current USB artifacts
+    `work/ufs/` without touching current USB artifacts (device currently boots
+    internal UFS; see `../docs/UFS_MIGRATION_PLAN.md`)
   - `apply-arch-overlay.sh` — apply overlay/firmware/KCM and service enablement
   - `run-chroot.sh`, `run-host-pacman.sh` — unprivileged userns + qemu chroot
   - `packages-explicit.txt`, `packages.txt`, `navi-arch-manifest.env` — package

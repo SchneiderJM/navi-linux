@@ -1,10 +1,40 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE (2026-12-31; kernel #31, display/audio/I2S3 fixes + battery KCM/CLI + fingerprint stack + SDDM login)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE + internal UFS boot (2027-01-01; kernel #31, display/audio/I2S3 fixes + battery KCM/CLI + fingerprint stack + SDDM login)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
 under `arch-navi/`.
 
 ## Current status
+
+## Internal UFS boot milestone (2027-01-01)
+
+The device now boots Arch Linux ARM + KDE from **internal UFS**, not USB:
+
+- `/` is `/dev/sda1` btrfs label `navi-root` (230 GiB, auto-grown), UUID
+  `8922f5c7-1a84-475e-942e-a5134fde5799`; fstab mounts only `/`.
+- Both internal ChromeOS kernel slots `sda2` (`KERN-A`) and `sda4` (`KERN-B`)
+  contain the signed UFS kpart (`9b9266cb94941dee6ecf2c22f9081fc260b4a7bbb1dd46a80b19d03dc5087129`,
+  20,021,248 B), attrs `GUID:48,49,50,51,56` (priority 15 / tries 0 /
+  successful). Rootfs asset sha256
+  `640043a7890c82cb42f86241812183aaf7c8bb1aed674625e1f291db97e6e3f3`
+  (4,761,583,616 B) in `work/ufs/`; `preflight-ufs.sh` passes.
+- Internal cmdline: `root=LABEL=navi-root … systemd.gpt_auto=0`; GPT
+  auto-discovery is disabled because `sda12` EFI-SYSTEM is a 512-byte FAT on a
+  4K-sector disk and auto-mount failure at `/boot` breaks D-Bus/NetworkManager/
+  SDDM. Initrd parses `root=` and pre-creates `/proc /sys /dev /newroot`;
+  initrd asset bug fixed in `build-ufs-assets.sh`.
+- Verified: cold boot with USB removed reaches `/dev/sda1`, 0 failed units,
+  `dbus`/`NetworkManager`/`sshd`/`sddm` active, `navi-smoke FAIL=0`, Vulkan
+  Mali-G925/panvk and `per-unit-vpd` audio present. Stage 3 validation
+  (GUI login, suspend/resume, clamshell, A/B update/rollback) pending.
+- ChromeOS repair incident during bring-up was recovered: default-internal
+  boot had selected original ChromeOS kernels and reformatted `sda1` to ext4;
+  USB Arch reflash allowed restoring the fresh btrfs rootfs and writing UFS
+  kpart to both internal kernel slots. Original ChromeOS `KERN-A/B` raw backups
+  are `work/ufs-backup/20270101-pre-stage2/` (sha `c771279f…`/`2ceff370…`);
+  pre-stage1 GPT backup `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`.
+  Firmware/SPI/VPD and other ChromeOS partitions untouched; USB image
+  `424c0400...` remains recovery media. See `UFS_MIGRATION_PLAN.md`.
 
 - **Current image `424c0400...`** (built 2026-12-31 21:09 UTC, kernel build
   #60, 31 commits + battery KCM/CLI + fingerprint stack + **SDDM 0.21**
@@ -31,8 +61,10 @@ under `arch-navi/`.
   active); archived under `work/archive/navi-arch-0d9f019d/`. `navi-smoke`
   audio guardrails are fixed to the approved 231/127 ceilings and included in
   current images. `91607fc7...` archived under `work/archive/navi-arch-91607fc7/`.
-  Device runs the clean-flashed `424c0400...` image; SDDM password/fingerprint
-  login and KScreenLocker unlock validated 2027-01-01.
+  The USB recovery media is the clean-flashed `424c0400...` image (SDDM
+  password/fingerprint login and KScreenLocker unlock validated 2027-01-01);
+  the device currently boots internal UFS `navi-root` with the same kernel #60
+  and rootfs overlay plus the UFS/SDDM-smoke fixes.
 - **Historical milestone — `91607fc7...` (2026-12-29):** kernel build #60,
   31 commits #28/#29/#30/#31 + baked DP audio + Vulkan; booted cleanly (0
   failed system/user units). Root-cause history: `83ef5209...` (kernel build #58, 30

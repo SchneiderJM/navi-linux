@@ -12,8 +12,24 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 > repository here only — do **not** contact Collabora/upstream maintainers
 > about it. See `../SUPPORT.md`.
 
-## Status at a glance (2026-12-29)
+## Status at a glance (2027-01-01)
 
+- **Internal UFS boot (2027-01-01):** Arch Linux ARM + KDE now boots from
+  internal UFS — `/dev/sda1` btrfs label `navi-root` (230 GiB) and the signed
+  UFS kpart in **both** internal ChromeOS kernel slots (`KERN-A`/`KERN-B`,
+  priority 15 / tries 0 / successful). Cold boot with USB removed verified:
+  0 failed units, `dbus`/`NetworkManager`/`sshd`/`sddm` active,
+  `navi-smoke FAIL=0`. Internal cmdline requires `systemd.gpt_auto=0` so
+  systemd does not try to auto-mount the 4K-sector `sda12` EFI-SYSTEM at
+  `/boot` (failure breaks D-Bus/SDDM). UFS rootfs asset sha `640043a7…`,
+  kpart sha `9b9266cb…` in `work/ufs/`; preflight passes. Original internal
+  ChromeOS `KERN-A/B` payloads and pre-stage1 GPT backed up under
+  `work/ufs-backup/20270101-pre-{stage1,stage2}/`. A ChromeOS “repairing
+  itself” incident reformatted `sda1` mid-bringup; restored from fresh UFS
+  assets and both internal kernel slots now boot Arch so internal default
+  cannot trigger ChromeOS repair. USB `424c0400…` remains recovery media.
+  Stage 3 GUI/suspend/clamshell/update validation pending;
+  see `UFS_MIGRATION_PLAN.md`.
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
   `arch-navi/kernel/linux-mtk-wip/`) — **31 logical commits** clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d` on baseline

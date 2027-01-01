@@ -10,6 +10,7 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
+**Internal UFS Stage 0–2 complete 2027-01-01:** device boots `/dev/sda1` btrfs `navi-root` with signed UFS kpart in internal `KERN-A/B`; cold boot with USB removed verified (`systemd.gpt_auto=0`, 0 failed units, `navi-smoke FAIL=0`); Stage 3 validation and update/rollback workflow pending (`UFS_MIGRATION_PLAN.md`).
 **Latest Arch Linux ARM + KDE Plasma image `424c0400...`** (kernel build #60
 / 31 commits, built 2026-12-31 21:09 UTC, preflight passed, **live-validated
 2026-12-31** with PAM fix baked in; clean flash validated 2027-01-01; adds SDDM 0.21 login with
@@ -81,6 +82,26 @@ For the full per-feature laptop readiness checklist, see
 `daily_driver_readiness.md`; next-session checklist: `HANDOFF_NEXT.md`.
 
 ## Open priorities
+
+### 0. Internal UFS migration (Stages 0–2 done 2027-01-01; Stage 3 pending)
+- [x] Boot GPT/table backups, UFS asset build/preflight tooling, and initrd
+  `root=` parsing (`work/ufs-backup/20270101-pre-stage1/`,
+  `work/ufs-backup/20270101-pre-stage2/`; rootfs sha `640043a7…`, kpart sha
+  `9b9266cb…`).
+- [x] Internal rootfs on `sda1` btrfs `navi-root` (230 GiB) with
+  `systemd.gpt_auto=0` to avoid failed `sda12` EFI auto-mount at `/boot`
+  breaking D-Bus/SDDM.
+- [x] Signed UFS kpart in both internal `KERN-A`/`KERN-B` (priority 15 / tries
+  0 / successful); cold boot with USB removed verified, 0 failed units,
+  `navi-smoke FAIL=0`.
+- [x] ChromeOS repair incident recovered (sda1 reformat restored; original
+  ChromeOS kernels backed up; internal default no longer selects ChromeOS).
+- [ ] Stage 3: internal-UFS SDDM/KDE login, suspend/resume, clamshell,
+  audio/Vulkan/BT smoke, soak; update/rollback workflow (internal kernel A/B +
+  btrfs snapshots/pacman) — see `UFS_MIGRATION_PLAN.md`,
+  `UPDATE_ROLLBACK_PLAN.md`.
+- [ ] Optional USB recovery image refresh to include the SDDM `navi-smoke`
+  fix; current USB `424c0400...` remains validated recovery.
 
 ### 1. Hardware validation / dock-dependent checks
 - [x] **Full from-scratch flash validation of wip95 (done 2026-12-26):**

@@ -1,140 +1,137 @@
-# Navi internal UFS migration plan (planning only)
+# Navi internal UFS migration (Stages 0–2 complete; Stage 3 validation/update work pending)
 
-Scope: read-only inventory and staged plan for moving the Arch Linux ARM + KDE
-rootfs/kernel off the USB stick onto the internal 256 GB UFS. **No internal
-storage has been modified.** Planning evidence:
-`arch-navi/logs/autonomous-20261229/storage-layout-readonly.txt` and
-`ufs-planning-readonly.txt`.
+Status as of 2027-01-01: Arch Linux ARM + KDE **boots from internal UFS**
+(`/dev/sda1`, btrfs label `navi-root`, with the signed Arch kpart in both
+internal ChromeOS kernel slots `KERN-A`/`KERN-B`). A cold boot with the USB
+drive removed completed: `/` on `/dev/sda1` (230 GiB), `root=LABEL=navi-root`,
+D-Bus/NetworkManager/sshd/SDDM active, 0 failed units, `navi-smoke FAIL=0`.
+The USB disk remains the validated recovery/fallback image.
 
-## Current storage inventory (read-only, 2026-12-29)
+## Internal storage layout
 
-Internal UFS: `/dev/sda`, 238.37 GiB, `SDINHFT4-256G`, 4096-byte logical and
-physical sectors, GPT (disk GUID `C303FE9D-A94D-2A46-928C-DC4FF7B9DCD6`).
+Internal UFS `/dev/sda`: 238.37 GiB `SDINHFT4-256G`, 4096-byte logical and
+physical sectors, GPT disk GUID `C303FE9D-A94D-2A46-928C-DC4FF7B9DCD6`.
+`fdisk`/`sfdisk` report a pre-existing harmless PMBR size mismatch
+(`31246335 != 62486527`); leave it alone unless deliberately rewriting GPT.
 
-| Part | Size | Type / label | Notes |
+| Part | Size | State | Contents/notes |
 |---|---|---|---|
-| `sda1` | 230 GiB | Linux filesystem / `STATE` | no filesystem detected; candidate for Arch rootfs |
-| `sda2` | 32 MiB | ChromeOS kernel / `KERN-A` | 32 MiB fits current 20,021,248 B kpart |
-| `sda3` | 4 GiB | ChromeOS root / `ROOT-A`, ext4 | too small for current 4.43 GiB btrfs image |
-| `sda4` | 32 MiB | ChromeOS kernel / `KERN-B` | second A/B kernel slot |
-| `sda5` | 4 GiB | ChromeOS root / `ROOT-B`, ext4 | too small for current rootfs |
-| `sda6`/`sda7` | 4 KiB each | ChromeOS kernel/root `KERN-C`/`ROOT-C` | leave untouched |
-| `sda8` | 4 MiB | Linux filesystem / `OEM`, ext4 | leave untouched |
-| `sda9`/`sda10` | 128 MiB each | ChromeOS miniOS `MINIOS-A`/`MINIOS-B` | recovery; leave untouched |
-| `sda11` | 4 MiB | Linux filesystem / `POWERWASH-DATA`, ext4 | leave untouched |
-| `sda12` | 64 MiB | EFI System / `EFI-SYSTEM`, vfat | too small for 66.9 MB Image; leave untouched |
+| `sda1` | 230 GiB | **Arch rootfs** | btrfs label `navi-root`, UUID `8922f5c7-1a84-475e-942e-a5134fde5799`; fstab mounts only `/`; grows to partition size |
+| `sda2` | 32 MiB | **Arch kernel A** | signed UFS kpart, priority 15 / tries 0 / successful (`GUID:48,49,50,51,56`) |
+| `sda3` | 4 GiB | untouched | ChromeOS `ROOT-A` ext4 |
+| `sda4` | 32 MiB | **Arch kernel B** | signed UFS kpart, priority 15 / tries 0 / successful (`GUID:48,49,50,51,56`) |
+| `sda5` | 4 GiB | untouched | ChromeOS `ROOT-B` ext4 |
+| `sda6`/`sda7` | 4 KiB each | untouched | ChromeOS `KERN-C`/`ROOT-C` |
+| `sda8` | 4 MiB | untouched | ChromeOS `OEM` ext4 |
+| `sda9`/`sda10` | 128 MiB each | untouched | ChromeOS `MINIOS-A`/`MINIOS-B` recovery |
+| `sda11` | 4 MiB | untouched | ChromeOS `POWERWASH-DATA` ext4 |
+| `sda12` | 64 MiB | untouched | ChromeOS `EFI-SYSTEM` vfat (512-byte FAT on 4K-sector device; do not mount) |
 
-Read-only `fdisk -l /dev/sda` warns `GPT PMBR size mismatch (31246335 !=
-62486527) will be corrected by write`. **Do not let fdisk or similar write a
-"correction"**; preserve/backup the existing GPT and work through explicit,
-4K-sector-aware tooling.
+Actual internal kernel-slot attributes were verified after cold boot:
+`sda2`/`sda4` both retain `GUID:48,49,50,51,56`.
 
-USB current boot disk: `/dev/sdb`, SanDisk 114.6 GiB, 512-byte sectors:
-`KernelA`/`KernelB` 128 MiB, `bootpart` 512 MiB ext4 (`LABEL=bootpart`), and
-`rootpart` btrfs (`LABEL=rootpart`) mounted `/`.
+## Implemented boot design
 
-Current boot flow: depthcharge loads the signed FIT `kpart` from a ChromeOS
-kernel partition; the kpart contains `Image.lzma`, SKU DTBs and the debug
-initrd; cmdline is `root=LABEL=rootpart rootwait rw`; userspace mounts
-`LABEL=bootpart` on `/boot`; `navi-grow-rootfs.service` runs
-`btrfs filesystem resize max /`.
+1. **Rootfs (`sda1`)** — btrfs image built by
+   `arch-navi/arch-rootfs/build-ufs-assets.sh` in `work/ufs/`:
+   latest asset hashes at install time were rootfs
+   `640043a7890c82cb42f86241812183aaf7c8bb1aed674625e1f291db97e6e3f3`
+   (4,761,583,616 B) and kpart
+   `9b9266cb94941dee6ecf2c22f9081fc260b4a7bbb1dd46a80b19d03dc5087129`
+   (20,021,248 B, 20 MiB < 32 MiB slot). Rootfs `/etc/fstab` is only:
+   `LABEL=navi-root / btrfs rw,noatime,nodiratime,compress-force=zstd:3,ssd,noacl 0 0`.
+   `navi-grow-rootfs.service` resized the filesystem to 230 GiB on first boot.
+2. **Kernel slots (`sda2`/`sda4`)** — the vboot-signed kpart
+   (`root=LABEL=navi-root rootwait rw … systemd.gpt_auto=0`) is written into
+   both internal kernel partitions. Both carry priority 15 / tries 0 /
+   successful, and depthcharge in developer mode accepts the devkey-signed
+   kpart on internal UFS. No USB kernel is needed.
+3. **Cmdline `systemd.gpt_auto=0`** — required on internal UFS. Without it,
+   `systemd-gpt-auto-generator` sees the 4K-sector `sda12` EFI-SYSTEM partition
+   on the root disk, tries to auto-mount it at `/boot`, fails with
+   `FAT-fs … logical sector size too small`, then `dbus-broker`'s mount
+   namespace fails on `/boot` (`No such device`), cascading into D-Bus /
+   NetworkManager / SDDM failure (login froze). Disabling GPT auto-discovery
+   avoids touching `sda12`; no `/boot` partition is needed because the kpart is
+   self-contained and `/boot` stays inside the rootfs.
+4. **Label choice** — `root=LABEL=navi-root` (not PARTUUID): busybox `findfs`
+   in the initrd supports `LABEL=`/`UUID=` only. The label avoids colliding
+   with the USB `rootpart` label.
+5. **Bootstrap asset bug fixes** — `build-ufs-assets.sh` now pre-creates
+   initrd `/proc /sys /dev /newroot`; the initrd parses `root=` from
+   `/proc/cmdline` (default `LABEL=rootpart`).
+6. **USB fallback** — current USB image `424c0400…` remains reflashable
+   recovery; earlier USB `KernelB` UFS test payload was superseded by
+   reflashing the image. USB `KernelA` is the old `root=LABEL=rootpart` slot.
 
-## Constraints
+## ChromeOS repair incident (2027-01-01) — resolved
 
-- **Do not write `/dev/sda*` during planning.** Any migration step requires an
-  explicit user go-ahead, a verified USB recovery image and a GPT/kernel-slot
-  backup first.
-- Never modify firmware/SPI, VPD or the ChromeOS recovery/miniOS partitions;
-  GBB dev-mode flag changes are only allowed via `dev_mode_tweaks/README.md` (Ti50 CCD
-  recovery prep first; currently unapplied).
-- Preserve the existing GPT unless a later, separately approved step needs a
-  partition edit; if editing, use 4K-sector-aware tools and keep a raw GPT
-  backup.
-- Keep the USB image bootable as the fallback until internal boot is verified
-  across cold boots, suspend/resume, clamshell and updates.
+During testing, after the UFS rootfs had booted once, a later reboot with the
+dev-screen default still set to internal storage selected the original
+internal ChromeOS kernels (`KERN-A/B` at that time), not Arch. ChromeOS saw
+`sda1` was no longer valid ChromeOS STATE and ran “your system is repairing
+itself”, reformatting `sda1` to ext4. Recovery:
 
-## Proposed target design (future)
+- Powered off before further repair; reflashed the USB image and booted USB
+  Arch root (`root=LABEL=rootpart`) to inspect.
+- Confirmed GPT layout untouched (same starts/sizes/partitions; PMBR warning
+  pre-existing) and only `sda1` had been reformatted.
+- Backed up current internal `KERN-A`/`KERN-B` raw payloads, rewrote the fresh
+  btrfs `navi-root` rootfs to `sda1`, wrote the UFS kpart to **both** internal
+  `KERN-A` and `KERN-B` with priority 15 / successful, and verified a reboot
+  plus a cold boot with USB unplugged.
+- Because both internal kernel slots now boot Arch UFS, internal default boot
+  no longer selects ChromeOS/repair. ChromeOS recovery USB remains available
+  if ever needed.
 
-1. **Rootfs on `STATE` (`sda1`, 230 GiB):** reformat to btrfs with distinct
-   label **`navi-root`** and use `root=LABEL=navi-root` (busybox `findfs`
-   supports LABEL/UUID but not PARTUUID; avoids colliding with USB
-   `LABEL=rootpart`).
-   `navi-grow-rootfs.service` works unchanged on btrfs. Preserve/archive the
-   current 4.43 GiB rootfs and resize to the partition size.
-2. **Kernel slots on `KERN-A`/`KERN-B` (32 MiB each):** keep ChromeOS A/B
-   semantics and install the vboot-signed `kpart` (currently ~19.5 MiB, fits
-   with ~12.5 MiB headroom). Use one slot as the new kernel and retain the other
-   as fallback; set GPT ChromeOS kernel attributes (`priority`, `tries`,
-   `successful`) deliberately and verify that depthcharge accepts devkey-signed
-   kernels on internal UFS in developer mode.
-3. **`bootpart` handling:** the 512 MiB `bootpart` exists only on the USB disk;
-   internal UFS has no spare 512 MiB partition. Initially keep boot assets in
-   the kpart (kernel/initrd/dtbs are self-contained) and use `/boot` as a
-   normal directory inside the internal rootfs for update metadata/backups.
-   A future image variant should therefore not require `LABEL=bootpart` in
-   `/etc/fstab`/cmdline. Do not silently repurpose ChromeOS partitions to make
-   a bootpart.
-4. **Leave ChromeOS `ROOT-A/B`, `KERN-C/ROOT-C`, `OEM`, `MINIOS-A/B`,
-   `POWERWASH-DATA`, `EFI-SYSTEM` untouched** during the first migration; they
-   are recovery/rollback surface and are too small or unnecessary for Arch.
-5. **Normal-distro shape:** keep the Arch rootfs self-contained (pacman,
-   systemd, UCM/firmware in `/usr`, `/etc` overlay), use PARTUUID/UUID-based
-   fstab, and keep reproducible image builds in `arch-navi/` rather than
-   ad-hoc in-place hacks.
+## Backups
 
-## Staged migration plan (not started)
+All backups are host-local under `work/` (gitignored; keep private as they
+contain device-specific data):
 
-**Stage 0 — backup and preparation (in progress)**
-- [x] Confirm user approval; current validated USB image metadata archived at
-  `work/archive/navi-arch-424c0400/`; current image/manifest remain in place.
-- [ ] Capture GPT header/table and partition metadata for `/dev/sda` read-only
-  into a host backup (`arch-navi/tools/backup-ufs-gpt.sh`); record existing
-  partition UUIDs/attrs.
-- [x] Prepared internal-rootfs test assets in `work/ufs/` via
-  `arch-navi/arch-rootfs/build-ufs-assets.sh` (rootfs btrfs label `navi-root`
-  with internal fstab; UFS kpart `root=LABEL=navi-root`; initrd now parses
-  `root=`); `arch-navi/tools/preflight-ufs.sh` passes. Do not flash internal
-  storage yet.
+- Pre-Stage 1 internal GPT/table metadata:
+  `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`
+  (`sda-gpt-head.bin` `1d578d56…`, `sda-gpt-tail.bin` `527026e7…`,
+  `sda-metadata.txt`, `sda-SHA256SUMS`).
+- USB pre-change layout:
+  `work/ufs-backup/20270101-usb-before-ufs/` (`sdb2-slot.img` old kpart
+  `2bb3989a…`, GPT/metadata; old kpart prefix `47dd37b1…`).
+- Pre-Stage 2 original internal ChromeOS kernel slots:
+  `work/ufs-backup/20270101-pre-stage2/sda2-kern-a-original.bin`
+  (`c771279f…`), `sda4-kern-b-original.bin` (`2ceff370…`), current-after-repair
+  metadata and `SHA256SUMS`. Keep these if restoring original ChromeOS kernels
+  is ever wanted; they contain ChromeOS signed payloads only.
+- Current validated USB recovery image:
+  `arch-navi/arch-rootfs/navi-arch-kde.img` sha256 `424c0400…`;
+  metadata archived in `work/archive/navi-arch-424c0400/` (if present).
+- Current internal UFS build assets: `work/ufs/navi-arch-ufs-{rootfs.btrfs,kpart}`
+  + `navi-arch-ufs-manifest.env` (local, regenerate with
+  `build-ufs-assets.sh`; check with `preflight-ufs.sh`).
 
-**Stage 1 — internal rootfs while still booting kernel from USB**
-- With explicit approval, create btrfs on `sda1`, copy the Arch rootfs (or
-  `btrfs send/receive`), grow to partition size, and test booting the USB
-  kpart with cmdline pointing at the internal root PARTUUID.
-- Verify rootfs mount, grow service, audio/Vulkan/services, suspend/resume,
-  clamshell, and rollback to the old USB root image. This proves the rootfs
-  before touching internal kernel partitions.
+## Remaining work
 
-**Stage 2 — internal kernel slot**
-- Back up `KERN-A` and `KERN-B` payloads and their GPT attributes. Write the
-  verified signed `kpart` to one slot (prefer inactive/fallback slot), keep the
-  other slot untouched, and set priority/tries/successful so a failed boot
-  falls back.
-- Test cold boots and a power-cycle; verify depthcharge selects the internal
-  kernel with USB removed; keep `Ctrl+U`/USB recovery working.
+**Stage 3 — validation and update tooling (pending)**
+- [ ] SDDM password + fingerprint login, KDE session, KScreenLocker unlock
+  on the internal UFS rootfs (cold boot with USB removed).
+- [ ] Internal-rootfs suspend/resume, clamshell, audio/Vulkan/BT smoke and
+  soak validation; confirm no regressions vs the USB image.
+- [ ] Internal kernel A/B update + rollback workflow (live slot write/test,
+  fallback attribute handling; currently both slots are identical and there is
+  no in-place updater yet).
+- [ ] Rootfs/userspace update and btrfs snapshot/rollback workflow
+  (`docs/UPDATE_ROLLBACK_PLAN.md`).
+- [ ] Optional: rebuild/archive USB image with the current overlay fixes
+  (`navi-smoke` SDDM check) if a fresh recovery image is desired;
+  leave ChromeOS recovery/miniOS/EFI partitions untouched.
 
-**Stage 3 — sign-off and cleanup**
-- Run full boot/suspend/clamshell/audio/Vulkan/BT/update checks on internal
-  rootfs; record hashes/logs. Only then consider whether any ChromeOS recovery
-  partitions need future attention (probably leave them).
+## Constraints retained
 
-## Rollback / recovery
-
-- Before any internal write: backup GPT + kernel slots + any touched partition
-  header; keep the validated USB image.
-- If internal boot fails: boot USB recovery (`Ctrl+U`), restore `KERN-A/B` and
-  GPT attributes, or restore the archived USB image; never touch firmware/SPI/
-  VPD, and only change GBB via `dev_mode_tweaks/README.md`.
-- If Stage 1 rootfs fails: USB remains the boot medium; point its cmdline back
-  to `LABEL=rootpart` or restore the USB rootfs archive.
-
-## Open questions to verify before execution
-
-- Depthcharge/dev-mode acceptance of devkey-signed kernels on the internal UFS
-  kernel slots (must verify before Stage 2; not assumed).
-- Exact GPT attribute semantics needed for internal `KERN-A/B` fallback
-  (`cgpt` vs 4K-sector tooling).
-- Whether to keep any ChromeOS partitions or define a clean Linux GPT later
-  (deferred; requires separate approval and backup).
-- Update/rollback tooling: see `UPDATE_ROLLBACK_PLAN.md`;
-  `update-usb-kernel.sh` is image-copy verified for USB KernelA/B but the
-  internal-UFS A/B path is not implemented or hardware-validated yet.
+- Never modify firmware/SPI, VPD, or ChromeOS recovery/miniOS partitions;
+  GBB dev-mode changes only via `dev_mode_tweaks/README.md` (still unapplied,
+  flags `0x0`; SuzyQ needed for the four GSC-console-only capabilities).
+- Before any further internal partition write, back up the target payload/slot
+  and GPT metadata; keep the validated USB image available as recovery.
+- Do not “correct” the pre-existing GPT PMBR warning with ad-hoc tools; use
+  4K-sector-aware backup/restore (`arch-navi/tools/backup-ufs-gpt.sh`).
+- Keep rootfs/kernel artifacts reproducible from tracked scripts; archive old
+  images/docs before replacing them.

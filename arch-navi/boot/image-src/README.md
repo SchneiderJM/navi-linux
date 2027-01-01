@@ -5,7 +5,10 @@ Text ITS/cmdline files are tracked and are the canonical image inputs:
 - `navi.its` — FIT template (`Image`, `dtb-sku{0,1,2,5}`, `ramdisk-1`, `fdt`)
 - `navi-debug.cmdline` — debug kernel command line (also written into the
   vboot kpart config)
-- `navi-arch.cmdline` — production Arch image command line
+- `navi-arch.cmdline` — production USB Arch image command line
+  (`root=LABEL=rootpart`)
+- `navi-arch-ufs.cmdline` — internal-UFS command line (`root=LABEL=navi-root`
+  plus `systemd.gpt_auto=0` to avoid 4K-sector EFI-SYSTEM auto-mount at `/boot`)
 - `navi-kexec.cmdline` — clean command line used when testing a raw Image via
   kexec
 
