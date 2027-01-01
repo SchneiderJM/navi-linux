@@ -57,6 +57,26 @@ Notes:
   cable orientation exposes CCD on a given board (try the other port/flip the
   plug if `18d1:504a` does not enumerate).
 
+### Do I need a SuzyQ cable?
+
+Ti50/CCD support on the device is necessary but **not sufficient** for external
+host recovery. A normal USB-C cable only carries USB data/power; Ti50 CCD uses
+the Type-C SBU pins in USB-C debug-accessory mode. Without a SuzyQable (or a
+Servo v4 / equivalent CCD debug accessory) on the host, the GSC USB interface
+(`18d1:504a`), `raiden_debug_spi` flashing, and the GSC/AP/EC UART consoles do
+not enumerate. A debug accessory can be bought or built from a USB-C breakout
+per the ChromiumOS CCD documentation.
+
+You can still do the ChromeOS-side steps (full SPI backup, `gsctool -a -o`,
+setting persistent CCD capabilities, disabling WP, `futility gbb --flash`) with
+no SuzyQ because those use the AP's TPM/flashrom path. While the AP still boots
+ChromeOS/Linux/recovery, that same path can restore the original GBB/SPI image.
+What a SuzyQ adds is the out-of-band recovery path when the AP is unbootable,
+plus the host read/write rehearsal that proves `FlashAP`/`OverrideWP` recovery
+actually works. Treat the SuzyQ rehearsal as required before writing GBB for
+the safest procedure; without one, the only hardware fallback for a dead AP is
+opening the device and using an external SPI programmer.
+
 ## Prerequisites
 
 - Navi charged (SuzyQ does not charge) and a SuzyQ or Servo v4 Type-C debug
