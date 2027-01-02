@@ -32,7 +32,8 @@ STALE=(
   'work/navi-debian-wip93.img' 'work/navi-debian-wip80.img'
   'hardware boot pending' 'NOT YET HARDWARE-BOOTED' 'not yet hardware-booted'
   '97 Navi-required' '97 symbols' '~1,083' '1,083 `=m`'
-  'arch-navi/docs'
+  'arch-navi/docs' 'rootfs still on USB btrfs' 'no internal writes yet'
+  'Internal UFS rootfs still not done' 'Internal UFS migration and update/rollback workflow are planned'
 )
 for term in "${STALE[@]}"; do
   if grep -nF -- "$term" "$PROJECT"/docs/*.md "$PROJECT/README.md" "$PROJECT/SUPPORT.md" >/tmp/navi-doc-stale-hit 2>/dev/null; then
@@ -49,6 +50,18 @@ for p in \
   arch-navi/arch-rootfs/bootstrap-arch-rootfs.sh \
   arch-navi/arch-rootfs/apply-arch-overlay.sh \
   arch-navi/arch-rootfs/navi-arch-manifest.env \
+  arch-navi/arch-rootfs/build-live-image.sh \
+  arch-navi/arch-rootfs/navi-live-manifest.env \
+  arch-navi/boot/image-src/navi-arch-live.cmdline \
+  arch-navi/installer/README.md arch-navi/installer/install-backend.py \
+  arch-navi/installer/navi-installer.cpp \
+  arch-navi/overlay-live/README.md \
+  arch-navi/overlay-live/files/etc/sddm.conf.d/20-live.conf \
+  arch-navi/tools/build-navi-installer.sh \
+  arch-navi/tools/flash-navi-live-image.sh \
+  arch-navi/tools/verify-navi-live-usb.sh \
+  arch-navi/tools/preflight-live.sh \
+  arch-navi/userspace/tests/test_install_backend.py \
   arch-navi/tools/preflight-arch.sh arch-navi/tools/check-navi-config.sh \
   arch-navi/tools/check-kernel.sh arch-navi/tools/check-docs.sh \
   arch-navi/tools/render-daily-driver-readiness.py \
@@ -100,6 +113,16 @@ if [ -f "$ROOT/arch-rootfs/navi-arch-manifest.env" ] && [ -f "$ROOT/arch-rootfs/
   [ "$actual" = "$IMAGE_SHA256" ] || { echo "FAIL manifest IMAGE_SHA256 mismatch (actual $actual)"; FAIL=1; }
   for f in docs/ARCH_KDE.md docs/CHECKPOINT.md docs/HANDOFF_NEXT.md docs/NAVI_BRINGUP.md; do
     grep -qF "$actual" "$PROJECT/$f" || { echo "FAIL $f missing current image sha256"; FAIL=1; }
+  done
+fi
+
+if [ -f "$ROOT/arch-rootfs/navi-live-manifest.env" ] && [ -f "$ROOT/arch-rootfs/navi-live.img" ]; then
+  # shellcheck disable=SC1091
+  . "$ROOT/arch-rootfs/navi-live-manifest.env"
+  live_actual="$(sha256sum "$ROOT/arch-rootfs/navi-live.img" | awk '{print $1}')"
+  [ "$live_actual" = "$IMAGE_SHA256" ] || { echo "FAIL live manifest IMAGE_SHA256 mismatch (actual $live_actual)"; FAIL=1; }
+  for f in docs/ARCH_KDE.md docs/CHECKPOINT.md docs/HANDOFF_NEXT.md docs/NAVI_BRINGUP.md; do
+    grep -qF "$live_actual" "$PROJECT/$f" || { echo "FAIL $f missing live image sha256"; FAIL=1; }
   done
 fi
 

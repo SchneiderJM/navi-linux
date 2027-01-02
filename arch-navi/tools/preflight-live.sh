@@ -59,6 +59,7 @@ if [ -f "$IMG" ]; then
   attr2="$(sgdisk -i 2 "$IMG" 2>/dev/null | sed -n 's/^Attribute flags: //p')"
   [ "$attr1" = "010F000000000000" ] && ok "image KernelA attrs" || fail "image KernelA attrs: $attr1"
   [ "$attr2" = "010F000000000000" ] && ok "image KernelB attrs" || fail "image KernelB attrs: $attr2"
+  [ "$(blkid -p -O $((532480*512)) -s LABEL -o value "$IMG" 2>/dev/null || true)" = "navi-live" ] && ok "image media label navi-live" || fail "image media label is not navi-live"
   got="$(dd if="$IMG" bs=512 skip=8192 count=$((LIVE_KPART_BYTES/512)) status=none | sha256sum | awk '{print $1}')"
   [ "$got" = "$LIVE_KPART_SHA256" ] && ok "image KernelA payload" || fail "image KernelA payload mismatch"
   got="$(dd if="$IMG" bs=512 skip=270336 count=$((LIVE_KPART_BYTES/512)) status=none | sha256sum | awk '{print $1}')"

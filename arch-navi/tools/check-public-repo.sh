@@ -45,6 +45,12 @@ for p in README.md SUPPORT.md CONTRIBUTING.md \
   .env.example docs/BUILDING.md docs/ASSETS.md docs/FINGERPRINT.md \
   arch-navi/tools/build-kernel.sh arch-navi/tools/fetch-arch-rootfs.sh \
   arch-navi/tools/fetch-firmware.sh arch-navi/tools/render-daily-driver-readiness.py \
+  arch-navi/arch-rootfs/build-live-image.sh \
+  arch-navi/tools/build-navi-installer.sh arch-navi/tools/preflight-live.sh \
+  arch-navi/tools/flash-navi-live-image.sh arch-navi/tools/verify-navi-live-usb.sh \
+  arch-navi/installer/navi-installer.cpp arch-navi/installer/install-backend.py \
+  arch-navi/installer/README.md arch-navi/overlay-live/README.md \
+  arch-navi/userspace/tests/test_install_backend.py \
   arch-navi/overlay/files/etc/pam.d/sddm arch-navi/overlay/files/etc/sddm.conf.d/10-navi.conf; do
   [ -e "$p" ] || fail "missing required public file: $p"
 done

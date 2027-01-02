@@ -21,6 +21,9 @@ for f in \
   tas2563RCA4.bin tas2563_coef.bin; do
   need "$ROOT/firmware/lib/firmware/$f" "firmware/$f (tools/fetch-firmware.sh, docs/ASSETS.md)"
 done
+if ! command -v mksquashfs >/dev/null 2>&1; then
+  echo "NOTE: mksquashfs not found (needed for build-live-image.sh; install squashfs-tools)" >&2
+fi
 if [ "$MISS" -gt 0 ]; then
   echo "Missing build inputs: $MISS (see docs/BUILDING.md and docs/ASSETS.md)" >&2
   exit 1
