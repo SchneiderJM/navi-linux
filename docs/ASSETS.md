@@ -27,6 +27,26 @@ profiles, SSH keys, VPD contents, or firmware blobs.
 | Initrd busybox | Arch ARM `busybox` package (installed into the rootfs via `packages-explicit.txt`) | `arch-navi/boot/initrd/bin/busybox` (gitignored, generated) | `build-arch-image.sh` copies the static `/usr/bin/busybox` from the rootfs into the initrd on every build. |
 | vboot bootloader stub | Generated 4096-byte zero placeholder (SHA-256 `ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7`) | `arch-navi/boot/image-src/bootloader.bin` (gitignored, generated) | `build-arch-image.sh` creates it automatically if missing; no external blob is needed. |
 
+## 2b. Live installer image (generated local artifacts)
+
+`arch-navi/arch-rootfs/build-live-image.sh` generates the live/installer USB
+image from the same rootfs tree and kernel/DTB/firmware inputs above, using
+host `mksquashfs` (`squashfs-tools`) and ext4 tooling:
+
+| Artifact | Tracked? | Notes |
+|---|---|---|
+| `arch-navi/arch-rootfs/navi-live.img` | no (gitignored) | Live USB GPT image (KernelA/KernelB + ext4 `navi-live` media containing squashfs live root and btrfs target payload) |
+| `arch-navi/arch-rootfs/navi-live-manifest.env` | yes | Hashes/sizes for live image, squashfs, target rootfs, kparts, media |
+| `work/live/navi-live-rootfs.squashfs` | no (gitignored) | Live squashfs rootfs (installer/live overlay only) |
+| `work/live/navi-live-target-rootfs.btrfs` | no (gitignored) | Generic installed-target btrfs image (no live/installer files) |
+| `work/live/navi-arch-live.kpart`, `navi-arch-ufs.kpart` | no (gitignored) | Signed live and internal-UFS kparts |
+| `work/live/navi-live-payload.env` | no (gitignored) | Target/kpart hashes copied into the live rootfs installer payload |
+
+The live image is generic-only: private WiFi/SSH files are stripped before
+building and the installer creates the target account from user input. Do not
+commit generated images/payloads; archive old image metadata before replacing
+the manifest/image.
+
 ## 3. Firmware files
 
 The kernel/rootfs need the following files under
@@ -100,6 +120,9 @@ Examples are tracked for reference:
   metadata-only (`SHA256SUMS`/manifest + `PRUNED.txt`), and the validated
   Debian fallback `work/navi-debian-wip95.img` is retained while Debian
   intermediate bases/snapshots and old build/FIT/initrd trees were pruned.
+  `work/live/` holds generated live-installer payloads; `work/ufs-backup/`
+  holds host-side pre-migration internal GPT/kernel backups; `work/archive/`
+  holds docs snapshots including `docs-pre-live-installer-20270102/`.
 - `arch-navi/arch-rootfs/rootfs/`, `arch-navi/arch-rootfs/cache/`,
   `arch-navi/boot/Image-*`, generated `*.kpart`, `*.dtb`, `*.img`, and
   rootfs tree/cache and built images are ignored/generated.

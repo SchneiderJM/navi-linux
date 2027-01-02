@@ -71,8 +71,10 @@ appears.
   logical commits existed, so its `git_head` is baseline `f767...`; its full
   source diff sha matches `navi-wip80` exactly. Audio/media builds wip85–wip91
   record the `audio_bringup` branch HEAD and `git_base_ref`.
-- Current image build: **Arch image `424c0400...`** built 2026-12-31 UTC
-  with kernel build #60 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
+- Current kernel image build (same kernel in USB recovery image
+  `424c0400...` and current internal-UFS install from live image
+  `49ab77b7...`): **Arch image `424c0400...`** built 2026-12-31 UTC with
+  kernel build #60 / 31 commits: Image rebuilt with #31 lazy CMDQ slot
   allocation, plus #28 VCP fix, #29 EXDMA runtime PM, #30 Rauru I2S3 off-state
   bias fix (DTBs unchanged), config-only `CONFIG_BT_RFCOMM=y` /
   `CONFIG_INPUT_UINPUT=y` (102 built-ins), baked DP/ANX7625 audio UCM +

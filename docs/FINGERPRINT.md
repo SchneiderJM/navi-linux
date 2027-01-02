@@ -1,8 +1,10 @@
 # Navi fingerprint stack (ELAN sensor / Nuvoton fingerprint MCU)
 
-Status: **working and live-validated end-to-end on current Arch image
+Status: **working and live-validated end-to-end on Arch image
 `424c0400...` (built 2026-12-31 21:09 UTC; live-validated on device
-2026-12-31 with the PAM fix baked in)**: KDE System Settings enrollment,
+2026-12-31 with the PAM fix baked in; same stack is baked into the current
+internal-UFS install from live image `49ab77b7...`, but fresh-install
+fingerprint enrollment/SDDM/KScreenLocker re-validation is still pending)**: KDE System Settings enrollment,
 fprintd `verify-match`, KScreenLocker Meta+L fingerprint unlock, SDDM password
 login, and SDDM fingerprint login all succeeded. The initial realization
 happened on `0d9f019d...` with temporary `/tmp/fp-test` libfprint examples

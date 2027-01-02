@@ -1,11 +1,12 @@
 # Navi update / rollback workflow plan
 
 Scope: maintainable, normal-distro-shaped update and rollback design for the
-Arch Linux ARM + KDE Navi image. As of 2027-01-01 the device boots from
-internal UFS (rootfs `sda1` `navi-root`, UFS kpart in both internal
-`KERN-A/B`); the validated full-disk image + flash script remains the USB
-recovery/fallback path. Internal kernel/rootfs in-place update and rollback
-tooling is still future work (see `UFS_MIGRATION_PLAN.md`).
+Arch Linux ARM + KDE Navi image. As of 2027-01-02 the device runs an internal
+UFS install created by the live USB installer (rootfs `sda1` btrfs `navi-root`,
+target kpart in both internal `KERN-A/B`). The live USB image
+`navi-live.img` (`49ab77b7…`) is the installer/recovery path; the full USB
+image `424c0400…` remains the fallback image. Internal kernel/rootfs in-place
+update and rollback tooling is still future work (see `UFS_MIGRATION_PLAN.md`).
 
 ## Current workflow (working today)
 
@@ -14,6 +15,14 @@ tooling is still future work (see `UFS_MIGRATION_PLAN.md`).
   btrfs rootfs, vboot-signed `kpart`, ext4 `bootpart` and full GPT image, and
   writes `navi-arch-manifest.env` + checksums. Kernel release now comes from
   `arch-navi/kernel/kernel-release` (override with `NAVI_KREL`).
+- **Live installer build:** `build-live-image.sh` builds the generic installed
+  target btrfs image, live squashfs rootfs with Qt GUI/backend, live/target
+  kparts and ext4 media/GPT `navi-live.img`; requires host `squashfs-tools`
+  (`mksquashfs`) and restores the canonical rootfs tree afterward. `--generic`
+  is implicit (private WiFi/SSH stripped; installer creates user account).
+  `preflight-live.sh` validates assets/image; `flash-navi-live-image.sh` /
+  `verify-navi-live-usb.sh` write/verify the live USB. A validated fresh-
+  ChromeOS restore + live install test passed 2027-01-02.
 - **Kernel metadata maintenance:** `arch-navi/kernel/kernel-baseline` holds the
   baseline SHA; `arch-navi/tools/refresh-kernel-metadata.sh` regenerates both
   patch-series copies, writes the current baseline..HEAD diff to
@@ -28,16 +37,18 @@ tooling is still future work (see `UFS_MIGRATION_PLAN.md`).
 - **Preflight:** `preflight-arch.sh` verifies kernel/config/patch sync, image
   and partition hashes, btrfs/e2fsck/kpart vboot, firmware sync, rootfs chroot
   services/config, and docs layout/link/stale/hash checks.
-- **Current internal UFS backups:** pre-stage1 internal GPT
-  `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`; original internal
-  ChromeOS `KERN-A`/`KERN-B` payloads
-  `work/ufs-backup/20270101-pre-stage2/sda{2,4}-*.bin`; current UFS assets in
-  `work/ufs/` (`navi-root` rootfs + kpart, manifest/preflight). Both internal
-  kernel slots currently hold the same UFS kpart (priority 15 / tries 0 /
+- **Current internal UFS backups:** installed target backup
+  `/var/backups/navi-installer-20261224-123605/` (`internal-sfdisk.txt`,
+  `README.txt`, 32 MiB pre-install `sda2.bin`/`sda4.bin`, hash `2ceff370…`);
+  host pre-stage1 GPT `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`;
+  original ChromeOS kernel payloads
+  `work/ufs-backup/20270101-pre-stage2/sda{2,4}-*.bin`; current live assets
+  `work/live/` (target rootfs `1dc8a11b…`, kpart `ee674eb3…`). Both internal
+  kernel slots currently hold the same target kpart (priority 15 / tries 0 /
   successful), so A/B fallback/update still needs explicit testing.
-- **Rollback today:** current USB recovery image
-  `arch-navi/arch-rootfs/navi-arch-kde.img` (rebuild/reflash) plus the
-  known-good Debian fallback
+- **Rollback today:** live USB reinstall via `navi-live.img` (`49ab77b7…`) or
+  full USB recovery image `arch-navi/arch-rootfs/navi-arch-kde.img`
+  (`424c0400…`), plus the known-good Debian fallback
   `work/navi-debian-wip95.img`. Older `work/archive/navi-arch-*` directories
   were pruned 2026-12-31 to metadata only (`SHA256SUMS`/manifest + `PRUNED.txt`)
   and are not reflashable; reflash the current image or Debian fallback with
@@ -88,16 +99,17 @@ while keeping a known-good slot for one-step rollback.
 
 | What | Rollback method |
 |---|---|
-| Full USB image | reflash current image (`arch-navi/arch-rootfs/navi-arch-kde.img`) or rebuild from tracked source; pruned old archives are metadata-only |
+| Full USB image | reflash recovery image (`arch-navi/arch-rootfs/navi-arch-kde.img`, `424c0400…`) or rebuild from tracked source; pruned old archives are metadata-only |
+| Live installer USB | reflash `arch-navi/arch-rootfs/navi-live.img` (`49ab77b7…`) or rebuild with `build-live-image.sh` |
 | Full Debian fallback | `work/navi-debian-wip95.img` (known-good) |
 | New kernel slot on USB | restore saved slot payload + bootpart + GPT attrs, or re-enable old slot priority |
-| Internal kernel | restore saved internal `KERN-A/B` payload/attrs from `work/ufs-backup/20270101-pre-stage2/` or USB recovery; current slots both UFS kpart |
-| Internal rootfs (`sda1`) | restore `work/ufs/navi-arch-ufs-rootfs.btrfs` or rebuild from overlay; reboot USB recovery if needed |
+| Internal kernel | restore saved internal `KERN-A/B` payload/attrs from `work/ufs-backup/20270101-pre-stage2/` or reinstall via live USB; current slots both target kpart |
+| Internal rootfs (`sda1`) | reinstall via live USB / restore `work/live/navi-live-target-rootfs.btrfs` or rebuild from overlay; keep pre-install backup `/var/backups/navi-installer-*` |
 | Userspace/rootfs | rebuild from overlay/pinned packages or restore archived btrfs/USB image |
 | Chip firmware/SPI/VPD | **never modified**; recovery USB + ChromeOS recovery path retained |
 | Dev-mode GBB flags | only via `dev_mode_tweaks/README.md` (backup + Ti50 CCD/SuzyQ recovery prep + rehearsal; restore original GBB/RO to roll back) |
 
-## Implementation checklist (future, after hardware validation)
+## Implementation checklist
 
 - [x] Add/test `update-usb-kernel.sh` on image copy with backup/rollback
       (exact original-image hash restored; temporary copies removed).
@@ -105,8 +117,11 @@ while keeping a known-good slot for one-step rollback.
 - [x] Decide internal UFS layout: `sda1` btrfs label `navi-root` +
       `root=LABEL=navi-root`; no separate `/boot`; `systemd.gpt_auto=0` on
       internal cmdline.
-- [x] Validate internal kernel-slot boot with depthcharge (both internal
-      `KERN-A/B` hold the signed UFS kpart; cold boot with USB removed works).
+- [x] Validate internal kernel-slot boot with depthcharge; live installer
+      fresh-ChromeOS install to internal UFS validated 2027-01-02.
+- [x] Add live installer build/preflight/flash/verify and backend unit tests.
+- [ ] Validate fresh-install suspend/clamshell/fingerprint/KScreenLocker and
+      hardware soaks.
 - [ ] Implement/test internal kernel A/B update + real fallback (write one
       slot, verify boot/attrs, roll back), btrfs snapshot/pacman update and
       rollback, and live internal update script with backups; test

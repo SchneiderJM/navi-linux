@@ -4,7 +4,7 @@ Scope: current suspend implementation, required patches, validation, lid
 behavior, and remaining issues. Historical investigation journals are archived
 in `work/archive/docs-wip80/SUSPEND_RESEARCH.md`.
 
-## Current status (branch audio_bringup; suspend validated through wip95 and Arch+KDE, 2026-12-27)
+## Current status (branch audio_bringup; suspend validated through wip95 and Arch+KDE, 2026-12-27; current internal-UFS install from live image `49ab77b7...` validated boot/audit 2027-01-02, fresh-install RTC s2idle/clamshell re-validation pending)
 
 - **s2idle suspend/resume works on mainline**; production `systemctl suspend`
   is enabled (no `systemd.mask=suspend.target`).
@@ -21,9 +21,10 @@ in `work/archive/docs-wip80/SUSPEND_RESEARCH.md`.
   1817 s (`work/logs-wip78-prod-soak-30m/`); wip75 5-min: 0.11 Wh / ~1.32 W.
   ChromeOS likely idles lower (<1 W) with full vendor GPUEB/S0ix tuning.
   Lower-power s2idle is deferred/non-priority.
-- **Residual latency:** suspend prep includes NetworkManager 5 s inhibitor
-  timeout + ~6 s USB-btrfs filesystem sync before display-off. Rootfs is on USB
-  btrfs; moving to internal UFS later removes this.
+- **Residual latency:** USB-root boots included NetworkManager 5 s inhibitor
+  timeout + ~6 s USB-btrfs filesystem sync before display-off; the current
+  internal-UFS install should remove the USB sync component, but fresh-install
+  suspend latency/resume validation is still pending.
 
 ## Root cause of the old PSCI CPU_SUSPEND `-2`
 

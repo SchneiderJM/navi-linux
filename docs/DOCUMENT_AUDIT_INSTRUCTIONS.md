@@ -26,11 +26,13 @@ Check that each file has one job; merge/trim overlap:
 | `HANDOFF_NEXT.md` | Current next-session handoff/checklist and device/artifact state |
 | `docs/BATTERY_CHARGE_LIMIT.md` | EC charge-control protocol, userspace service, future UI requirement |
 | `docs/CHECKPOINT.md` | Validated checkpoint + artifact/pruning inventory |
-| `docs/UFS_MIGRATION_PLAN.md` | Internal UFS migration plan (read-only inventory + staged future plan) |
-| `docs/UPDATE_ROLLBACK_PLAN.md` | Update/rollback design, A/B kernel slots, backup matrix |
+| `docs/UFS_MIGRATION_PLAN.md` | Internal UFS install/live-installer state, partition/backup layout, validation and update/rollback notes |
+| `docs/UPDATE_ROLLBACK_PLAN.md` | Update/rollback design, live installer build/flash, A/B kernel slots, backup matrix |
 | `docs/FINGERPRINT.md` | ELAN/Nuvoton FPMCU stack, fprintd/libfprint-crfpmoc setup, live validation, limitations |
 | `ARCH_KDE.md` | Arch ARM + KDE build, hashes, credentials/security, validation checklist |
 | `arch-navi/README.md` | Self-contained Arch workspace layout |
+| `arch-navi/installer/README.md` | Live installer GUI/backend protocol, target invariants and tests |
+| `arch-navi/overlay-live/README.md` | Live-session-only overlay files (not installed target) |
 | `arch-navi/kernel/UPSTREAM_STATUS.md` | Per-commit upstream classification/tracking table |
 
 Do not duplicate detailed tables/logs across multiple docs; summarize in

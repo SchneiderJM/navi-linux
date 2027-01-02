@@ -16,8 +16,8 @@ Install roughly (package names on Arch/CachyOS):
 
 ```bash
 sudo pacman -S --needed base-devel git curl python qemu-user-static-binfmt \
-  vboot-utils u-boot-tools btrfs-progs e2fsprogs gptfdisk cpio xz \
-  libarchive clang lld qt6-base
+  vboot-utils u-boot-tools btrfs-progs e2fsprogs gptfdisk squashfs-tools \
+  cpio xz libarchive clang lld qt6-base
 ```
 
 Kernel builds additionally need an arm64 cross toolchain
@@ -90,29 +90,69 @@ generates the 4096-byte zero `bootloader.bin` stub if absent), builds the
 vboot kpart and ext4 bootpart, and assembles the GPT image with required
 ChromeOS/depthcharge vboot attributes.
 
+## 3b. Build the live installer USB image
+
+The live/installer image is built from the same canonical rootfs tree and
+kernel/DTB inputs. It builds a generic installed-target btrfs image (no
+installer/live files, no private secrets, default accounts locked), a live
+squashfs rootfs containing the Qt installer GUI/backend, and an ext4 live
+media partition holding both payloads inside the USB image:
+
+```bash
+./arch-navi/arch-rootfs/build-live-image.sh
+./arch-navi/tools/preflight-live.sh
+```
+
+Outputs (gitignored except the manifest):
+
+- `arch-navi/arch-rootfs/navi-live.img` — live installer USB GPT image
+- `arch-navi/arch-rootfs/navi-live-manifest.env` — image/partition hashes
+- `work/live/` — local intermediate payloads/kparts/squashfs used by preflight
+
+The live session autologins as `linux` with no password, shows an
+**Install Navi Linux** desktop icon (no autostart), and the installer detects
+stock ChromeOS storage vs an existing Navi Linux install. It writes the real
+btrfs target rootfs to internal `sda1`, configures user/password/hostname/
+timezone with normal wheel sudo, installs the signed UFS kpart into internal
+`KERN-A`/`KERN-B`, backs up GPT metadata + old kernel slots under
+`/var/backups/navi-installer-*` in the target, and preserves ChromeOS
+recovery/root/OEM/EFI partitions. The installed target contains **no
+squashfs**: squashfs is only the live USB root. Stock ChromeOS hosting
+requires developer mode. See
+[ARCH_KDE.md](ARCH_KDE.md#live-usb-installer-and-stock-chromeos-installation-validated-2027-01-02).
+
 ## 4. Offline preflight and checks
 
 ```bash
 ./arch-navi/tools/check-docs.sh
 ./arch-navi/tools/check-build-inputs.sh
 ./arch-navi/tools/preflight-arch.sh
+./arch-navi/tools/preflight-live.sh
+./arch-navi/tools/check-public-repo.sh
 ```
 
 `preflight-arch.sh` verifies kernel/config/patch-series sync, image/partition
 hashes and metadata, btrfs/e2fsck/vboot verification, firmware sync, rootfs
-services/config (including SDDM + fingerprint stack), generic-vs-personal
-secret checks, and docs. It is intended for a populated local workspace; the
-public CI workflow runs `arch-navi/tools/check-public-repo.sh` without large
-assets.
+services/config (including SDDM + fingerprint stack and `/home/linux`
+ownership), generic-vs-personal secret checks, and docs. `preflight-live.sh`
+verifies the live image/manifest, embedded live squashfs, target btrfs image,
+kpart cmdlines/signatures and partition attrs. `check-public-repo.sh` runs
+shell/Python syntax and unit tests (including installer backend tests) and
+hygiene checks without large assets.
 
 ## 5. Flash and verify
 
 Flashing **erases the target USB device**. Always verify the device path:
 
 ```bash
+# Full Arch system image on USB (USB-root boot)
 sudo umount /dev/sdb?* 2>/dev/null || true
 sudo ./arch-navi/tools/flash-navi-arch-image.sh /dev/sdb arch-navi/arch-rootfs/navi-arch-kde.img
 sudo ./arch-navi/tools/verify-navi-arch-usb.sh /dev/sdb
+
+# Live installer image (live KDE session -> install to internal UFS)
+sudo ./arch-navi/tools/flash-navi-live-image.sh /dev/sdb arch-navi/arch-rootfs/navi-live.img
+sudo ./arch-navi/tools/verify-navi-live-usb.sh /dev/sdb
 ```
 
 Details, hashes, generic-image warnings, device SSH/validation notes, and

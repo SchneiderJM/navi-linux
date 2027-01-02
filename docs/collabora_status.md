@@ -26,8 +26,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > previous `e480f9e3...` was live-validated
 > 2026-12-31 (KDE fingerprint enrollment, verify-match, KScreenLocker
 > unlock); `0d9f019d...` (battery KCM, 2026-12-31) and `91607fc7...`
-> (2026-12-29) archived**): 27 working, 3 hardware N/A, 1 hardware-blocked
-> USB Gadget.
+> (2026-12-29) archived; **live installer `49ab77b7...` installed to internal
+> UFS 2027-01-02 (`1dc8a11b...` target rootfs / `ee674eb3...` target kpart)**):
+> 27 working, 3 hardware N/A, 1 hardware-blocked USB Gadget.
 >
 > Debian wip95 validated boot/VPD cache/battery service 78/82/media tools/VCP
 > rootfs firmware/desktop login (greetd+tuigreet → Sway+foot+Xwayland)/camera/
@@ -74,8 +75,9 @@ MediaTek Genio Pro 5100 (MT8894) Mainline Kernel Support
 > image (validated live on 2026-12-29). Vulkan runtime (`vulkaninfo` +
 > `vkcube --c 180` rc=0) validated live on 2026-12-29; 3/3 RTC s2idle cycles
 > and 4 clamshell cycles clean (cosmetic crtc0 vblank timeout only, 0 SMMU
-> faults). Internal UFS migration and update/rollback workflow are planned
-> only (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`;
+> faults). Internal UFS install via the live USB installer is validated
+> (2027-01-02; quiet fresh-ChromeOS install test); internal update/rollback
+> workflow remains planned (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`;
 > `update-usb-kernel.sh` image-copy verified). Pending audio gates: optional
 > longer soak and final sign-off.
 

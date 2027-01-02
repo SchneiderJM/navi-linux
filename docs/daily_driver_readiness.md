@@ -1,58 +1,21 @@
 # Navi daily-driver readiness matrix
 
 Scope: practical feature checklist for using Navi (Lenovo Chromebook 14 Plus,
-MT8196) as a normal Linux laptop. Status reflects the current **audio_bringup**
-kernel (31 commits; base `navi-wip80`, #29 EXDMA runtime PM, #30 Rauru I2S3
-off-state DT bias fix, #31 lazy CMDQ slot allocation for active CRTCs,
-config-only
-2026-12-28 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`, 102 built-ins) /
-**Debian wip95** full-flash-validated fallback (2026-12-26; reference frozen),
-plus **Arch Linux ARM + KDE Plasma** image `424c0400...` built 2026-12-31
-21:09 UTC (kernel build #60 Image / 31 commits; preflight passed; adds
-**SDDM 0.21** login with password/fingerprint PAM + `pam_permit.so` fix,
-`sddm`/`busybox` on top of fingerprint stack `fprintd` + local
-`libfprint-crfpmoc` MOC driver, battery KCM/CLI, validated DP/ANX7625 audio +
-DTB #30 + Vulkan + #31; **live-validated 2026-12-31** — SDDM password login,
-SDDM fingerprint login, KDE enrollment, KScreenLocker unlock).
-Previous `e480f9e3...` was live-validated 2026-12-31 (KDE enrollment,
-fprintd `verify-match`, KScreenLocker unlock; archived metadata
-`work/archive/navi-arch-e480f9e3/`).
-Previous live-validated `0d9f019d...` (battery KCM live-validated 2026-12-31,
-archived `work/archive/navi-arch-0d9f019d/`) and `91607fc7...` (archived
-`work/archive/navi-arch-91607fc7/`, 2026-12-29) passed display/audio/Vulkan/RTC/
-clamshell checks. Fingerprint CLI prototype on `0d9f019d...` 2026-12-31:
-ELAN FPMCU enroll + same-finger `MATCH`; low-coverage no-match. Live KDE
-quirk: immediate tap after locking can log `Worker not ready yet, cannot
-authenticate` until kscreenlocker worker starts; wait/retry (details
-`FINGERPRINT.md`).
-Previous image `83ef5209...` (kernel
-#58/30 commits) booted cleanly 2026-12-29 (0 failed units, Vulkan `vulkaninfo`
-sees Mali-G925/panvk, #30 boot pinctrl warning absent) and exposed external-only
-hardware-cursor bottom-band/right-stretch artifact fixed by #31 (runtime
-validation validated live 2026-12-29); archived under `work/archive/navi-arch-83ef5209/`.
-Earlier `e33431b0...` (kernel build #58/#29) was validated live: display
-hardware-cursor plug/unplug clean; DP audio audible on monitor 3.5 mm jack,
-physical unplug/replug re-enumerated sink, RTC s2idle `success=2 fail=0`
-post-resume playback rc=0; archived under `work/archive/navi-arch-e33431b0/`;
-intermediate `20d71ad5...` (DP audio
-overlay before DTB #30) archived under `work/archive/navi-arch-20d71ad5/`;
-`95227762...` (DP audio + DTB #30 before Vulkan bake) archived under
-`work/archive/navi-arch-95227762/`. Earlier image `9ca0e2fa...` (kernel build
-#57) carried audio/BT/Vulkan validation (built-in RFCOMM/UINPUT, wired headset
-mic clean, Bluetooth HFP/HSP + A2DP reconnect/s2idle, Vulkan live test);
-archived under `work/archive/navi-arch-9ca0e2fa/`; `cd3816a6...` archived under
-`work/archive/navi-arch-cd3816a6/`. Volume-safety policy accepted as-is
-2026-12-28 (no clamp service; raw ALSA/over-100% residual documented). Current
-image includes baked Vulkan packages (`panfrost_icd.json`) and has no
-persisted Bluetooth pairing. Runtime checks on `91607fc7...` 2026-12-29:
-#30 boot pinctrl warning absent and post-playback clean; Vulkan enumerate +
-`vkcube --c 180` rc=0; 3/3 RTC s2idle cycles; clamshell 4 cycles with only
-cosmetic crtc0 vblank timeout and 0 SMMU faults. Remaining optional: longer
-soak and final audio sign-off. Historical details are in
-`NAVI_BRINGUP.md`, `SUSPEND_RESEARCH.md`, `DISPLAY_BRINGUP.md`,
-`REMAINING_WORK.md`, and `work/archive/`. A colour-coded HTML preview is
-generated as `daily_driver_readiness.html`; whenever this Markdown changes,
-regenerate it with `arch-navi/tools/render-daily-driver-readiness.py`.
+MT8196) as a normal Linux laptop. Current truth (2027-01-02): **audio_bringup**
+kernel 31 commits / #60 (`7b069dbfe45c`, baseline `f767ef494187`, 102 built-ins)
+with Debian **wip95** frozen fallback, and an **internal-UFS Arch Linux ARM +
+KDE Plasma** install created via the live USB installer after restoring stock
+ChromeOS + developer mode (live image `49ab77b7…`; target rootfs `1dc8a11b…`;
+internal target kpart `ee674eb3…`; backup
+`/var/backups/navi-installer-20261224-123605/`). Fresh-install audit passed
+(0 failed units on fresh reboot, `navi-smoke FAIL=0`, normal passworded wheel
+sudo, root locked, btrfs scrub clean, no installer/live leftovers); pending
+fresh-install suspend/clamshell/fingerprint/KScreenLocker and internal
+update/rollback tooling. The full USB recovery image `424c0400…` remains
+available; earlier image lineage/details are in `CHECKPOINT.md` and
+`work/archive/`. A colour-coded HTML preview is
+`daily_driver_readiness.html` (regenerate with
+`render-daily-driver-readiness.py`).
 
 **Status legend**
 
@@ -67,17 +30,17 @@ regenerate it with `arch-navi/tools/render-daily-driver-readiness.py`.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Boot to Linux (USB rootfs) | Working | Depthcharge 30 s developer warning (`Ctrl+U` skips); Debian wip95 freshly cold-flashed and validated 2026-12-26; Arch+KDE image hardware-booted/validated 2026-12-27 and `e33431b0...` validated 2026-12-28/29; current `424c0400...` booted/live-validated 2026-12-31 (SDDM login, KDE enrollment, KScreenLocker, external monitor, s2idle); prior `91607fc7...` live-validated 2026-12-29 (RTC/clamshell/HDMI/Vulkan checks; logs `arch-navi/logs/autonomous-20261229/`). |
+| Boot to Linux (internal UFS + live USB) | Working | Depthcharge developer-mode 30 s warning (`Ctrl+U` / external selection skips). Installed internal UFS boot verified 2027-01-02 from live installer (`root=LABEL=navi-root`, `systemd.gpt_auto=0`); fresh reboot clean. Live USB image `navi-live.img` (`49ab77b7…`) boots KDE live session with autologin; USB full recovery `424c0400…` validated earlier. Pending fresh-install s2idle/clamshell/fingerprint tests. |
 | Full from-scratch image flash validation | Working | **wip95** fresh cold flash validated 2026-12-26: 0 failed units, first boot VPD `chromeos-vpd` + cache, second boot `source=cache`, battery service 78/82 holding ~80%/0 uA, greetd+tuigreet login → Sway+foot+Xwayland (user confirmed, locale fixed), media tools/VCP rootfs present without apt, camera/media/FP/EC, s2idle `success=1 fail=0` (`work/logs-wip95-fullflash-validation/notes.md`). **wip93** previous fresh cold flash validated 2026-12-26: first boot VPD `source=chromeos-vpd` + cache, second boot `source=cache`, 28.1G rootfs auto-grow, 0 failed units, WiFi/BT/eDP clean, camera MJPG/YUYV, JPEG/H.264/H.265 media, raw FP MCU, EC ALS, s2idle `success=1 fail=0` (`work/logs-wip93-fresh-validation/`). Audio playback/login gate not re-run (deferred). Prior wip88 full-flash validated VPD service + speaker/DMIC audio (`work/logs-wip88-fullflash-test/`). |
 | Internal UFS detection | Working | 256G UFS enumerated (`ufshci 16810000`). |
-| Rootfs on internal UFS / UFS boot | Not implemented | Rootfs still on USB btrfs; UFS migration is a major remaining milestone. |
-| Rootfs capacity | Working | Compact 3.9G image auto-grows post-flash; live USB rootfs is 29G with ~27G free (512MB swapfile removed). Internal UFS rootfs still not done. |
+| Rootfs on internal UFS / UFS boot | Working | Fresh ChromeOS restore → developer mode → live USB install validated 2027-01-02: `/dev/sda1` btrfs `navi-root` 230 GiB, internal `KERN-A/B` target kpart `ee674eb3…`, audit passed (no squashfs/overlay, normal sudo, root locked, btrfs scrub clean). |
+| Rootfs capacity | Working | Internal rootfs 230 GiB (~227 GiB free after install); full USB image auto-grows its rootpart; live installer uses a squashfs root with tmpfs overlay. |
 | Rootfs provisioning reproducibility | Working | Debian reference frozen: `work/rootfs-provision/` + validated fallback image `work/navi-debian-wip95.img` (sha256 `5a0ff51e...`; manifests `work/builds/wip95/`); Debian intermediate base/snapshot (`navi-debian-provisioned-base.img`, `rootfs-snapshot-wip95.btrfs`) were pruned in the 2026-12-31 cleanup. Arch: canonical `arch-navi/overlay/`, `build-arch-image.sh`, `bootstrap-arch-rootfs.sh`, manifest/preflight; live SSH edits not in image unless applied via overlay/rebuild. |
-| Recovery path | Working | ChromeOS recovery USB / external USB boot; do not modify firmware/SPI/VPD; GBB dev-mode flags only via `dev_mode_tweaks/README.md` (Ti50 CCD/SuzyQ backup/recovery prep; currently unapplied). |
+| Recovery path | Working | Official ChromeOS recovery USB restores ChromeOS (erases Arch); live USB `49ab77b7…` reinstalls Arch to internal UFS; full USB `424c0400…` also available. ChromeOS ROOT/MINIOS/OEM/EFI/RWFW partitions preserved by installer. Do not modify firmware/SPI/VPD; GBB dev-mode flags only via `dev_mode_tweaks/README.md` (currently unapplied). |
 | Reboot / poweroff | Working | Self-poweroff delay fixed via PMIC always-on rails; earlier ~43 s self-poweroff issue resolved. |
 | Standalone boot flow (no ChromeOS/dev warning) | Not implemented | Still relies on ChromeOS/depthcharge developer mode and external recovery; dev-screen flags `0x19` (2 s delay, no 20 s beeps, wipe action blocked) are documented in `dev_mode_tweaks/README.md` but not yet applied; full boot-flow redesign pending. |
-| Updates / rollback / reinstall flow | Partial | Kernel metadata parameterized (`kernel-baseline`/`kernel-release`, `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up KernelA/B + bootpart update/rollback, verified on an image copy only (not live USB hardware). Full-image rebuild works; pacman userspace update workflow and internal UFS A/B boot remain to be implemented. See `UPDATE_ROLLBACK_PLAN.md`. |
-| Internal UFS rootfs / boot migration | Not implemented (planning only) | Read-only inventory collected (`arch-navi/logs/autonomous-20261229/ufs-planning-readonly.txt`); staged plan in `UFS_MIGRATION_PLAN.md`; no writes to `/dev/sda*`; keep recovery USB and never touch firmware/SPI/GBB/VPD. |
+| Updates / rollback / reinstall flow | Partial | Reinstall via live USB validated; kernel metadata parameterized (`kernel-baseline`/`kernel-release`, `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` supports backed-up KernelA/B + bootpart update/rollback (image-copy tested only). Internal kernel A/B update/fallback and btrfs snapshot/pacman update+rollback remain to be implemented. See `UPDATE_ROLLBACK_PLAN.md`. |
+| Internal kernel A/B update / rollback | Not implemented | Both internal `KERN-A/B` slots currently hold the same target kpart (`ee674eb3…`, priority 15/successful); no in-place updater/real fallback test yet. See `UPDATE_ROLLBACK_PLAN.md`. |
 | Disk encryption / secure boot / attestation | Not implemented | No daily-driver disk encryption/lockdown story established; ChromeOS dev-mode setup remains. |
 | Date/time / RTC | Working | `rtc0` present; RTC alarm wake validated (wip84 full-flash 2/2 cycles, `fail=0`); cold boots still initially read RTC 2086 until NTP corrects it, then RTC/alarm are correct. |
 
@@ -85,13 +48,13 @@ regenerate it with `arch-navi/tools/render-daily-driver-readiness.py`.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Console login / SSH / passwordless sudo | Working | Debian multi-user target; user `linux`, SSH key, sudoers drop-in. |
+| Console login / SSH / sudo | Working | Installed internal system: user `jason` uid 1000, SSH key auth, normal passworded `%wheel` sudo (root locked); live session uses passwordless `linux` + live-only NOPASSWD sudo removed on install. Debian wip95 reference had `linux`/passwordless drop-in. |
 | Desktop environment / Wayland compositor | Working | Arch image runs full KDE Plasma 6.8.4 + KDE Gear via SDDM 0.21 → Plasma Wayland/KWin session on eDP-1 1920x1200 scale 1.3 (hardware-validated 2026-12-27; SDDM login + SDDM/fingerprint + KScreenLocker live-validated 2026-12-31); Xwayland verified (`xdpyinfo` X.Org 26.1). External hardware-cursor bottom-band/right-stretch artifact fixed by #31 and live-validated 2026-12-29. Debian reference: Sway 1.10.1 on eDP-1 with foot/Xwayland/greetd validated live (frozen fallback). |
 | Mesa / Panthor userspace (EGL/GLES/Vulkan) | Working | Arch image: Mesa 26.3.3 + panthor EGL/GLES; Vulkan live-tested on `9ca0e2fa...` with `vulkan-panfrost` 26.3.3: `vulkaninfo --summary` sees Mali-G925-Immortalis MC11 / panvk / API 1.4.363, `vkcube --c 180` on Wayland rc=0 with no panthor errors; panvk warns non-conformant (expected). `vulkan-panfrost` 1:26.3.3-1 + `vulkan-mesa-implicit-layers` 1:26.3.3-1 baked into live-validated `91607fc7...` (`panfrost_icd.json`); `vulkaninfo --summary` on `83ef5209...` sees Mali-G925-Immortalis MC11 / panvk / API 1.4.363, `vkcube --c 180` rc=0 on Wayland validated 2026-12-29. Debian base reference: Mesa 26.1.6 renders on Mali-G725 (Panfrost), glmark2 ~6k FPS, panvk non-conformant; validation failures scene-specific. |
 | Browser GPU acceleration | Untested | Depends on desktop/compositor + Mesa userspace; not tested. |
 | Hardware video / JPEG acceleration | Partial | Navi DT enables MT8196 JPEG encoder/decoder + VCP video codec nodes; VCP firmware `mediatek/mt8196/vcp.img` in initrd/provisioning. Live wip91/93: JPEG HW enc/dec (matches SW decode mean diff 0.091), H.264 HW enc (SW `avdec_h264` decodes) + dec, H.265 HW dec (SW x265 stream to raw) validated; VCP idle feature release fixes s2idle (`success=2 fail=0`, post-resume codecs pass); cached capability query stops repeated 1 s timeouts. **Open (deferred 2027-01-01, re-test after kernel/firmware updates):** HEVC HW encode fails (`invalid firmware buffer counts: cores=0 dpb=0`; earlier attempt triggered VCP watchdog — do not use; Linux v7.4 mainline has no MT8196 VCP encoder support); VCP suspend timeout fixed by kernel #28 (included and warning-free in current image #59); GStreamer MM21/NV12_16L32S conversion caveat; Debian wip93/wip95 full-flash validated. Logs `work/logs-wip90-media/`. |
-| Desktop login manager / user session | Working | Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: **SDDM 0.21** (Breeze theme) + Plasma Wayland/KWin + Xwayland; live-validated 2026-12-31 — password login works (KWallet gets token), fingerprint login works (empty password + Enter → `pam_fprintd` prompt → scan; greeter appears busy while waiting); `/etc/pam.d/sddm` needs trailing `required pam_permit.so` for the password-success jump; `plasmalogin` disabled. Logs `arch-navi/logs/arch-first-boot-validation/`, `work/logs-wip95-fullflash-validation/`. |
-| Desktop settings / onboarding / installer | Not implemented | No desktop control panels, installer, or user onboarding. |
+| Desktop login manager / user session | Working | Debian wip95: greetd 0.10.3+tuigreet 0.9.1 on tty1 → Sway+foot+Xwayland validated live (locale fixed; first login ~50 s USB-btrfs fsync stall pending UFS migration). Arch: **SDDM 0.21** (Breeze theme) + Plasma Wayland/KWin + Xwayland; live-validated 2026-12-31 — password login works (KWallet gets token), fingerprint login works (empty password + Enter → `pam_fprintd` prompt → scan; greeter appears busy while waiting); `/etc/pam.d/sddm` needs trailing `required pam_permit.so` for the password-success jump; `plasmalogin` disabled. Current internal install has SDDM/Plasma active with `jason`; fresh-install fingerprint/KScreenLocker re-validation pending. Logs `arch-navi/logs/arch-first-boot-validation/`, `work/logs-wip95-fullflash-validation/`. |
+| Desktop settings / onboarding / installer | Working | KDE System Settings provides desktop config/battery KCM; live USB has Qt installer GUI (username, optional full name, hostname, timezone, password+confirm, stock-ChromeOS detection, confirmation dialog) and backend (account/home/groups/subuid, hostname/timezone, btrfs target, kernel slots, backups); installed target excludes installer/live files. 15 backend unit tests pass. |
 | Brightness / media-key desktop integration | Partial | Kernel backlight works; Debian Sway used `navi-input-actions`/wpctl keys; Arch KDE Plasma handles hotkeys natively — physical volume/mute/mic-mute keys validated 2026-12-28 via PipeWire monitor; brightness key and play/pause/next keys not explicitly validated. |
 | Screen lock / idle policy | Working | systemd logind lid/suspend config installed (incl. Arch overlay); KDE Plasma lockscreen engaged and required password after resume (`LockedHint=yes`; confirmed 2026-12-27/28). |
 | Multi-monitor / scaling / rotation UX | Partial | External monitor plug/unplug with hardware cursor validated on `e33431b0...` (#29 EXDMA runtime PM; clean internal eDP, no SMMU faults); external hardware-cursor cursor-plane artifact fixed by #31 (validated live 2026-12-29 on `91607fc7...`). Scaling/rotation, multi-monitor layout changes, and external DP post-s2idle replug remain untested. |
@@ -175,7 +138,7 @@ regenerate it with `arch-navi/tools/render-daily-driver-readiness.py`.
 | Feature | Status | Notes |
 |---|---|---|
 | Internal camera | Working | USB UVC Luxvisions/SunplusIT `30c9:00fa` (`uvcvideo` built-in): capture + metadata nodes; **node numbers vary by probe order** (wip95 had `/dev/video5` capture + `/dev/video6` metadata; cleanup Arch boot had `/dev/video4` capture + `/dev/video5` metadata, mdp3 `/dev/video6`) — use `v4l2-ctl --list-devices`; MJPG up to 2592x1944@30, YUYV up to 640x480; cleanup boot 46,789 B valid 1280×720 JPEG verified. Fresh wip93 flash validated: 1280x720 MJPG 114,115 B valid JPEG (`work/logs-wip93-fresh-validation/camera-1280x720.jpg`), 640x480 YUYV 614,400 B, post-s2idle 110,609 B, second-boot 117,851 B; privacy cover must be open. Desktop-app capture not yet tested. |
-| Fingerprint reader | Working (KDE enrollment, KScreenLocker unlock, SDDM password/fingerprint login live-validated) | SKU5 DT enables `spi5`/`cros_ec_fp` (commit `2536fc4603c5`); `/dev/cros_fp` ELAN/Nuvoton `buccaneer_v2.0.30480` FPMCU, `FP_INFO` v3 (80x80 14bpp, template v4, max 3 slots). Stack baked into current `424c0400...`: stock `fprintd` 1.94.5 + local `libfprint-crfpmoc` 1.94.100 (crfpmoc MOC driver from lugnut42/libfprint `e0cebe40`) + KDE `kcm_users` enrollment UI + kscreenlocker `kde-fingerprint` + **SDDM 0.21** `/etc/pam.d/sddm` (password first for KWallet; empty-password Enter triggers `pam_fprintd`; trailing required `pam_permit.so`; fallback preserved). Live-validated on device 2026-12-31 (current rebuild bakes in the live PAM fix): KDE System Settings enrolled `right-middle-finger`, `fprintd-verify` returned `verify-match`, KScreenLocker unlocked the session, SDDM password login and SDDM fingerprint login succeeded; per-machine key `/var/lib/fprint/.crfpmoc/key` (root-only, not TPM-sealed; max 3 templates). Known quirks: enrollment retries (low coverage/IMMOBILE) are silent in KCM and can look unresponsive — press flat/firm, lift, pause, retry; immediate tap after lock can log `Worker not ready yet, cannot authenticate` until kscreenlocker worker starts; enrollment dialog QML warning; KWallet cannot unlock by fingerprint alone; SDDM looks busy while scanning; sudo/polkit fingerprint auth not enabled by default; wrong-finger UI test optional. Docs `FINGERPRINT.md`. |
+| Fingerprint reader | Working (KDE enrollment, KScreenLocker unlock, SDDM password/fingerprint login live-validated) | SKU5 DT enables `spi5`/`cros_ec_fp` (commit `2536fc4603c5`); `/dev/cros_fp` ELAN/Nuvoton `buccaneer_v2.0.30480` FPMCU, `FP_INFO` v3 (80x80 14bpp, template v4, max 3 slots). Stack baked into live target and USB recovery `424c0400...` (fresh-install fingerprint/KScreenLocker re-validation pending): stock `fprintd` 1.94.5 + local `libfprint-crfpmoc` 1.94.100 (crfpmoc MOC driver from lugnut42/libfprint `e0cebe40`) + KDE `kcm_users` enrollment UI + kscreenlocker `kde-fingerprint` + **SDDM 0.21** `/etc/pam.d/sddm` (password first for KWallet; empty-password Enter triggers `pam_fprintd`; trailing required `pam_permit.so`; fallback preserved). Live-validated on device 2026-12-31 (current rebuild bakes in the live PAM fix): KDE System Settings enrolled `right-middle-finger`, `fprintd-verify` returned `verify-match`, KScreenLocker unlocked the session, SDDM password login and SDDM fingerprint login succeeded; per-machine key `/var/lib/fprint/.crfpmoc/key` (root-only, not TPM-sealed; max 3 templates). Known quirks: enrollment retries (low coverage/IMMOBILE) are silent in KCM and can look unresponsive — press flat/firm, lift, pause, retry; immediate tap after lock can log `Worker not ready yet, cannot authenticate` until kscreenlocker worker starts; enrollment dialog QML warning; KWallet cannot unlock by fingerprint alone; SDDM looks busy while scanning; sudo/polkit fingerprint auth not enabled by default; wrong-finger UI test optional. Docs `FINGERPRINT.md`. |
 | EC sensors | Partial | EC motion inventory: only sensor 0 `MOTIONSENSE_TYPE_LIGHT` (clear ALS) and sensor 1 `MOTIONSENSE_TYPE_LIGHT_RGB`; no accel/gyro/prox. **Clear ALS works with no kernel patch** via mainline `cros-ec-light` IIO illuminance (78–86 lux sampled, raw clear=78). RGB raw values (63/78/41) readable via `/dev/cros_ec` (`CROS_EC_CHARDEV=y` build config); mainline logs `unknown type 8` and lacks RGB IIO support — **left unexposed as IIO for now** (future vendor `cros_ec_light_prox`/sensorhub backport optional). Logs `ec-sensor-probe.txt`, `ec-light-probe.txt`. |
 | Dock external monitor | Working | Left USB-C0 DP via DSI0 -> ANX7625 works with desktop UI, monitor plug/unplug, hardware cursor, DP audio via monitor 3.5 mm jack, physical unplug/replug re-enumeration, RTC s2idle 3/3 cycles (`success=3 fail=0`) on `91607fc7...`; clamshell 4 cycles keep external DP active (known cosmetic crtc0 vblank timeout on internal disable, 0 SMMU faults). Combined dock xHCI/Ethernet/PD replug cycling remains optional. |
 | Dock xHCI stability | Untested | Earlier enumeration worked; combined dock xHCI/Ethernet/PD post-suspend/replug stability still optional. |
@@ -187,9 +150,10 @@ regenerate it with `arch-navi/tools/render-daily-driver-readiness.py`.
 | Long-term stability / heavy workloads | Untested | Only bring-up and suspend soak validation so far. |
 | Repeated suspend/wake reliability | Partial | 30-min soak + 3/3 RTC cycles + wip84 full-flash 2/2 + wip88/wip89 audio s2idle + wip91 media s2idle + Arch cleanup/SanDisk RTC-wake suspend/resume `success=1 fail=0` (sync 0.549s, post-resume smoke/portal/VCP/audio/camera pass); VCP suspend handshake timeout fixed by #28 (included current #60); 3/3 RTC cycles on `91607fc7...` 2026-12-29 (`success=3 fail=0`); long-term multi-day cycling not yet characterized. |
 | Kernel workaround cleanup | Partial | Temporary/deferred items: MFG always-on, OUTPROC FME underflow IRQ, Elan 150 ms delay, touchpad wake disabled. |
-| Full-image from-scratch install | Working | **wip95** full-flash validated 2026-12-26 (battery service/media tools/VCP rootfs firmware + desktop login; logs `work/logs-wip95-fullflash-validation/`). **wip93** validated 2026-12-26: cold boot, first-boot VPD cache, second boot `source=cache`, auto-grow, 0 failed units, WiFi/BT, camera, media codecs, FP/EC, s2idle (`work/logs-wip93-fresh-validation/`). Prior wip88 full-flash validated speaker/DMIC audio and s2idle (`work/logs-wip88-fullflash-test/`). |
+| Full-image from-scratch install | Working | **Live installer path validated 2027-01-02** (restored stock ChromeOS → dev mode → live USB install → internal UFS; audit passed). **wip95** full-flash validated 2026-12-26 (battery service/media tools/VCP rootfs firmware + desktop login; logs `work/logs-wip95-fullflash-validation/`). **wip93** validated 2026-12-26; prior wip88 validated speaker/DMIC audio and s2idle (`work/logs-wip88-fullflash-test/`). |
+| Live USB installer | Working | `navi-live.img` (`49ab77b7…`) boots passwordless KDE live session with desktop **Install Navi Linux** icon; backend detects stock ChromeOS vs existing `navi-root`, writes real btrfs target to `sda1` (no squashfs installed target), installs signed target kpart to `KERN-A/B`, backs up old GPT/kernels, configures account/hostname/timezone/normal sudo. Flash/verify/preflight tooling + 15 unit tests; fresh-ChromeOS install validated 2027-01-02. |
 | Patch history / reproducibility | Working | 31 logical commits on `audio_bringup` (21 `navi-wip80` + 2 audio + 3 media + 1 VCP offset fix + 1 fingerprint DT + 1 EXDMA runtime PM #29 + 1 Rauru I2S3 off-state bias DT #30 + 1 lazy CMDQ slot allocation #31; HEAD `7b069dbfe45c`, diff `1ad055d6...`); standalone git copy `arch-navi/kernel/linux-mtk-wip`; tracked patch series `arch-navi/kernel/patch-series-audio_bringup/` (plus `work/patch-series-audio_bringup/`, `work/patch-series-wip80/`); `UPSTREAM_STATUS.md`; `check-kernel.sh` validates tree/config/patch sync; `check-navi-config.sh` asserts 102 Navi built-ins; Debian wip95 validated; Arch build reproducible via `build-arch-image.sh`/`bootstrap-arch-rootfs.sh` with manifest/preflight; current image `424c0400...` live-validated 2026-12-31. Config-only enablements (no git commit): UVC, `CROS_EC_CHARDEV`, and 2026-12-28 `CONFIG_BT_RFCOMM=y`/`CONFIG_INPUT_UINPUT=y`. |
-| Documentation accuracy | Working | Full doc audit 2026-12-31 (docs under `docs/`, root README/SUPPORT/CONTRIBUTING; current image `424c0400...` hashes, SDDM/fingerprint validation, workspace cleanup status); audit snapshot `work/archive/docs-pre-full-audit-20261231/`; earlier snapshots kept under `work/archive/docs-*`; `arch-navi/tools/check-docs.sh` validates layout, links, stale terms, and current manifest hashes; `arch-navi/tools/check-public-repo.sh` validates clean-checkout hygiene. |
+| Documentation accuracy | Working | Full doc audit 2027-01-02 for live installer + fresh-ChromeOS internal-UFS install (`49ab77b7…` live image, `1dc8a11b…` target rootfs, `ee674eb3…` target kpart), preserving `424c0400…` USB recovery checkpoint; snapshot `work/archive/docs-pre-live-installer-20270102/`; `check-docs.sh`, `preflight-arch.sh`, `preflight-live.sh`, `check-public-repo.sh` validate docs/hashes/tests/hygiene. |
 
 ## Audio production-release gates (updated 2026-12-29)
 

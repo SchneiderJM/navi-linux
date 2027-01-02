@@ -12,24 +12,26 @@ checkpoint/pruning summary is `CHECKPOINT.md`; Arch details are in
 > repository here only — do **not** contact Collabora/upstream maintainers
 > about it. See `../SUPPORT.md`.
 
-## Status at a glance (2027-01-01)
+## Status at a glance (2027-01-02)
 
-- **Internal UFS boot (2027-01-01):** Arch Linux ARM + KDE now boots from
-  internal UFS — `/dev/sda1` btrfs label `navi-root` (230 GiB) and the signed
-  UFS kpart in **both** internal ChromeOS kernel slots (`KERN-A`/`KERN-B`,
-  priority 15 / tries 0 / successful). Cold boot with USB removed verified:
-  0 failed units, `dbus`/`NetworkManager`/`sshd`/`sddm` active,
-  `navi-smoke FAIL=0`. Internal cmdline requires `systemd.gpt_auto=0` so
-  systemd does not try to auto-mount the 4K-sector `sda12` EFI-SYSTEM at
-  `/boot` (failure breaks D-Bus/SDDM). UFS rootfs asset sha `640043a7…`,
-  kpart sha `9b9266cb…` in `work/ufs/`; preflight passes. Original internal
-  ChromeOS `KERN-A/B` payloads and pre-stage1 GPT backed up under
-  `work/ufs-backup/20270101-pre-{stage1,stage2}/`. A ChromeOS “repairing
-  itself” incident reformatted `sda1` mid-bringup; restored from fresh UFS
-  assets and both internal kernel slots now boot Arch so internal default
-  cannot trigger ChromeOS repair. USB `424c0400…` remains recovery media.
-  Stage 3 GUI/suspend/clamshell/update validation pending;
-  see `UFS_MIGRATION_PLAN.md`.
+- **Live installer + internal UFS install (validated 2027-01-02):** restored
+  stock ChromeOS, enabled developer mode, booted the live USB installer
+  `navi-live.img` (`49ab77b7ac423606067ec17e2ecd97f05ac830b4259b3df003c3c0159062a0ce`,
+  live kpart `87f2bfb9…`, live squashfs `3aacf3e1…`, generic target rootfs
+  `1dc8a11b…`, target kpart `ee674eb3…`), and installed to internal UFS. The
+  installed system boots `/dev/sda1` btrfs `navi-root` (230 GiB) with cmdline
+  `root=LABEL=navi-root … systemd.gpt_auto=0`, internal `KERN-A/B` target kpart
+  attrs `GUID:48,49,50,51,56`, and no squashfs/overlay or installer/live files
+  on the target. ChromeOS recovery/root/OEM/EFI/RWFW partitions preserved
+  (recovery restore added sda13/14 RWFW-A/B and sda11 `H-CROS-METADATA`);
+  pre-install backup `/var/backups/navi-installer-20261224-123605/`. Post-install
+  audit passed on fresh reboot: 0 failed units, `navi-smoke FAIL=0`, root
+  locked, normal passworded `%wheel` sudo, btrfs read-only scrub clean,
+  Plasma/WiFi/audio cached VPD/Vulkan/BT/V4L2/EC/FPMCU present. Fresh-install
+  suspend/clamshell/fingerprint and update/rollback remain pending. A transient
+  first-boot `systemd-userdbd` worker-exec failure at NTP date correction was
+  fixed by socket reset/restart; next fresh reboot clean. See
+  `UFS_MIGRATION_PLAN.md` and `ARCH_KDE.md`.
 - **Kernel:** branch `audio_bringup` in `linux-mtk-wip` (and standalone copy
   `arch-navi/kernel/linux-mtk-wip/`) — **31 logical commits** clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d` on baseline
@@ -535,8 +537,8 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   - `HANDOFF_NEXT.md` — current next-session handoff/checklist.
   - `FINGERPRINT.md` — ELAN/Nuvoton fingerprint MCU stack (fprintd +
     libfprint-crfpmoc), live prototype results, limitations.
-  - `UFS_MIGRATION_PLAN.md` — read-only UFS inventory + staged internal-rootfs
-    migration plan (no internal writes yet).
+  - `UFS_MIGRATION_PLAN.md` — current internal-UFS install (live installer,
+    partition/backup layout, validation) and update/rollback notes.
   - `UPDATE_ROLLBACK_PLAN.md` — back-up matrix and KernelA/B update/rollback
     design (`update-usb-kernel.sh` + `refresh-kernel-metadata.sh`).
 - Artifacts: `work/patch-series-audio_bringup/` (31 generated patches + README),
@@ -563,7 +565,7 @@ See `SUSPEND_RESEARCH.md` for technical details and logs.
   `docs-wip91-media/`, `docs-wip93-camera-fp-ec/`, `docs-volume-policy-20261228/`,
   `docs-vcp-fix-20261228/`, `docs-pre-display-runtimepm-20261228/`,
   `docs-pre-dp-audio-bake-20261229/`, `docs-pre-dt-bias-20261229/`,
-  `docs-pre-vulkan-20261229/`,
+  `docs-pre-vulkan-20261229/`, `docs-pre-live-installer-20270102/`,
   `initrd-init-debug-wip75.sh`, `initrd-init-wip78-provisioning.sh`,
   `patch-series-wip80-11/`.
 

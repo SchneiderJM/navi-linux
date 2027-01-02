@@ -1,7 +1,11 @@
 # Navi Arch Linux ARM + KDE Plasma image
 
-Status: **latest image built 2026-12-31 21:09 UTC (sha256 `424c0400...`;
-offline-verified)** — adds **SDDM 0.21** login with password/fingerprint PAM
+Status: **device currently runs an internal-UFS install of this Arch + KDE
+system, freshly installed from the live USB installer on stock ChromeOS
+(validated 2027-01-02; live image `49ab77b7...`, target rootfs `1dc8a11b...`,
+kernel build #60 / 31 commits).** The full disk image `424c0400...` remains
+the validated **USB recovery image** (built 2026-12-31 21:09 UTC;
+offline-verified) — adds **SDDM 0.21** login with password/fingerprint PAM
 (including the trailing `pam_permit` auth fix) on top of kernel build #60 /
 31-commit branch including #28 VCP
 suspend/resume register-offset fix, #29 EXDMA layer runtime-PM fix, #30 Rauru
@@ -263,32 +267,71 @@ image, verifies full readback, moves backup GPT, and grows partition 4 to the
 device end. First boot mounts `rootpart`/`bootpart` by label and
 `navi-grow-rootfs.service` expands the btrfs filesystem.
 
-## Internal UFS boot (2027-01-01)
+## Current internal-UFS install and live USB installer (validated 2027-01-02)
 
-The device now boots from internal UFS instead of the USB image:
+The device was restored to stock ChromeOS, developer mode enabled, then
+installed from the live/installer USB image. Post-install state:
 
-- `sda1` (230 GiB) is btrfs `navi-root`; internal fstab mounts only `/`.
-  Built by `arch-navi/arch-rootfs/build-ufs-assets.sh` into `work/ufs/`
-  (rootfs sha256 `640043a7...`, kpart sha256 `9b9266cb...`);
-  `preflight-ufs.sh` passes.
-- Both internal `KERN-A` (`sda2`) and `KERN-B` (`sda4`) hold the signed UFS
-  kpart (`root=LABEL=navi-root … systemd.gpt_auto=0`), priority 15 / tries 0 /
-  successful. Cold boot with USB removed verified: `/` on `/dev/sda1`, 0 failed
-  units, D-Bus/NetworkManager/sshd/SDDM active, `navi-smoke FAIL=0`.
+- `/` is internal `/dev/sda1` btrfs `navi-root` (230 GiB, ~227 GiB free),
+  fstab mounts only `/`; cmdline has `root=LABEL=navi-root` and
+  `systemd.gpt_auto=0` (no squashfs/overlay on the installed target).
+- Internal `sda2` (`KERN-A`) and `sda4` (`KERN-B`) contain the signed UFS
+  target kpart `ee674eb3...` (20,021,248 B), attrs
+  `GUID:48,49,50,51,56`. ChromeOS `ROOT-A/B`, `MINIOS-A/B`, `OEM`,
+  `POWERWASH-DATA`/`H-CROS-METADATA`, `EFI-SYSTEM`, and `RWFW-A/B` (the
+  official recovery restore added sda13/sda14) are preserved.
+- Installed-system audit passed: 0 failed units on fresh reboot,
+  `navi-smoke FAIL=0`, no installer/live leftovers, fstab root-only, normal
+  passworded wheel sudo (no NOPASSWD), root locked, `jason` uid 1000 active
+  password, btrfs read-only scrub clean, Plasma Wayland + Xwayland, WiFi/NTP,
+  audio cached per-unit VPD, Vulkan Mali-G925/panvk, Bluetooth, V4L2 nodes,
+  `/dev/cros_ec`, `/dev/cros_fp`. Pre-install GPT + old kernel slots are in
+  `/var/backups/navi-installer-20261224-123605/` in the target. Fresh-install
+  suspend/clamshell/fingerprint/KScreenLocker validation is still pending;
+  first boot had a transient `systemd-userdbd` worker-exec failure as NTP
+  corrected the wrong RTC date, fixed by resetting/restarting the socket, with
+  the next fresh reboot clean.
 - `systemd.gpt_auto=0` is required: otherwise systemd-gpt-auto-generator tries
   to mount the 4K-sector internal `sda12` EFI-SYSTEM vfat at `/boot`, fails,
   and breaks `dbus-broker` mount namespaces (cascading NetworkManager/SDDM
-  failure). `/boot` stays inside internal rootfs; no bootpart is required.
-- Buildup incident: default-internal timeout selected original ChromeOS
-  kernels and ChromeOS repair reformatted `sda1` to ext4; USB Arch boot +
-  fresh UFS rootfs restore + writing both internal kernel slots fixed it.
-  Backups: `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/` and
-  `work/ufs-backup/20270101-pre-stage2/` (original internal `KERN-A/B`
-  payloads). USB `424c0400...` remains recovery media.
-- New `navi-smoke` fix checks SDDM instead of `plasmalogin`; initrd pre-creates
-  `/proc /sys /dev /newroot` and parses `root=`. Stage 3 full internal
-  validation and internal update/rollback tooling remain pending; see
-  `UFS_MIGRATION_PLAN.md` and `UPDATE_ROLLBACK_PLAN.md`.
+  failure). `/boot` stays inside the rootfs; no bootpart is required.
+- `hostname` CLI is not installed (`hostnamectl` works); minor minimal-base
+  package choice. Battery KCM, fingerprint stack, audio UCM/VPD, Vulkan, SDDM
+  and ChromeOS-parity UCM are baked from the same canonical overlay.
+- Live installer image: `arch-navi/arch-rootfs/navi-live.img` sha256
+  `49ab77b7ac423606067ec17e2ecd97f05ac830b4259b3df003c3c0159062a0ce`
+  (7,737,441,792 B; manifest `navi-live-manifest.env`). GPT layout:
+  `KernelA`/`KernelB` (live kpart `87f2bfb9...`, priority 15 /
+  successful, cmdline `root=LABEL=navi-live rootfstype=squashfs
+  systemd.gpt_auto=0`) and partition 3 `navi-live` ext4 media
+  (`19020672...`) containing `live/rootfs.squashfs` (`3aacf3e1...`,
+  2,292,326,400 B) and `target/rootfs.btrfs` (`1dc8a11b...`,
+  4,761,583,616 B, generic btrfs label `navi-root`).
+- Live boot: initrd mounts ext4 `LABEL=navi-live` read-only, loop-mounts the
+  squashfs, overlays tmpfs, moves `/run` into the new root, and switches root.
+  The live overlay autologins passwordless `linux` on Plasma, adds no
+  autostart, and installs a desktop **Install Navi Linux** icon. The installer
+  (`arch-navi/installer/navi-installer.cpp` Qt6 Widgets + `install-backend.py`)
+  detects stock ChromeOS vs existing `navi-root`, writes the target btrfs to
+  `sda1`, grows it, configures hostname/timezone/account/password/root lock/
+  wheel sudo/subuid/subgid, copies live NM profiles, backs up old GPT/kernel
+  slots to `/var/backups/navi-installer-*`, installs internal kpart to both
+  `KERN-A/B`, and sets kernel attrs. Target build is done **before** the live
+  overlay so no installer/live files or private secrets are installed;
+  `mksquashfs` runs inside the mapped user namespace and `/home/linux`
+  ownership is guarded (`1000:1000`).
+- Build/flash/verify: `build-live-image.sh` (requires host `mksquashfs` from
+  `squashfs-tools`), `preflight-live.sh`, `flash-navi-live-image.sh`,
+  `verify-navi-live-usb.sh`; backend unit tests
+  `arch-navi/userspace/tests/test_install_backend.py` (15 tests, no root).
+- Earlier bring-up history: a direct-UFS test reboot once selected original
+  internal ChromeOS kernels with btrfs `sda1`, triggering ChromeOS repair;
+  recovered by restoring btrfs `navi-root` and later validated the proper
+  live-installer flow from restored stock ChromeOS. Original internal
+  pre-install kernel/GPT backups remain under `work/ufs-backup/20270101-*`.
+- Remaining: fresh-install suspend/clamshell/fingerprint validation and
+  internal kernel/rootfs update/rollback tooling (`UPDATE_ROLLBACK_PLAN.md`);
+  USB full recovery image `424c0400...` remains available.
 
 ## Cleanup rebuild 2026-12-27 (hardware-validated 2026-12-27)
 

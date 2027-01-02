@@ -9,6 +9,9 @@ Text ITS/cmdline files are tracked and are the canonical image inputs:
   (`root=LABEL=rootpart`)
 - `navi-arch-ufs.cmdline` — internal-UFS command line (`root=LABEL=navi-root`
   plus `systemd.gpt_auto=0` to avoid 4K-sector EFI-SYSTEM auto-mount at `/boot`)
+- `navi-arch-live.cmdline` — live USB command line (`root=LABEL=navi-live`
+  with `rootfstype=squashfs` + `systemd.gpt_auto=0`; initrd mounts the ext4
+  live media, loop-mounts `live/rootfs.squashfs`, and overlays tmpfs)
 - `navi-kexec.cmdline` — clean command line used when testing a raw Image via
   kexec
 

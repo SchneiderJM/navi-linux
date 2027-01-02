@@ -1,4 +1,4 @@
-# Navi bring-up checkpoint — Debian wip95 + Arch/KDE + internal UFS boot (2027-01-01; kernel #31, display/audio/I2S3 fixes + battery KCM/CLI + fingerprint stack + SDDM login)
+# Navi bring-up checkpoint — Debian wip95 + Arch/KDE internal-UFS install via live installer (2027-01-02; kernel #31, display/audio/I2S3 fixes + battery KCM/CLI + fingerprint stack + SDDM login)
 
 This project directory holds the known-good **Debian wip95** Navi bring-up
 checkpoint plus the self-contained **Arch Linux ARM + KDE Plasma** workspace
@@ -6,37 +6,46 @@ under `arch-navi/`.
 
 ## Current status
 
-## Internal UFS boot milestone (2027-01-01)
+## Current installed system — internal UFS via live installer (2027-01-02)
 
-The device now boots Arch Linux ARM + KDE from **internal UFS**, not USB:
+The device was restored to stock ChromeOS, developer mode enabled, and
+installed from the live USB installer (`navi-live.img` sha256
+`49ab77b7ac423606067ec17e2ecd97f05ac830b4259b3df003c3c0159062a0ce`,
+7,737,441,792 B; manifest `arch-navi/arch-rootfs/navi-live-manifest.env`).
+Current state:
 
-- `/` is `/dev/sda1` btrfs label `navi-root` (230 GiB, auto-grown), UUID
-  `8922f5c7-1a84-475e-942e-a5134fde5799`; fstab mounts only `/`.
-- Both internal ChromeOS kernel slots `sda2` (`KERN-A`) and `sda4` (`KERN-B`)
-  contain the signed UFS kpart (`9b9266cb94941dee6ecf2c22f9081fc260b4a7bbb1dd46a80b19d03dc5087129`,
-  20,021,248 B), attrs `GUID:48,49,50,51,56` (priority 15 / tries 0 /
-  successful). Rootfs asset sha256
-  `640043a7890c82cb42f86241812183aaf7c8bb1aed674625e1f291db97e6e3f3`
-  (4,761,583,616 B) in `work/ufs/`; `preflight-ufs.sh` passes.
-- Internal cmdline: `root=LABEL=navi-root … systemd.gpt_auto=0`; GPT
-  auto-discovery is disabled because `sda12` EFI-SYSTEM is a 512-byte FAT on a
-  4K-sector disk and auto-mount failure at `/boot` breaks D-Bus/NetworkManager/
-  SDDM. Initrd parses `root=` and pre-creates `/proc /sys /dev /newroot`;
-  initrd asset bug fixed in `build-ufs-assets.sh`.
-- Verified: cold boot with USB removed reaches `/dev/sda1`, 0 failed units,
-  `dbus`/`NetworkManager`/`sshd`/`sddm` active, `navi-smoke FAIL=0`, Vulkan
-  Mali-G925/panvk and `per-unit-vpd` audio present. Stage 3 validation
-  (GUI login, suspend/resume, clamshell, A/B update/rollback) pending.
-- ChromeOS repair incident during bring-up was recovered: default-internal
-  boot had selected original ChromeOS kernels and reformatted `sda1` to ext4;
-  USB Arch reflash allowed restoring the fresh btrfs rootfs and writing UFS
-  kpart to both internal kernel slots. Original ChromeOS `KERN-A/B` raw backups
-  are `work/ufs-backup/20270101-pre-stage2/` (sha `c771279f…`/`2ceff370…`);
-  pre-stage1 GPT backup `work/ufs-backup/20270101-pre-stage1/ufs-gpt-backup/`.
-  Firmware/SPI/VPD and other ChromeOS partitions untouched; USB image
-  `424c0400...` remains recovery media. See `UFS_MIGRATION_PLAN.md`.
+- `/` is internal `/dev/sda1` btrfs `navi-root` (230 GiB, ~227 GiB free);
+  fstab mounts only `/`; cmdline `root=LABEL=navi-root … systemd.gpt_auto=0`;
+  no squashfs/overlay mounts.
+- Internal `sda2` (`KERN-A`) and `sda4` (`KERN-B`) contain the signed UFS
+  target kpart `ee674eb3a86b1e988a3e4b541c7b9144a3b573653df8f372237a59140e26b321`
+  (20,021,248 B), attrs `GUID:48,49,50,51,56`; target rootfs image
+  `1dc8a11b0a2abebfbee9cb28d8d3b8ef559707f8f540de5bba9b8ebf003b886f`
+  (4,761,583,616 B, generic, no live/installer files or private secrets).
+- Live image partitions: `KernelA/B` live kpart `87f2bfb9…`; part3
+  `navi-live` ext4 media `19020672…` containing live squashfs `3aacf3e1…`
+  (2,292,326,400 B) and target btrfs payload `1dc8a11b…`.
+- ChromeOS recovery restored a 14-partition layout (adds `RWFW-A/B` sda13/14
+  and `H-CROS-METADATA` label on sda11 `POWERWASH-DATA`); installer preserves
+  all non-`STATE`/`KERN-A`/`KERN-B` partitions. Pre-install backup inside
+  target: `/var/backups/navi-installer-20261224-123605/` (`internal-sfdisk.txt`,
+  `README.txt`, `sda2.bin`/`sda4.bin` 32 MiB each, hash `2ceff370…`).
+- Installed-system audit (2027-01-02): fresh reboot `systemd-userdbd` active,
+  0 failed units, `navi-smoke FAIL=0`; no installer/live leftovers; root locked,
+  `jason` uid 1000 active password, `%wheel ALL=(ALL:ALL) ALL` only (no
+  NOPASSWD); btrfs read-only scrub clean; Plasma Wayland + Xwayland, WiFi/NTP,
+  audio cached VPD (`per-unit-vpd`), Vulkan Mali-G925/panvk, Bluetooth,
+  V4L2 nodes, `/dev/cros_ec`, `/dev/cros_fp` present. Initial boot had a
+  transient `systemd-userdbd` worker-exec failure when NTP corrected the wrong
+  RTC date; socket reset/restart fixed it and the next fresh reboot was clean.
+- Pending fresh-install checks: RTC s2idle/resume, clamshell/display, fingerprint
+  enrollment + SDDM/KScreenLocker, battery KCM/`pkexec`, audio/BT/camera soaks;
+  internal update/rollback workflow remains the main open structural item.
+- Host pre-migration backups remain in `work/ufs-backup/20270101-*`; docs
+  snapshot before this audit: `work/archive/docs-pre-live-installer-20270102/`.
+  The full USB image `424c0400...` remains the validated recovery image.
 
-- **Current image `424c0400...`** (built 2026-12-31 21:09 UTC, kernel build
+- **USB recovery image `424c0400...`** (built 2026-12-31 21:09 UTC, kernel build
   #60, 31 commits + battery KCM/CLI + fingerprint stack + **SDDM 0.21**
   replacing disabled Plasma Login Manager, with fixed `/etc/pam.d/sddm`
   trailing `pam_permit.so`; rootfs includes static `busybox` and `sddm`):
@@ -255,17 +264,18 @@ The device now boots Arch Linux ARM + KDE from **internal UFS**, not USB:
   `kernel-release`); `refresh-kernel-metadata.sh` regenerates patch series and
   diff; `update-usb-kernel.sh` provides backed-up KernelA/B + bootpart update/
   rollback (validated against an image copy only; not yet hardware-tested);
-  UFS migration and update/rollback designs are in `UFS_MIGRATION_PLAN.md` /
-  `UPDATE_ROLLBACK_PLAN.md`. Test evidence for the 2026-12-29 audit is under
-  `arch-navi/logs/autonomous-20261229/`.
+  Internal UFS install via the live USB installer is complete; remaining
+  internal kernel/rootfs update+rollback tooling is in
+  `UFS_MIGRATION_PLAN.md` / `UPDATE_ROLLBACK_PLAN.md`. Test evidence for the
+  2026-12-29 audit is under `arch-navi/logs/autonomous-20261229/`.
 - Known open issues: HEVC hardware encode broken (`cores=0 dpb=0`; deferred
   2027-01-01 — re-test after future kernel/firmware updates; Linux v7.4
   mainline lacks MT8196 VCP encoder support); Discover
   no-backend startup log; UVC `/dev/videoN` numbering varies by probe order;
   `pam_lastlog2` SQLite lock; cosmetic `vblank wait timed out on crtc 0`
   warning when disabling internal eDP in clamshell/lid-close (functional, 0
-  SMMU faults, 0 failed units; 4 cycles observed); internal UFS rootfs/boot
-  migration and update/rollback workflow are planned only
+  SMMU faults, 0 failed units; 4 cycles observed); internal UFS install via
+  live installer is done, internal update/rollback workflow remains pending
   (`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`); EC RGB IIO unexposed;
   combined dock xHCI/Ethernet/PD post-s2idle/replug stability still optional.
   Fingerprint stack + SDDM login are implemented and live-validated on
@@ -297,8 +307,11 @@ The device now boots Arch Linux ARM + KDE from **internal UFS**, not USB:
 
 ## Documentation / archives
 
-- Active docs updated 2026-12-31 in full audit for image `424c0400...` (SDDM +
-  PAM fix + fingerprint live validation) and workspace cleanup;
+- Active docs updated 2027-01-02 in full audit for live installer + fresh
+  ChromeOS internal-UFS install (live image `49ab77b7...`), preserving the
+  `424c0400...` USB recovery image checkpoint; snapshot
+  `work/archive/docs-pre-live-installer-20270102/`. Prior 2026-12-31 audit for
+  image `424c0400...` (SDDM + PAM fix + fingerprint live validation);
   pre-audit snapshot `work/archive/docs-pre-full-audit-20261231/`;
   previously `e480f9e3...` (fingerprint stack)
   and 2026-12-30 for `0d9f019d...` (battery KCM/CLI); pre-fingerprint snapshot:

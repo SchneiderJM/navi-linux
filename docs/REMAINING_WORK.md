@@ -10,7 +10,15 @@ battery charge-limit service 78/82, media tools, VCP rootfs firmware,
 greetd/tuigreet/Xwayland desktop login + Sway locale fix; cold-flash validated
 2026-12-26 for boot/VPD cache/second boot/s2idle/battery/desktop login/
 Xwayland/camera/media/fingerprint/EC).
-**Internal UFS Stage 0–2 complete 2027-01-01:** device boots `/dev/sda1` btrfs `navi-root` with signed UFS kpart in internal `KERN-A/B`; cold boot with USB removed verified (`systemd.gpt_auto=0`, 0 failed units, `navi-smoke FAIL=0`); Stage 3 validation and update/rollback workflow pending (`UFS_MIGRATION_PLAN.md`).
+**Internal UFS + live installer complete 2027-01-02:** device was restored to
+stock ChromeOS, developer mode enabled, and installed from live USB
+`navi-live.img` (`49ab77b7…`) to internal `/dev/sda1` btrfs `navi-root` (230
+GiB) with UFS kpart `ee674eb3…` in `KERN-A/B`; fresh-install audit passed
+(`systemd.gpt_auto=0`, 0 failed units, `navi-smoke FAIL=0`, normal wheel sudo,
+root locked, btrfs scrub clean, backups in
+`/var/backups/navi-installer-20261224-123605/`). Fresh-install
+suspend/clamshell/fingerprint and internal update/rollback workflow pending
+(`UFS_MIGRATION_PLAN.md`, `UPDATE_ROLLBACK_PLAN.md`).
 **Latest Arch Linux ARM + KDE Plasma image `424c0400...`** (kernel build #60
 / 31 commits, built 2026-12-31 21:09 UTC, preflight passed, **live-validated
 2026-12-31** with PAM fix baked in; clean flash validated 2027-01-01; adds SDDM 0.21 login with
@@ -83,25 +91,31 @@ For the full per-feature laptop readiness checklist, see
 
 ## Open priorities
 
-### 0. Internal UFS migration (Stages 0–2 done 2027-01-01; Stage 3 pending)
+### 0. Internal UFS install + live installer (done; update/rollback pending)
 - [x] Boot GPT/table backups, UFS asset build/preflight tooling, and initrd
-  `root=` parsing (`work/ufs-backup/20270101-pre-stage1/`,
-  `work/ufs-backup/20270101-pre-stage2/`; rootfs sha `640043a7…`, kpart sha
-  `9b9266cb…`).
-- [x] Internal rootfs on `sda1` btrfs `navi-root` (230 GiB) with
-  `systemd.gpt_auto=0` to avoid failed `sda12` EFI auto-mount at `/boot`
-  breaking D-Bus/SDDM.
-- [x] Signed UFS kpart in both internal `KERN-A`/`KERN-B` (priority 15 / tries
-  0 / successful); cold boot with USB removed verified, 0 failed units,
-  `navi-smoke FAIL=0`.
-- [x] ChromeOS repair incident recovered (sda1 reformat restored; original
-  ChromeOS kernels backed up; internal default no longer selects ChromeOS).
-- [ ] Stage 3: internal-UFS SDDM/KDE login, suspend/resume, clamshell,
-  audio/Vulkan/BT smoke, soak; update/rollback workflow (internal kernel A/B +
-  btrfs snapshots/pacman) — see `UFS_MIGRATION_PLAN.md`,
-  `UPDATE_ROLLBACK_PLAN.md`.
-- [ ] Optional USB recovery image refresh to include the SDDM `navi-smoke`
-  fix; current USB `424c0400...` remains validated recovery.
+  `root=`/`rootfstype=` parsing (`work/ufs-backup/20270101-pre-{stage1,stage2}/`).
+- [x] Internal rootfs `sda1` btrfs `navi-root` (230 GiB) with
+  `systemd.gpt_auto=0` to avoid failed `sda12` EFI auto-mount at `/boot`.
+- [x] Live USB installer: `navi-live.img` (`49ab77b7…`) with live squashfs
+  root and generic btrfs target payload; Qt GUI + root backend; desktop icon;
+  passwordless live autologin; stock-ChromeOS vs existing-Navi detection;
+  backend unit tests (`arch-navi/userspace/tests/test_install_backend.py`).
+- [x] Restored stock ChromeOS → developer mode → live USB install → internal
+  UFS boot validated 2027-01-02; ChromeOS recovery/root/OEM/EFI/RWFW partitions
+  preserved; pre-install backup stored in target (`/var/backups/...`).
+- [x] Post-install audit: internal root, no squashfs/overlay or installer
+  leftovers, 0 failed units on fresh reboot, `navi-smoke FAIL=0`, root locked,
+  normal passworded wheel sudo, btrfs scrub clean, audio/Vulkan/network/BT/
+  camera nodes present. Initial boot had a transient `systemd-userdbd`
+  worker-exec failure at NTP date correction; reset/restart fixed it and next
+  fresh reboot was clean.
+- [ ] Fresh-install validation remaining: RTC s2idle/resume, clamshell/display,
+  fingerprint enrollment + SDDM/KScreenLocker, battery KCM/`pkexec`, audio/BT/
+  camera soaks.
+- [ ] Internal kernel A/B update + real fallback and btrfs snapshot/pacman
+  update/rollback workflow (`UPDATE_ROLLBACK_PLAN.md`).
+- [ ] Optional USB recovery image refresh (`424c0400…` remains validated USB
+  recovery; live image `49ab77b7…` is current installer/recovery).
 
 ### 1. Hardware validation / dock-dependent checks
 - [x] **Full from-scratch flash validation of wip95 (done 2026-12-26):**
@@ -328,17 +342,18 @@ For the full per-feature laptop readiness checklist, see
   Apply; config root:root 0644; service active; 0 failed units). `navi-smoke`
   stale 160/60 audio guardrail fixed in source (approved 231/127) for next
   rebuild.
-- [ ] **Internal UFS boot/rootfs:** move rootfs off USB to internal storage.
-  Planning only (no writes done): read-only inventory and staged design in
-  `UFS_MIGRATION_PLAN.md`; keep USB recovery and never touch firmware/SPI/GBB/
-  VPD. Solves USB-btrfs suspend-prep sync latency (13–24 s) and desktop disk
-  space; plan partition/boot flow carefully.
-- [ ] **Update/rollback workflow:** kernel baseline/release/diff metadata is
-  parameterized (`arch-navi/kernel/kernel-{baseline,release}`,
+- [x] **Internal UFS boot/rootfs:** completed 2027-01-02 via live USB
+  installer from restored stock ChromeOS; rootfs `/dev/sda1` btrfs `navi-root`
+  (230 GiB), internal `KERN-A/B` target kpart, backup
+  `/var/backups/navi-installer-20261224-123605/`; see `UFS_MIGRATION_PLAN.md`.
+  Keep ChromeOS recovery USB; never touch firmware/SPI/GBB/VPD.
+- [ ] **Update/rollback workflow (main structural item):** kernel
+  baseline/release/diff metadata is parameterized
+  (`arch-navi/kernel/kernel-{baseline,release}`,
   `refresh-kernel-metadata.sh`); `update-usb-kernel.sh` implements backed-up
-  KernelA/B + bootpart update/rollback (verified on an image copy with exact
-  hash round-trip; not yet tested on a live USB disk). Design/back-up matrix in
-  `UPDATE_ROLLBACK_PLAN.md`.
+  KernelA/B + bootpart update/rollback (verified on an image copy; not live
+  hardware). Need internal kernel A/B update/fallback + btrfs snapshot/
+  pacman rollback; design/back-up matrix in `UPDATE_ROLLBACK_PLAN.md`.
 
 ### 4. Suspend / power polish (not priority now)
 - [ ] **Lower s2idle draw further:** current wip78 30-min soak is ~0.72 Wh /
@@ -646,13 +661,21 @@ has no speaker-protection DSP; user explicitly approved testing ChromeOS max
 
 - Keep `work/` images only; never copy to Downloads. Flash directly from
   `work/`; use `cp --reflink=never` for copies. Keep base images.
-- Every image build goes through `work/build-navi-image.sh <name>`; record
-  manifest/hashes. Kernel changes are logical commits on `audio_bringup`
-  (base `navi-wip80`); see `KERNEL_PATCHES.md` and regenerate
-  `work/patch-series-audio_bringup/`.
+- Debian reference provisioning/image builds are frozen (`work/rootfs-provision/`,
+  `work/navi-debian-wip95.img`); active Arch builds use
+  `arch-navi/arch-rootfs/build-arch-image.sh` (full USB) and
+  `build-live-image.sh` (live installer), recording manifests/hashes. Kernel
+  changes are logical commits on `audio_bringup` (base `navi-wip80`); see
+  `KERNEL_PATCHES.md` and regenerate `arch-navi/kernel/patch-series-audio_bringup/`.
 - Cold-boot flash kpart for DTB changes; kexec ignores `--dtb` and `-c` hangs
-  without `CONFIG_PROC_KCORE`. Never write internal `sda`/`nvme*`; verify
-  USB rootfs device via `rootpart` label.
+  without `CONFIG_PROC_KCORE`. Internal `sda` is now actively used (`sda1`
+  btrfs `navi-root` + `KERN-A/B` target kpart); before any further internal
+  write back up target GPT/slots, never touch firmware/SPI/VPD or ChromeOS
+  recovery partitions, and keep the ChromeOS recovery + live installer USB.
+  Live/installer changes go through `arch-navi/overlay-live/` +
+  `build-live-image.sh`; installed rootfs changes through `overlay/` +
+  `build-arch-image.sh`; `/home/linux` must remain `1000:1000` (guarded in
+  build/preflight) and host needs `squashfs-tools` (`mksquashfs`).
 - Right USB-C1 native DP intentionally disabled. Audio stack uses
   ChromeOS-parity UCM ceilings (Speaker 231 / -6 dB, DAC1 127 / 0 dB, CBJ 28,
   STO1 24), stock PipeWire cubic curve, no extra service; outputs muted/off at

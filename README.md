@@ -41,6 +41,28 @@ sudo ./arch-navi/tools/flash-navi-arch-image.sh /dev/sdX \
   arch-navi/arch-rootfs/navi-arch-kde.img
 ```
 
+
+### Live installer USB (alternative)
+
+The live USB image boots a passwordless KDE live session with a desktop
+**Install Navi Linux** icon; the Qt installer configures user/password,
+hostname and timezone, writes a normal btrfs rootfs to internal UFS `sda1`,
+installs the signed kernel kpart to internal `KERN-A/B`, and keeps ChromeOS
+recovery/root/OEM/EFI partitions intact. Developer mode is required. The
+installed system contains no squashfs/live/installer files (squashfs is only
+the live USB root).
+
+```bash
+# Host needs squashfs-tools (mksquashfs) in addition to the packages above.
+./arch-navi/arch-rootfs/build-live-image.sh
+./arch-navi/tools/preflight-live.sh
+sudo ./arch-navi/tools/flash-navi-live-image.sh /dev/sdX \
+  arch-navi/arch-rootfs/navi-live.img
+sudo ./arch-navi/tools/verify-navi-live-usb.sh /dev/sdX
+```
+
+Details: [docs/ARCH_KDE.md](docs/ARCH_KDE.md#live-usb-installer-and-stock-chromeos-installation-validated-2027-01-02).
+
 Details: [docs/BUILDING.md](docs/BUILDING.md) ·
 [docs/ASSETS.md](docs/ASSETS.md) · [docs/ARCH_KDE.md](docs/ARCH_KDE.md) ·
 [docs/FINGERPRINT.md](docs/FINGERPRINT.md) ·

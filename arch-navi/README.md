@@ -30,6 +30,11 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
   - `Image-wip95`, `dtb-sku{0,1,2,5}.dtb`, `navi-arch.kpart`,
     `bootpart-arch.img` — generated/gitignored (built by `build-kernel.sh` /
     `build-arch-image.sh`)
+- `installer/` — live installer Qt6 Widgets GUI (`navi-installer.cpp`), root
+  backend (`install-backend.py`), and unit tests (see `installer/README.md`)
+- `overlay-live/` — live-session-only overlay files (autologin/passwordless
+  live user, live fstab, live-only NOPASSWD sudo, desktop launcher source);
+  never installed into the target system (see `overlay-live/README.md`)
 - `firmware/` — local firmware source directory (payloads gitignored; see
   `firmware/README.md` and [docs/ASSETS.md](../docs/ASSETS.md)). Populate with
   `arch-navi/tools/fetch-firmware.sh` + read-only ChromeOS TAS2563 extraction.
@@ -53,8 +58,12 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
   - `build-arch-image.sh` — rebuild rootfs btrfs, initrd/kpart/bootpart, GPT
     disk image, manifest/checksums
   - `build-ufs-assets.sh` — build internal-UFS rootfs (`navi-root`) + kpart in
-    `work/ufs/` without touching current USB artifacts (device currently boots
-    internal UFS; see `../docs/UFS_MIGRATION_PLAN.md`)
+    `work/ufs/` without touching current USB artifacts (see
+    `../docs/UFS_MIGRATION_PLAN.md`)
+  - `build-live-image.sh` — build live/installer USB image
+    (`navi-live.img` + `navi-live-manifest.env`); builds generic target btrfs
+    image, live squashfs rootfs with installer, live/target kparts, and ext4
+    media; requires host `mksquashfs` (squashfs-tools)
   - `apply-arch-overlay.sh` — apply overlay/firmware/KCM and service enablement
   - `run-chroot.sh`, `run-host-pacman.sh` — unprivileged userns + qemu chroot
   - `packages-explicit.txt`, `packages.txt`, `navi-arch-manifest.env` — package
@@ -80,7 +89,13 @@ and [docs/FINGERPRINT.md](../docs/FINGERPRINT.md).
   - `preflight-ufs.sh` — offline preflight for internal-UFS rootfs/kpart
     assets (`work/ufs/`)
   - `backup-ufs-gpt.sh` — read-only internal-UFS GPT/metadata backup
-  - `flash-navi-arch-image.sh`, `verify-navi-arch-usb.sh` — USB image flash/test
+  - `build-navi-installer.sh` — cross-build the Qt installer GUI for the
+    aarch64 rootfs
+  - `preflight-live.sh` — offline preflight for live image/manifest/payloads
+  - `flash-navi-live-image.sh`, `verify-navi-live-usb.sh` — live USB image
+    flash/test
+  - `flash-navi-arch-image.sh`, `verify-navi-arch-usb.sh` — full Arch USB
+    image flash/test
   - `update-usb-kernel.sh` — backed-up KernelA/B + bootpart update/rollback
     for USB image/disk (image-copy tested; hardware test pending)
   - `build-navi-battery-kcm.sh` — cross-build/smoke-test battery KCM plugin
@@ -98,6 +113,9 @@ See [docs/BUILDING.md](../docs/BUILDING.md) for prerequisites and full steps:
 ./arch-navi/arch-rootfs/build-arch-image.sh --generic
 ./arch-navi/tools/check-build-inputs.sh
 ./arch-navi/tools/preflight-arch.sh
+# Optional live installer USB image (needs host squashfs-tools):
+./arch-navi/arch-rootfs/build-live-image.sh
+./arch-navi/tools/preflight-live.sh
 ```
 
 Don't commit secrets/firmware/images; see [docs/ASSETS.md](../docs/ASSETS.md)

@@ -1,6 +1,8 @@
 # Navi canonical userland overlay (Arch phase)
 
-This directory is the single source of truth for Navi-specific rootfs files:
+This directory is the single source of truth for Navi-specific rootfs files
+installed systems share. Live-session-only configuration lives separately in
+`../overlay-live/` and is never installed into the target rootfs:
 
 - `files/` — shared root-owned overlay installed into `/`
 - `private/` — per-unit secrets (gitignored, NOT for distribution):

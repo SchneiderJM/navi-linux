@@ -10,7 +10,7 @@ Scope: per-row audit of the upstream Collabora status table
 (`collabora_status.md`) against actual Navi hardware/software state. Historical
 audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
 
-## Current status (branch audio_bringup 31 commits; wip95 validated; current Arch+KDE image `424c0400...` built 2026-12-31 21:09 UTC with DTB #30/#31 + battery KCM/CLI + fingerprint stack + SDDM login, live-validated 2026-12-31; previous `e480f9e3...` live-validated 2026-12-31; 2026-12-31)
+## Current status (branch audio_bringup 31 commits; wip95 validated; live installer `49ab77b7...` installed to internal UFS 2027-01-02; Arch+KDE USB recovery image `424c0400...` built 2026-12-31 with DTB #30/#31 + battery KCM/CLI + fingerprint stack + SDDM login; 2027-01-02)
 
 - **Kernel:** baseline `origin/wip/mtk/mtk-staging` `f767ef494187` + 33 files
   (29 C/header/Makefile/Kconfig + 4 DTS) = **31 logical commits** on local
@@ -19,7 +19,9 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   slot allocation), clean at
   `7b069dbfe45c6f61ff85f08cb940c35177d8286d`; full diff sha256
   `1ad055d6184b6e6db00e436f53773d91860d49eb95a905c00f3a1328102ed564`; see
-  `KERNEL_PATCHES.md`. Current Arch image `424c0400...` built 2026-12-31 UTC
+  `KERNEL_PATCHES.md`. Current device runs an internal-UFS install from
+  live image `49ab77b7...` (target rootfs `1dc8a11b...`, target kpart
+  `ee674eb3...`; audit 2027-01-02); USB recovery image `424c0400...` built 2026-12-31 UTC
   (kernel build #60 + #31 lazy CMDQ slot fix + #28/#29/#30 + config-only
   `CONFIG_BT_RFCOMM=y` / `CONFIG_INPUT_UINPUT=y`, 102 built-ins, baked DP
   audio overlay + Vulkan + battery KCM/CLI + fingerprint stack `fprintd` +
@@ -152,7 +154,7 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   JPEG enc/dec, H.264 enc/dec, H.265 dec; VCP idle release fixes s2idle and
   cached query stops repeat timeouts. Open: HEVC hardware encode fails
   (`cores=0 dpb=0`; do not use), VCP suspend timeout fixed by #28 (included in
-  current image #60 / `424c0400...`). Camera UVC capture works (wip92/93),
+  current kernel #60 / live target + `424c0400...`). Camera UVC capture works (wip92/93),
   fingerprint MCU (`/dev/cros_fp`) works via userspace `fprintd` +
   local `libfprint-crfpmoc` (KDE enrollment, KScreenLocker, SDDM login
   live-validated 2026-12-31), EC ALS IIO works
@@ -244,5 +246,6 @@ audit logs are archived in `work/archive/docs-wip80/COLLABORA_STATUS_AUDIT.md`.
   `arch-navi/logs/display-unplug-20261228/new-image-verification*.txt`,
   `arch-navi/logs/autonomous-20261229/` (3/3 RTC s2idle cycles, 4 clamshell
   cycles with cosmetic crtc0 vblank warning only and 0 SMMU faults). Internal
-  UFS migration/update-rollback remain planning-only (`UFS_MIGRATION_PLAN.md`,
+  Internal UFS install via live USB installer is validated (2027-01-02);
+  internal update/rollback workflow remains pending (`UFS_MIGRATION_PLAN.md`,
   `UPDATE_ROLLBACK_PLAN.md`).
