@@ -108,6 +108,7 @@ if systemctl is-enabled -q systemd-networkd.service 2>/dev/null; then echo "syst
 [ "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service ]
 [ -x /usr/bin/sddm ] && [ -x /usr/bin/sddm-greeter ] && [ -x /usr/bin/btrfs ] && [ -x /usr/local/bin/navi-grow-rootfs ]
 [ -x /usr/local/bin/navi-smoke ]
+[ "$(stat -c %u /home/linux)" = "1000" ] && [ "$(stat -c %g /home/linux)" = "1000" ]
 grep -q "systemctl is-enabled sddm.service" /usr/local/bin/navi-smoke
 ! grep -q "plasmalogin" /usr/local/bin/navi-smoke
 [ -x /usr/bin/startplasma-wayland ] && [ -x /usr/bin/kwin_wayland ]
