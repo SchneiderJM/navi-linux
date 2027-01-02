@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Navi Linux
+Icon=system-software-install
+GenericName=System Installer
+Comment=Install Arch Linux ARM + KDE to internal UFS
+Exec=/usr/local/lib/navi-installer/navi-installer
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
