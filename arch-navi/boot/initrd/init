@@ -10,16 +10,26 @@ $BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
 $BB mkdir -p /dev/pts /newroot
 $BB mount -t devpts devpts /dev/pts 2>/dev/null || true
 
+die() {
+    echo "navi-init: ERROR $*; rebooting in 20s"
+    $BB sync
+    $BB sleep 20
+    $BB reboot -f
+    while true; do $BB sleep 3600; done
+}
+
 ROOTSPEC=""
+FSTYPE=""
 if [ -r /proc/cmdline ]; then
     for arg in $($BB cat /proc/cmdline); do
         case "$arg" in
             root=*) ROOTSPEC="${arg#root=}" ;;
+            rootfstype=*) FSTYPE="${arg#rootfstype=}" ;;
         esac
     done
 fi
 [ -n "$ROOTSPEC" ] || ROOTSPEC="LABEL=rootpart"
-echo "navi-init: root spec $ROOTSPEC"
+echo "navi-init: root spec $ROOTSPEC (fstype ${FSTYPE:-auto})"
 
 ROOTDEV=""
 i=0
@@ -37,18 +47,51 @@ while [ "$i" -lt 30 ]; do
     i=$((i + 1))
 done
 if [ -z "$ROOTDEV" ]; then
-    echo "navi-init: ERROR root device ($ROOTSPEC) not found; rebooting in 20s"
-    $BB sync; $BB sleep 20; $BB reboot -f
-fi
-if ! $BB mount -t btrfs -o rw "$ROOTDEV" /newroot; then
-    echo "navi-init: ERROR failed to mount root device ($ROOTDEV); rebooting in 20s"
-    $BB sync; $BB sleep 20; $BB reboot -f
+    echo "navi-init: ERROR root device ($ROOTSPEC) not found"
+    die "root device not found"
 fi
 
-$BB mkdir -p /newroot/dev /newroot/proc /newroot/sys
-$BB mount -o bind /dev /newroot/dev
-$BB mount -o bind /proc /newroot/proc
-$BB mount -o bind /sys /newroot/sys
+if [ "$FSTYPE" = "squashfs" ] || [ "$FSTYPE" = "live" ]; then
+    # Live USB: ROOTDEV is a small read-only ext4 media partition containing
+    # live/rootfs.squashfs. Mount squashfs read-only and place an ephemeral
+    # tmpfs overlay on top as the writable root; move /run (which owns the
+    # lower/upper/work dirs) into the new root so switch_root keeps it alive.
+    $BB mkdir -p /run /newroot
+    $BB mount -t tmpfs -o mode=0755 tmpfs /run || die "failed to mount /run tmpfs"
+    $BB mkdir -p /run/navi-live/media /run/navi-live/lower \
+               /run/navi-live/upper /run/navi-live/work
+    if ! $BB mount -t ext4 -o ro "$ROOTDEV" /run/navi-live/media; then
+        die "failed to mount live media ($ROOTDEV)"
+    fi
+    LIVE_SQ=/run/navi-live/media/live/rootfs.squashfs
+    if [ ! -e "$LIVE_SQ" ]; then
+        die "missing live squashfs at $LIVE_SQ"
+    fi
+    if ! $BB mount -t squashfs -o ro,loop "$LIVE_SQ" /run/navi-live/lower; then
+        die "failed to mount live squashfs"
+    fi
+    if ! $BB mount -t overlay overlay \
+        -o "lowerdir=/run/navi-live/lower,upperdir=/run/navi-live/upper,workdir=/run/navi-live/work" \
+        /newroot; then
+        die "failed to mount live overlay root"
+    fi
+    $BB mkdir -p /newroot/run /newroot/dev /newroot/proc /newroot/sys
+    if ! $BB mount -o move /run /newroot/run; then
+        die "failed to move /run into live root"
+    fi
+    $BB mount -o bind /dev /newroot/dev
+    $BB mount -o bind /proc /newroot/proc
+    $BB mount -o bind /sys /newroot/sys
+else
+    if ! $BB mount -t btrfs -o rw "$ROOTDEV" /newroot; then
+        echo "navi-init: ERROR failed to mount root device ($ROOTDEV)"
+        die "failed to mount btrfs root"
+    fi
+    $BB mkdir -p /newroot/dev /newroot/proc /newroot/sys
+    $BB mount -o bind /dev /newroot/dev
+    $BB mount -o bind /proc /newroot/proc
+    $BB mount -o bind /sys /newroot/sys
+fi
 
 echo "navi-init: switching root to Arch Linux userspace"
 exec $BB switch_root /newroot /sbin/init
