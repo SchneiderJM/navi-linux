@@ -275,11 +275,20 @@ installed from the live/installer USB image. Post-install state:
 - `/` is internal `/dev/sda1` btrfs `navi-root` (230 GiB, ~227 GiB free),
   fstab mounts only `/`; cmdline has `root=LABEL=navi-root` and
   `systemd.gpt_auto=0` (no squashfs/overlay on the installed target).
-- Internal `sda2` (`KERN-A`) and `sda4` (`KERN-B`) contain the signed UFS
-  target kpart `ee674eb3...` (20,021,248 B), attrs
-  `GUID:48,49,50,51,56`. ChromeOS `ROOT-A/B`, `MINIOS-A/B`, `OEM`,
-  `POWERWASH-DATA`/`H-CROS-METADATA`, `EFI-SYSTEM`, and `RWFW-A/B` (the
-  official recovery restore added sda13/sda14) are preserved.
+- Internal `sda2` (`KERN-A`, priority 14 fallback) and `sda4` (`KERN-B`,
+  priority 15 primary) contain the quiet signed UFS kpart `0c3848f3...`
+  (20,021,248 B; attrs `GUID:49,50,51,56` / `GUID:48,49,50,51,56`; initial
+  installer kpart was `ee674eb3...`). Quiet production cmdline
+  (`console=tty1 loglevel=4`, no `console=ttyS0`/`earlycon`) cut systemd boot
+  from 28.54s to **14.1s** (kernel ~11.9s + userspace ~2.2s; first boot also
+  paid a one-time ~6s `ldconfig.service`). Remaining kernel time includes a
+  ~5.8s silent `fw_devlink`/driver-link gap; `fw_devlink=off` was tested and
+  caused a kernel panic, with vboot correctly falling back to the working
+  slot (A/B fallback proven; test removed; both slots now quiet). Pre-update
+  slots backed up under `/var/backups/navi-kernel-20270102-*`. ChromeOS
+  `ROOT-A/B`, `MINIOS-A/B`, `OEM`, `POWERWASH-DATA`/`H-CROS-METADATA`,
+  `EFI-SYSTEM`, and `RWFW-A/B` (the official recovery restore added
+  sda13/sda14) are preserved.
 - Installed-system audit passed: 0 failed units on fresh reboot,
   `navi-smoke FAIL=0`, no installer/live leftovers, fstab root-only, normal
   passworded wheel sudo (no NOPASSWD), root locked, `jason` uid 1000 active
@@ -320,6 +329,11 @@ installed from the live/installer USB image. Post-install state:
   overlay so no installer/live files or private secrets are installed;
   `mksquashfs` runs inside the mapped user namespace and `/home/linux`
   ownership is guarded (`1000:1000`).
+- Production cmdlines: `navi-arch.cmdline`, `navi-arch-ufs.cmdline` and
+  `navi-arch-live.cmdline` now use `console=tty1 loglevel=4` without
+  `console=ttyS0`/`earlycon`; `navi-debug.cmdline`/`navi-kexec.cmdline` remain
+  verbose for debugging. Next live USB rebuild picks up the quiet live
+  cmdline; current live image `49ab77b7...` remains the validated artifact.
 - Build/flash/verify: `build-live-image.sh` (requires host `mksquashfs` from
   `squashfs-tools`), `preflight-live.sh`, `flash-navi-live-image.sh`,
   `verify-navi-live-usb.sh`; backend unit tests

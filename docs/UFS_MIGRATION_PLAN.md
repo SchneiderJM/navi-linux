@@ -12,19 +12,31 @@ developer mode.
   built from the generic live target image
   `1dc8a11b0a2abebfbee9cb28d8d3b8ef559707f8f540de5bba9b8ebf003b886f`
   (4,761,583,616 B); fstab mounts only `/`.
-- **Kernel slots:** internal `sda2` (`KERN-A`) and `sda4` (`KERN-B`) contain
-  the signed UFS target kpart
-  `ee674eb3a86b1e988a3e4b541c7b9144a3b573653df8f372237a59140e26b321`
-  (20,021,248 B), attrs `GUID:48,49,50,51,56` (priority 15 / tries 0 /
-  successful). Cmdline:
-  `root=LABEL=navi-root rootwait rw … systemd.gpt_auto=0`.
+- **Kernel slots:** internal `sda2` (`KERN-A`, fallback, attrs
+  `GUID:49,50,51,56` = priority 14/successful) and `sda4` (`KERN-B`, primary,
+  attrs `GUID:48,49,50,51,56` = priority 15/successful) contain the quiet
+  signed UFS kpart
+  `0c3848f35c7bd3a7b8d77ad56f524701f96437cc2fd3d8b1c947768572a713a9`
+  (20,021,248 B; initial installer kpart was `ee674eb3…`). Cmdline:
+  `console=tty1 root=LABEL=navi-root rootwait rw loglevel=4 … systemd.gpt_auto=0`
+  (no `console=ttyS0`/`earlycon`, quiet production boot). Boot optimization
+  reduced systemd time from 28.54s (kernel 18.06s + userspace 10.48s) to
+  **14.1s (kernel ~11.9s + userspace ~2.2s)**; the remaining kernel time has a
+  ~5.8s silent driver/`fw_devlink` device-link gap. `fw_devlink=off` was tested
+  and caused a kernel panic; vboot fell back to the working slot (A/B fallback
+  proven), and `fw_devlink=off` was removed. First boot also paid one-time
+  `ldconfig.service` (~6s), skipped on subsequent boots. Backups of the
+  pre-optimization/test slots: `/var/backups/navi-kernel-20270102-*` (and
+  original installer slot backup under `/var/backups/navi-installer-*`).
 - **Live USB installer image:** `arch-navi/arch-rootfs/navi-live.img`
   sha256 `49ab77b7ac423606067ec17e2ecd97f05ac830b4259b3df003c3c0159062a0ce`
   (7,737,441,792 B; manifest `navi-live-manifest.env`): KernelA/B live kpart
   `87f2bfb9…`, ext4 media `19020672…` containing live squashfs
   `3aacf3e1…` (2,292,326,400 B) and target btrfs payload
   `1dc8a11b…`; live cmdline `root=LABEL=navi-live rootfstype=squashfs
-  systemd.gpt_auto=0`.
+  systemd.gpt_auto=0`. Tracked `navi-arch-live.cmdline` is now quiet
+  (`console=tty1 loglevel=4`, no serial/earlycon); the current validated live
+  image still uses the old verbose cmdline until the next live rebuild.
 - **Installed-system audit:** `/` on `/dev/sda1`; no squashfs/overlay mounts;
   no installer/live payload files; `navi-smoke FAIL=0`; 0 failed units on fresh
   reboot; normal wheel sudo (no `NOPASSWD`), root locked, `jason` uid 1000

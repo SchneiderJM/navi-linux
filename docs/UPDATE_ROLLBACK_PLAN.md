@@ -44,8 +44,11 @@ update and rollback tooling is still future work (see `UFS_MIGRATION_PLAN.md`).
   original ChromeOS kernel payloads
   `work/ufs-backup/20270101-pre-stage2/sda{2,4}-*.bin`; current live assets
   `work/live/` (target rootfs `1dc8a11b…`, kpart `ee674eb3…`). Both internal
-  kernel slots currently hold the same target kpart (priority 15 / tries 0 /
-  successful), so A/B fallback/update still needs explicit testing.
+  kernel slots now hold the same quiet target kpart `0c3848f3…` (B priority
+  15 primary, A priority 14 fallback); vboot A/B fallback was proven once when
+  a deliberate `fw_devlink=off` test kernel in A panicked and the next boot
+  used working B. Manual slot write/attr flip works; a supported updater
+  script/rollback workflow is still pending.
 - **Rollback today:** live USB reinstall via `navi-live.img` (`49ab77b7…`) or
   full USB recovery image `arch-navi/arch-rootfs/navi-arch-kde.img`
   (`424c0400…`), plus the known-good Debian fallback
@@ -119,6 +122,9 @@ while keeping a known-good slot for one-step rollback.
       internal cmdline.
 - [x] Validate internal kernel-slot boot with depthcharge; live installer
       fresh-ChromeOS install to internal UFS validated 2027-01-02.
+- [x] Prove internal A/B fallback (bad `fw_devlink=off` test in A -> vboot
+      used working B) and quiet-kernel update via manual slot write; slots
+      backed up under `/var/backups/navi-kernel-*`.
 - [x] Add live installer build/preflight/flash/verify and backend unit tests.
 - [ ] Validate fresh-install suspend/clamshell/fingerprint/KScreenLocker and
       hardware soaks.

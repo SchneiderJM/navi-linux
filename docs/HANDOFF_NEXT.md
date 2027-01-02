@@ -29,7 +29,11 @@ duplicating detail.
   (manifest `arch-navi/arch-rootfs/navi-live-manifest.env`). Current installed
   system: `/dev/sda1` btrfs `navi-root` 230 GiB, cmdline `root=LABEL=navi-root
   … systemd.gpt_auto=0`, target rootfs image `1dc8a11b…`, internal
-  `KERN-A/B` target kpart `ee674eb3…` (attrs `GUID:48,49,50,51,56`).
+  `KERN-A/B` quiet target kpart `0c3848f3…` (A priority14 fallback, B
+  priority15 primary; initial installer kpart `ee674eb3…`). Quiet production
+  cmdline cut systemd time from 28.54s to ~14.1s; full A/B fallback was proven
+  when a `fw_devlink=off` test panicked and vboot fell back to the working
+  slot (test removed).
   ChromeOS restore produced a 14-partition layout (adds sda13/14 RWFW-A/B;
   sda11 label H-CROS-METADATA); installer preserved all non-STATE/KERN slots.
   Pre-install backup in target:

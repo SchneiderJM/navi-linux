@@ -17,10 +17,16 @@ Current state:
 - `/` is internal `/dev/sda1` btrfs `navi-root` (230 GiB, ~227 GiB free);
   fstab mounts only `/`; cmdline `root=LABEL=navi-root … systemd.gpt_auto=0`;
   no squashfs/overlay mounts.
-- Internal `sda2` (`KERN-A`) and `sda4` (`KERN-B`) contain the signed UFS
-  target kpart `ee674eb3a86b1e988a3e4b541c7b9144a3b573653df8f372237a59140e26b321`
-  (20,021,248 B), attrs `GUID:48,49,50,51,56`; target rootfs image
-  `1dc8a11b0a2abebfbee9cb28d8d3b8ef559707f8f540de5bba9b8ebf003b886f`
+- Internal `sda2` (`KERN-A`, priority 14 fallback) and `sda4` (`KERN-B`,
+  priority 15 primary) contain the quiet signed UFS kpart
+  `0c3848f35c7bd3a7b8d77ad56f524701f96437cc2fd3d8b1c947768572a713a9`
+  (20,021,248 B; attrs `GUID:49,50,51,56` / `GUID:48,49,50,51,56`).
+  Production cmdline is quiet (`console=tty1 loglevel=4`, no serial/earlycon);
+  boot improved from 28.54s to 14.1s systemd time (kernel ~11.9s + userspace
+  ~2.2s; first boot included a one-time ~6s `ldconfig`). `fw_devlink=off` test
+  panicked and vboot fell back cleanly (A/B fallback validated); test removed,
+  both slots quiet; pre-update slots under `/var/backups/navi-kernel-20270102-*`.
+  Target rootfs image `1dc8a11b0a2abebfbee9cb28d8d3b8ef559707f8f540de5bba9b8ebf003b886f`
   (4,761,583,616 B, generic, no live/installer files or private secrets).
 - Live image partitions: `KernelA/B` live kpart `87f2bfb9…`; part3
   `navi-live` ext4 media `19020672…` containing live squashfs `3aacf3e1…`

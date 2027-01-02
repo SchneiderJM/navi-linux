@@ -1,1 +1,1 @@
-cros_secure console=tty1 console=ttyS0,115200 earlycon root=LABEL=navi-live rootfstype=squashfs rootwait rw loglevel=7 panic=0 arm64.nomte irqchip.gicv3_pseudo_nmi=1 cpuidle.governor=teo systemd.gpt_auto=0
+cros_secure console=tty1 root=LABEL=navi-live rootfstype=squashfs rootwait rw loglevel=4 panic=0 arm64.nomte irqchip.gicv3_pseudo_nmi=1 cpuidle.governor=teo systemd.gpt_auto=0
